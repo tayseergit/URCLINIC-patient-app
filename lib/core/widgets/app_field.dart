@@ -85,6 +85,10 @@ class AppTextField extends StatelessWidget {
       maxLength: maxLength,
       onChanged: onChanged,
       textDirection: ltr ? TextDirection.ltr : null,
+      // LTR text stays on the reading side of an RTL form (`.up-ltr`).
+      textAlign: ltr && Directionality.of(context) == TextDirection.rtl
+          ? TextAlign.right
+          : TextAlign.start,
       style: AppText.body,
       decoration: InputDecoration(
         hintText: hint,

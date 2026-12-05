@@ -8,12 +8,14 @@ class HomeBanner extends Equatable {
   const HomeBanner({
     required this.clinicId,
     required this.clinicLabel,
-    required this.text,
+    this.text,
   });
 
   final String clinicId;
   final String clinicLabel;
-  final String text;
+
+  /// Null = image placeholder banner.
+  final String? text;
 
   @override
   List<Object?> get props => [clinicId, text];
@@ -25,7 +27,7 @@ class HomeFeed extends Equatable {
     required this.firstName,
     required this.hasUnreadNotifications,
     this.nextAppointment,
-    this.banner,
+    this.banners = const [],
     this.offers = const [],
     this.mostSearched = const [],
     this.clinics = const [],
@@ -36,14 +38,14 @@ class HomeFeed extends Equatable {
   final String firstName;
   final bool hasUnreadNotifications;
   final Appointment? nextAppointment;
-  final HomeBanner? banner;
+  final List<HomeBanner> banners;
   final List<Offer> offers;
   final List<Clinic> mostSearched;
   final List<Clinic> clinics;
 
   @override
   List<Object?> get props =>
-      [greeting, firstName, nextAppointment, banner, offers, clinics];
+      [greeting, firstName, nextAppointment, banners, offers, clinics];
 }
 
 enum SearchResultType { doctor, clinic, specialty, service }

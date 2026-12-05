@@ -5,12 +5,14 @@ import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
 import 'app_icon.dart';
 
-/// Opens a bottom sheet styled as `.up-sheet` with a title and close (x).
+/// Opens a bottom sheet styled as `.up-sheet` with a title and close (x),
+/// or a custom [trailing] (e.g. "مسح") instead of the close button.
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
   bool showClose = true,
+  WidgetBuilder? trailing,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -33,7 +35,10 @@ Future<T?> showAppSheet<T>(
               spacing: AppSpacing.s10,
               children: [
                 Expanded(child: Text(title, style: AppText.h2)),
-                if (showClose) AppCloseButton(onTap: () => Navigator.pop(ctx)),
+                if (trailing != null)
+                  trailing(ctx)
+                else if (showClose)
+                  AppCloseButton(onTap: () => Navigator.pop(ctx)),
               ],
             ),
             Flexible(child: builder(ctx)),

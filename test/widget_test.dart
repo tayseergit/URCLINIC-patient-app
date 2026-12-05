@@ -10,17 +10,11 @@ void main() {
   });
 
   test('every demo link target has a route or a sheet', () {
-    const sheets = {
-      'F1-Me',
-      'F1-Dependant',
-      'G2-CancelConfirm',
-      'I3-DeleteConfirm',
-      'H5-RelationOpen',
-    };
     for (final s in demoCatalog.values) {
       for (final l in s.links) {
         expect(
-          DemoNav.locations.containsKey(l.target) || sheets.contains(l.target),
+          DemoNav.locations.containsKey(l.target) ||
+              DemoNav.sheetHosts.containsKey(l.target),
           isTrue,
           reason: 'no route for ${l.target}',
         );

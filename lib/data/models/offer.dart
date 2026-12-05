@@ -9,6 +9,7 @@ class Offer extends Equatable {
     required this.clinicLabel,
     required this.endDate,
     this.startDate,
+    this.specialty,
   });
 
   final String id;
@@ -22,6 +23,9 @@ class Offer extends Equatable {
   final String clinicLabel;
   final DateTime? startDate;
   final DateTime endDate;
+
+  /// Department used by the offers filter, e.g. "تقويم الأسنان".
+  final String? specialty;
 
   @override
   List<Object?> get props => [id];

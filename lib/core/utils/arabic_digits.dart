@@ -14,6 +14,11 @@ extension ArabicDigits on String {
   }
 }
 
+/// Wraps [text] in a left-to-right isolate (like `<span dir="ltr">` in the
+/// demo), e.g. "٠:٢٤" or "••٢٣" inside Arabic sentences.
+String ltrIsolate(String text) =>
+    '${String.fromCharCode(0x2066)}$text${String.fromCharCode(0x2069)}';
+
 extension ArabicDigitsInt on int {
   String get arDigits => toString().arDigits;
 }

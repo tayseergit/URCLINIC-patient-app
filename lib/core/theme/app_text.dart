@@ -1,14 +1,21 @@
 import 'package:flutter/painting.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
 /// Type scale used by the demo (`.up-title`, `.up-h2`, ...). Font: Cairo.
 abstract final class AppText {
+  /// Bundled in assets/fonts (see pubspec.yaml).
+  static const fontFamily = 'Cairo';
+
   static TextStyle _cairo(double size, FontWeight weight, Color color,
           [double height = 1.5]) =>
-      GoogleFonts.cairo(
-          fontSize: size, fontWeight: weight, color: color, height: height);
+      TextStyle(
+        fontFamily: fontFamily,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        height: height,
+      );
 
   /// `.up-title` 22/700 navy
   static final title = _cairo(22, FontWeight.w700, AppColors.navy, 1.35);

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 import 'app_dimens.dart';
@@ -37,7 +36,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.page,
-      fontFamily: GoogleFonts.cairo().fontFamily,
+      fontFamily: AppText.fontFamily,
       dividerColor: AppColors.divider,
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.page,

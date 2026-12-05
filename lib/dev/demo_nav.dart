@@ -61,15 +61,39 @@ abstract final class DemoNav {
     'I4-PendingDeletion': AppRoutes.pendingDeletion,
     'I5-About': AppRoutes.about,
     'I6-ContentPage': AppRoutes.content,
+    // In-screen states reached by demo links (same route, `v` = variant).
+    'B1-Filtered': '${AppRoutes.home}?v=filtered',
+    'B4-Offers-Filtered': '${AppRoutes.offers}?v=filtered',
+    'C1-Chips': '${AppRoutes.searchResults}?v=chips',
+    'C2-Typing': '${AppRoutes.searchFilter}?v=typing',
+    'C2-Insurance': '${AppRoutes.searchFilter}?v=insurance',
+    'C2-Switches': '${AppRoutes.searchFilter}?v=switches',
+    'H3-Medical-Filled': '${AppRoutes.medical}?v=filled',
+    'H5-Files': '${AppRoutes.addPatient}?v=files',
+    'I1-NotifOff': '${AppRoutes.settings}?v=off',
   };
 
   /// Shown as bottom sheets / dialogs over a host page (no route).
-  static const _sheetHosts = <String, String?>{
+  static const sheetHosts = <String, String?>{
+    'B2-SortMenu': AppRoutes.home,
+    'B3-Filter-Empty': AppRoutes.home,
+    'B3-Filter-InsOpen': AppRoutes.home,
+    'B3-Filter-Selected': AppRoutes.home,
+    'B5-OffersFilter': null, // offers or clinic offers
+    'B5-OffersFilter-Open': null,
+    'B6-OffersSort': null,
+    'D2-Hours': AppRoutes.clinic,
+    'D3-Address': AppRoutes.clinic,
+    'D4-Insurance-Short': AppRoutes.clinic,
     'F1-Me': AppRoutes.clinic,
     'F1-Dependant': AppRoutes.clinic,
     'G2-CancelConfirm': AppRoutes.appointments,
     'I3-DeleteConfirm': null, // settings or about
-    'H5-RelationOpen': AppRoutes.addPatient,
+    'H5-RelationOpen': null,
+    'X2-ReportPicker': null,
+    'X2-FilesPicker': null,
+    'X3-Permission': null,
+    'X3-Denied': null,
   };
 
   /// Targets that reset the stack (tab roots, auth root, end-of-flow screens).
@@ -103,10 +127,10 @@ abstract final class DemoNav {
     final nav = rootNavigatorKey.currentState!;
     final target = link.target;
 
-    if (_sheetHosts.containsKey(from)) {
+    if (sheetHosts.containsKey(from)) {
       nav.pop(); // close the sheet
       if (_isBack(link.label)) return; // demo "back" = page under the sheet
-    } else if (_isBack(link.label) && !_sheetHosts.containsKey(target)) {
+    } else if (_isBack(link.label) && !sheetHosts.containsKey(target)) {
       if (appRouter.canPop()) {
         appRouter.pop();
       } else {
@@ -115,8 +139,8 @@ abstract final class DemoNav {
       return;
     }
 
-    if (_sheetHosts.containsKey(target)) {
-      final host = _sheetHosts[target];
+    if (sheetHosts.containsKey(target)) {
+      final host = sheetHosts[target];
       while (host != null &&
           appRouter.state.uri.path != host &&
           appRouter.canPop()) {

@@ -1,0 +1,175 @@
+import 'package:flutter/material.dart';
+
+import '../strings/app_strings.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text.dart';
+import '../utils/ar_date.dart';
+import 'app_icon.dart';
+
+/// Password input with show/hide eye (`.up-pw` + `.up-eye`).
+class AppPasswordField extends StatefulWidget {
+  const AppPasswordField({super.key, this.controller, this.hint});
+
+  final TextEditingController? controller;
+  final String? hint;
+
+  @override
+  State<AppPasswordField> createState() => _AppPasswordFieldState();
+}
+
+class _AppPasswordFieldState extends State<AppPasswordField> {
+  bool _obscure = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: widget.controller,
+      obscureText: _obscure,
+      style: AppText.body,
+      decoration: InputDecoration(
+        hintText: widget.hint,
+        suffixIcon: Semantics(
+          button: true,
+          label: AppStrings.showPassword,
+          toggled: !_obscure,
+          child: IconButton(
+            onPressed: () => setState(() => _obscure = !_obscure),
+            icon: AppIcon(
+              _obscure ? AppIcons.eye : AppIcons.eyeOff,
+              color: AppColors.muted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Select-style button (`.up-sel`): value or grey placeholder + blue icon.
+class AppSelectField extends StatelessWidget {
+  const AppSelectField({
+    super.key,
+    required this.placeholder,
+    this.value,
+    this.icon = AppIcons.calendar,
+    this.onTap,
+  });
+
+  final String placeholder;
+  final String? value;
+  final String icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(AppRadius.md);
+    return Material(
+      color: AppColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: r,
+        side: const BorderSide(color: AppColors.controlLine, width: 1.5),
+      ),
+      child: InkWell(
+        borderRadius: r,
+        onTap: onTap ?? () {},
+        child: Container(
+          height: AppSizes.controlH,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+          child: Row(
+            spacing: AppSpacing.s10,
+            children: [
+              Expanded(
+                child: Text(
+                  value ?? placeholder,
+                  style: AppText.body.copyWith(
+                    color: value == null ? AppColors.muted : AppColors.ink,
+                  ),
+                ),
+              ),
+              AppIcon(icon, color: AppColors.blue, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Birth date select that opens the platform date picker.
+class AppDateField extends StatelessWidget {
+  const AppDateField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.placeholder = AppStrings.pickDate,
+  });
+
+  final DateTime? value;
+  final ValueChanged<DateTime> onChanged;
+  final String placeholder;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSelectField(
+      placeholder: placeholder,
+      value: value == null ? null : ArDate.date(value!),
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: value ?? DateTime(1995),
+          firstDate: DateTime(1900),
+          lastDate: DateTime.now(),
+        );
+        if (picked != null) onChanged(picked);
+      },
+    );
+  }
+}
+
+/// Inline message box (`.up-alert`). [info] = blue variant.
+class AppAlert extends StatelessWidget {
+  const AppAlert({
+    super.key,
+    required this.text,
+    required this.icon,
+    this.info = false,
+    this.showIcon = true,
+  });
+
+  final String text;
+  final String icon;
+  final bool info;
+  final bool showIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = info ? AppColors.navy : AppColors.amber;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s14,
+        vertical: AppSpacing.s12,
+      ),
+      decoration: BoxDecoration(
+        color: info ? AppColors.blueSoft : AppColors.amberSoft,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Row(
+        spacing: AppSpacing.s10,
+        children: [
+          if (showIcon) AppIcon(icon, color: fg),
+          Expanded(
+            child: Text(
+              text,
+              style: AppText.body.copyWith(
+                fontSize: 13.5,
+                height: 1.6,
+                color: fg,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

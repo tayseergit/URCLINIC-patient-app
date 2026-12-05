@@ -149,6 +149,22 @@ abstract final class MockData {
   /// B1 "الأكثر بحثاً".
   static const mostSearched = [clinic1, clinic2, clinic3, clinic4, clinic5, clinic6];
 
+  /// B3 filter "يقبل التأمين" companies.
+  static const insuranceCompanies = [
+    'شركة تأمين تجريبية ١',
+    'شركة تأمين تجريبية ٢',
+    'شركة تأمين تجريبية ٣',
+    'شركة تأمين تجريبية ٤',
+  ];
+
+  /// B5 offers filter "التخصصات".
+  static const offerSpecialties = [
+    'تقويم الأسنان',
+    'تجميل الأسنان',
+    'علاج العصب',
+    'طب أسنان الأطفال',
+  ];
+
   /// C3 map branches.
   static const mapBranches = [clinic1, clinic2, clinic3, clinic4];
 
@@ -170,6 +186,7 @@ abstract final class MockData {
       id: 'o2',
       percent: 15,
       title: 'تبييض الأسنان',
+      specialty: 'تجميل الأسنان',
       clinicId: 'c2',
       clinicLabel: clinic2.label,
       endDate: DateTime(2026, 12, 18),
@@ -178,6 +195,7 @@ abstract final class MockData {
       id: 'o3',
       percent: 25,
       title: 'تقويم شفاف',
+      specialty: 'تقويم الأسنان',
       clinicId: 'c5',
       clinicLabel: clinic5.label,
       endDate: DateTime(2026, 12, 24),
@@ -191,6 +209,7 @@ abstract final class MockData {
       id: 'o4',
       percent: 10,
       title: 'حشوة تجميلية',
+      specialty: 'تجميل الأسنان',
       clinicId: 'c1',
       clinicLabel: 'عيادة تجريبية ١ – فرع الفروانية',
       endDate: DateTime(2026, 12, 31),
@@ -209,6 +228,7 @@ abstract final class MockData {
     id: 'o6',
     percent: 15,
     title: 'تركيب تاج',
+    specialty: 'تجميل الأسنان',
     clinicId: 'c1',
     clinicLabel: clinic1.label,
     startDate: DateTime(2026, 12, 1),
@@ -484,11 +504,14 @@ abstract final class MockData {
     firstName: user.firstName,
     hasUnreadNotifications: true,
     nextAppointment: upcoming[1],
-    banner: HomeBanner(
-      clinicId: 'c2',
-      clinicLabel: clinic2.label,
-      text: 'احجز موعدك من التطبيق',
-    ),
+    banners: [
+      HomeBanner(
+        clinicId: 'c2',
+        clinicLabel: clinic2.label,
+        text: 'احجز موعدك من التطبيق',
+      ),
+      HomeBanner(clinicId: 'c3', clinicLabel: clinic3.label),
+    ],
     offers: homeOffers,
     mostSearched: mostSearched,
     clinics: clinics,

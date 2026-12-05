@@ -83,4 +83,48 @@ abstract final class AppIcons {
   static const info =
       '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>';
   static const logout = '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>';
+  static const eye =
+      '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>'
+      '<circle cx="12" cy="12" r="3"/>';
+  static const eyeOff =
+      '<path d="m3 3 18 18"/><path d="M10.6 5.1Q11.3 5 12 5c6.5 0 10 7 10 7a17 '
+      '17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 '
+      '5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+  static const phone =
+      '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>';
+  /// Home header bell (slightly different shape from [bell]).
+  static const bellHome =
+      '<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7"/>'
+      '<path d="M10 20a2 2 0 0 0 4 0"/>';
+  static const filter = '<path d="M4 7h16M7 12h10M10 17h4"/>';
+  static const chevronDown = '<path d="m6 9 6 6 6-6"/>';
+  static const chevronUp = '<path d="m6 15 6-6 6 6"/>';
+  static const check = '<path d="m5 12.5 4.5 4.5L19 7.5"/>';
+  static const chat = '<path d="M4 5h16v11H9l-5 4z"/>';
+  // Clinic page (D1). Use the *Fill icons with `filled: true`.
+  static const phoneFill =
+      '<path d="M6.6 3h3l1.5 4-2 1.5a12 12 0 0 0 5.4 5.4l1.5-2 4 1.5v3a2 2 0 0 '
+      '1-2 2A16 16 0 0 1 4.6 5a2 2 0 0 1 2-2z"/>';
+  static const pinFill =
+      '<path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 '
+      '7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>';
+  static const clockFill =
+      '<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 '
+      '5v4.6l3 1.8-1 1.7-4-2.4V7z"/>';
+  static const siren =
+      '<path d="M7 18v-5a5 5 0 0 1 10 0v5"/>'
+      '<path d="M5 21h14v-3H5zM12 3v2M4.5 6.5 6 8M19.5 6.5 18 8"/>';
+  static const pin =
+      '<path d="M12 21s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12z"/>'
+      '<circle cx="12" cy="9" r="2.5"/>';
+  static const instagram =
+      '<rect x="3" y="3" width="18" height="18" rx="5"/>'
+      '<circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8"/>';
+  static const image =
+      '<rect x="3" y="4" width="18" height="16" rx="3"/>'
+      '<circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>';
+  static const camera =
+      '<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>';
+  static const mail =
+      '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>';
 }

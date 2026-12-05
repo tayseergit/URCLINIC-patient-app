@@ -8,6 +8,8 @@ import '../models/offer.dart';
 abstract interface class ClinicRepository {
   Future<HomeFeed> homeFeed();
   Future<List<Offer>> allOffers();
+  Future<List<String>> insuranceCompanies();
+  Future<List<String>> offerSpecialties();
 
   /// Offers of one clinic (B4 opened from the clinic page).
   Future<List<Offer>> clinicOffers(String clinicId);
@@ -29,6 +31,13 @@ class MockClinicRepository implements ClinicRepository {
 
   @override
   Future<List<Offer>> allOffers() async => MockData.allOffers;
+
+  @override
+  Future<List<String>> insuranceCompanies() async =>
+      MockData.insuranceCompanies;
+
+  @override
+  Future<List<String>> offerSpecialties() async => MockData.offerSpecialties;
 
   @override
   Future<List<Offer>> clinicOffers(String clinicId) async =>
