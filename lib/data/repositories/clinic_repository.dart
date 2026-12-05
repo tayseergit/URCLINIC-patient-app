@@ -1,0 +1,70 @@
+import '../mock/mock_data.dart';
+import '../models/clinic.dart';
+import '../models/doctor.dart';
+import '../models/home_feed.dart';
+import '../models/offer.dart';
+
+/// Clinics, offers, doctors, slots and search.
+abstract interface class ClinicRepository {
+  Future<HomeFeed> homeFeed();
+  Future<List<Offer>> allOffers();
+
+  /// Offers of one clinic (B4 opened from the clinic page).
+  Future<List<Offer>> clinicOffers(String clinicId);
+
+  /// Offers shown on the clinic page (D1) and the total count.
+  Future<(List<Offer>, int)> branchOffers(String clinicId);
+  Future<Clinic> clinic(String id);
+  Future<List<Clinic>> mapBranches();
+  Future<List<Doctor>> doctors({required String clinicId, String? department});
+  Future<Doctor> doctor(String id);
+  Future<List<DateTime>> bookingDays(String doctorId);
+  Future<List<TimeSlot>> slots(String doctorId, DateTime day);
+  Future<List<SearchResult>> search(String query);
+}
+
+class MockClinicRepository implements ClinicRepository {
+  @override
+  Future<HomeFeed> homeFeed() async => MockData.homeFeed;
+
+  @override
+  Future<List<Offer>> allOffers() async => MockData.allOffers;
+
+  @override
+  Future<List<Offer>> clinicOffers(String clinicId) async =>
+      MockData.clinicOffers;
+
+  @override
+  Future<(List<Offer>, int)> branchOffers(String clinicId) async =>
+      (MockData.branchOffers, MockData.branchOffersTotal);
+
+  /// The demo opens the same clinic page from every card.
+  @override
+  Future<Clinic> clinic(String id) async => MockData.clinic1;
+
+  @override
+  Future<List<Clinic>> mapBranches() async => MockData.mapBranches;
+
+  @override
+  Future<List<Doctor>> doctors({
+    required String clinicId,
+    String? department,
+  }) async =>
+      MockData.doctors;
+
+  /// The demo opens the same doctor page from every card.
+  @override
+  Future<Doctor> doctor(String id) async => MockData.doctor1;
+
+  @override
+  Future<List<DateTime>> bookingDays(String doctorId) async =>
+      MockData.bookingDays;
+
+  @override
+  Future<List<TimeSlot>> slots(String doctorId, DateTime day) async =>
+      [...MockData.morningSlots, ...MockData.eveningSlots];
+
+  @override
+  Future<List<SearchResult>> search(String query) async =>
+      MockData.searchResults;
+}
