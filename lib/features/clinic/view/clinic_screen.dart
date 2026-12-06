@@ -13,8 +13,7 @@ import '../../../core/widgets/cards/offer_coupon.dart';
 import '../../../core/widgets/measured_page_view.dart';
 import '../../../data/models/clinic.dart';
 import '../../../data/repositories/clinic_repository.dart';
-import '../../../dev/demo_catalog.g.dart';
-import '../../../dev/demo_nav.dart';
+import '../../emergency/widgets/emergency_sheet.dart';
 import '../../home/widgets/home_widgets.dart';
 import '../cubit/clinic_cubit.dart';
 import '../widgets/clinic_sheets.dart';
@@ -47,9 +46,9 @@ class _ClinicView extends StatelessWidget {
             final clinic = state.clinic;
             if (clinic == null) return const SizedBox.shrink();
             void clinicOffers() => context.push(
-                  '${AppRoutes.clinicOffers}?id=${clinic.id}'
-                  '&name=${Uri.encodeComponent(clinic.name)}',
-                );
+              '${AppRoutes.clinicOffers}?id=${clinic.id}'
+              '&name=${Uri.encodeComponent(clinic.name)}',
+            );
             return ListView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.s16,
@@ -62,12 +61,7 @@ class _ClinicView extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s24),
                 if (clinic.hasEmergency) ...[
                   EmergencyCard(
-                    // F1 (emergency booking) is built in module F; until
-                    // then the demo placeholder sheet opens.
-                    onBook: () => DemoNav.open(
-                      'D1-Clinic',
-                      const DemoLink(ClinicStrings.bookNow, 'F1-Me'),
-                    ),
+                    onBook: () => showEmergencySheet(context, clinic),
                   ),
                   const SizedBox(height: AppSpacing.s24),
                 ],

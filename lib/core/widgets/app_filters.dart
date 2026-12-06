@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../strings/app_strings.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
@@ -33,8 +35,8 @@ class AppChip extends StatelessWidget {
     final (bg, fg) = alert
         ? (AppColors.red, AppColors.onColor)
         : on
-            ? (AppColors.blueSoft, AppColors.blueInk)
-            : (AppColors.card, AppColors.navy);
+        ? (AppColors.blueSoft, AppColors.blueInk)
+        : (AppColors.card, AppColors.navy);
     return Semantics(
       button: true,
       label: semanticLabel,
@@ -72,7 +74,7 @@ class AppChip extends StatelessWidget {
 
 /// "فلتر" / "فلتر (٢)" label.
 String filterLabel(int count) =>
-    count == 0 ? 'فلتر' : 'فلتر (${count.arDigits})';
+    count == 0 ? WidgetStrings.filter : WidgetStrings.filterCount(count);
 
 /// Search field look-alike that opens search (`.up-search`).
 class AppSearchBox extends StatelessWidget {
@@ -86,7 +88,7 @@ class AppSearchBox extends StatelessWidget {
     final r = BorderRadius.circular(AppRadius.pill);
     return Semantics(
       button: true,
-      label: 'بحث',
+      label: WidgetStrings.search,
       child: Material(
         color: AppColors.card,
         borderRadius: r,
@@ -417,14 +419,101 @@ class AppMiniSearch extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             constraints: const BoxConstraints(maxHeight: AppSizes.touchMin),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s16,
+            ),
             border: border,
             enabledBorder: border,
             focusedBorder: border.copyWith(
               borderSide: const BorderSide(color: AppColors.blue, width: 1.5),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Editable search field (`.up-search` with input): pill, blue ring when
+/// focused.
+class AppSearchField extends StatefulWidget {
+  const AppSearchField({
+    super.key,
+    required this.hint,
+    this.controller,
+    this.onChanged,
+    this.autofocus = false,
+  });
+
+  final String hint;
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+  final bool autofocus;
+
+  @override
+  State<AppSearchField> createState() => _AppSearchFieldState();
+}
+
+class _AppSearchFieldState extends State<AppSearchField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _focus.requestFocus,
+      child: Container(
+        height: 54,
+        padding: const EdgeInsetsDirectional.only(
+          start: AppSpacing.s16,
+          end: AppSpacing.s6,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(
+            color: _focus.hasFocus ? AppColors.blue : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Row(
+          spacing: AppSpacing.s10,
+          children: [
+            const AppIcon(AppIcons.search, color: AppColors.blue),
+            Expanded(
+              child: TextField(
+                controller: widget.controller,
+                focusNode: _focus,
+                autofocus: widget.autofocus,
+                onChanged: widget.onChanged,
+                textInputAction: TextInputAction.search,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppText.body,
+                decoration: InputDecoration(
+                  hintText: widget.hint,
+                  hintStyle: AppText.body.copyWith(color: AppColors.muted),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

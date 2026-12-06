@@ -44,8 +44,14 @@ class HomeFeed extends Equatable {
   final List<Clinic> clinics;
 
   @override
-  List<Object?> get props =>
-      [greeting, firstName, nextAppointment, banners, offers, clinics];
+  List<Object?> get props => [
+    greeting,
+    firstName,
+    nextAppointment,
+    banners,
+    offers,
+    clinics,
+  ];
 }
 
 enum SearchResultType { doctor, clinic, specialty, service }
@@ -67,4 +73,84 @@ class SearchResult extends Equatable {
 
   @override
   List<Object?> get props => [type, title];
+}
+
+/// "طبيب" / "طبيبة" in the search filter.
+enum DoctorGender { male, female }
+
+/// C2 search filter.
+class SearchFilter extends Equatable {
+  const SearchFilter({
+    this.specialties = const {},
+    this.clinics = const {},
+    this.services = const {},
+    this.insurers = const {},
+    this.gender,
+    this.emergency = false,
+    this.discounts = false,
+  });
+
+  final Set<String> specialties;
+  final Set<String> clinics;
+  final Set<String> services;
+  final Set<String> insurers;
+  final DoctorGender? gender;
+  final bool emergency;
+  final bool discounts;
+
+  /// Number of choices, for "فلتر (n)".
+  int get count =>
+      specialties.length +
+      clinics.length +
+      services.length +
+      insurers.length +
+      (gender == null ? 0 : 1) +
+      (emergency ? 1 : 0) +
+      (discounts ? 1 : 0);
+
+  bool get isEmpty => count == 0;
+
+  SearchFilter copyWith({
+    Set<String>? specialties,
+    Set<String>? clinics,
+    Set<String>? services,
+    Set<String>? insurers,
+    DoctorGender? Function()? gender,
+    bool? emergency,
+    bool? discounts,
+  }) => SearchFilter(
+    specialties: specialties ?? this.specialties,
+    clinics: clinics ?? this.clinics,
+    services: services ?? this.services,
+    insurers: insurers ?? this.insurers,
+    gender: gender != null ? gender() : this.gender,
+    emergency: emergency ?? this.emergency,
+    discounts: discounts ?? this.discounts,
+  );
+
+  @override
+  List<Object?> get props => [
+    specialties,
+    clinics,
+    services,
+    insurers,
+    gender,
+    emergency,
+    discounts,
+  ];
+}
+
+/// Option lists of the C2 filter accordions.
+class SearchFilterOptions {
+  const SearchFilterOptions({
+    required this.specialties,
+    required this.clinics,
+    required this.services,
+    required this.insurers,
+  });
+
+  final List<String> specialties;
+  final List<String> clinics;
+  final List<String> services;
+  final List<String> insurers;
 }

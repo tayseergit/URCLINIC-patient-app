@@ -26,7 +26,7 @@ class SignupState extends Equatable {
 /// accepted). No validation in the demo.
 class SignupCubit extends Cubit<SignupState> {
   SignupCubit(this._auth, {bool agreed = false})
-      : super(SignupState(agreed: agreed));
+    : super(SignupState(agreed: agreed));
 
   final AuthRepository _auth;
 

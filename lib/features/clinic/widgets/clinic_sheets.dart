@@ -84,9 +84,7 @@ Future<void> showInsuranceSheet(BuildContext context, Clinic clinic) {
             children: [
               for (final name in clinic.insurers)
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.s10,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
                   child: Row(
                     spacing: AppSpacing.s12,
                     children: [

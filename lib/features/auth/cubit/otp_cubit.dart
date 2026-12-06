@@ -12,9 +12,9 @@ class OtpState extends Equatable {
   final int secondsLeft;
 
   OtpState copyWith({String? code, int? secondsLeft}) => OtpState(
-        code: code ?? this.code,
-        secondsLeft: secondsLeft ?? this.secondsLeft,
-      );
+    code: code ?? this.code,
+    secondsLeft: secondsLeft ?? this.secondsLeft,
+  );
 
   @override
   List<Object?> get props => [code, secondsLeft];

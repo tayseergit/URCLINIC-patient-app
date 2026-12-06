@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../strings/app_strings.dart';
+
 import '../../../data/models/appointment.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text.dart';
 import '../../utils/ar_date.dart';
-import '../../utils/arabic_digits.dart';
 import '../app_button.dart';
 import '../app_controls.dart';
 
@@ -40,40 +41,65 @@ class AppointmentCard extends StatelessWidget {
   /// Tag at the top end.
   AppTag? get _topTag {
     if (a.isEmergency) {
-      return const AppTag('طوارئ', tone: AppTagTone.emergency, large: true);
+      return const AppTag(
+        WidgetStrings.emergency,
+        tone: AppTagTone.emergency,
+        large: true,
+      );
     }
     return switch (a.status) {
-      AppointmentStatus.confirmed =>
-        const AppTag('مؤكد', tone: AppTagTone.info, large: true),
-      AppointmentStatus.attended =>
-        const AppTag('تم الحضور', tone: AppTagTone.ok, large: true),
-      AppointmentStatus.noShow => const AppTag('لم يتم الحضور', large: true),
-      AppointmentStatus.cancelled =>
-        const AppTag('ملغي', tone: AppTagTone.emergency, large: true),
+      AppointmentStatus.confirmed => const AppTag(
+        WidgetStrings.confirmed,
+        tone: AppTagTone.info,
+        large: true,
+      ),
+      AppointmentStatus.attended => const AppTag(
+        WidgetStrings.attended,
+        tone: AppTagTone.ok,
+        large: true,
+      ),
+      AppointmentStatus.noShow => const AppTag(
+        WidgetStrings.noShow,
+        large: true,
+      ),
+      AppointmentStatus.cancelled => const AppTag(
+        WidgetStrings.cancelled,
+        tone: AppTagTone.emergency,
+        large: true,
+      ),
       _ => null,
     };
   }
 
   /// Emergency status tag under the clinic.
   AppTag? get _emergencyTag => switch (a.status) {
-        AppointmentStatus.goToClinic =>
-          const AppTag('توجّه للعيادة', tone: AppTagTone.emergency, large: true),
-        AppointmentStatus.arrived =>
-          const AppTag('وصل', tone: AppTagTone.ok, large: true),
-        AppointmentStatus.notArrived => const AppTag('ما وصل', large: true),
-        _ => null,
-      };
+    AppointmentStatus.goToClinic => const AppTag(
+      WidgetStrings.goToClinic,
+      tone: AppTagTone.emergency,
+      large: true,
+    ),
+    AppointmentStatus.arrived => const AppTag(
+      WidgetStrings.arrived,
+      tone: AppTagTone.ok,
+      large: true,
+    ),
+    AppointmentStatus.notArrived => const AppTag(
+      WidgetStrings.notArrived,
+      large: true,
+    ),
+    _ => null,
+  };
 
   String? get _cancelledByText => switch (a.cancelledBy) {
-        CancelledBy.clinic => 'ألغته العيادة',
-        CancelledBy.you => 'ألغيته أنت',
-        CancelledBy.accountDeletion => 'انلغى بسبب حذف الحساب',
-        null => null,
-      };
+    CancelledBy.clinic => WidgetStrings.byClinic,
+    CancelledBy.you => WidgetStrings.byYou,
+    CancelledBy.accountDeletion => WidgetStrings.byDeletion,
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final label = '${a.isEmergency ? 'حجز' : 'موعد'} #${a.number.arDigits}';
+    final label = WidgetStrings.apptLabel(a.isEmergency, a.number);
     final whoStyle = AppText.body.copyWith(
       fontSize: 13.5,
       color: AppColors.inkSoft,
@@ -102,7 +128,7 @@ class AppointmentCard extends StatelessWidget {
             Text(a.clinicLabel, style: whoStyle),
             if (a.dependantName != null)
               Text(
-                'المريض: ${a.dependantName}',
+                WidgetStrings.patient(a.dependantName!),
                 style: whoStyle.copyWith(
                   color: AppColors.dependant,
                   fontWeight: FontWeight.w600,
@@ -125,7 +151,7 @@ class AppointmentCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Text(
-              'السبب: ${a.cancelReason}',
+              WidgetStrings.reason(a.cancelReason!),
               style: AppText.body.copyWith(
                 fontSize: 13,
                 height: 1.65,
@@ -143,7 +169,7 @@ class AppointmentCard extends StatelessWidget {
                 if (upcoming)
                   Expanded(
                     child: AppButton(
-                      'إلغاء',
+                      WidgetStrings.cancel,
                       small: true,
                       variant: AppButtonVariant.redOutline,
                       onPressed: onCancel,
@@ -151,7 +177,7 @@ class AppointmentCard extends StatelessWidget {
                   ),
                 Expanded(
                   child: AppButton(
-                    'تواصل معنا',
+                    WidgetStrings.contactUs,
                     small: true,
                     variant: AppButtonVariant.ghost,
                     onPressed: onContact,

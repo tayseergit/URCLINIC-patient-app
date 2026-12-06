@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/router/app_routes.dart';
+import '../../../core/strings/app_strings.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/utils/arabic_digits.dart';
+import '../../../core/widgets/app_header.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/app_surfaces.dart';
+import '../../../data/models/patient.dart';
+import '../../../data/repositories/profile_repository.dart';
+import '../cubit/profile_cubits.dart';
+
+/// H1 profile tab. "تواصل معنا" has no action in the demo.
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (c) => ProfileCubit(c.read<ProfileRepository>()),
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: BlocBuilder<ProfileCubit, UserProfile?>(
+            builder: (context, p) => ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s16,
+                AppSpacing.s16,
+                AppSpacing.s16,
+                120,
+              ),
+              children: [
+                const AppHeader(title: ProfileStrings.title, showBack: false),
+                if (p != null) ...[
+                  const SizedBox(height: AppSpacing.s16),
+                  AppCard(
+                    child: Row(
+                      spacing: AppSpacing.s14,
+                      children: [
+                        const AppAvatar(),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${p.firstName} ${p.lastName}',
+                                style: AppText.bodyStrong.copyWith(
+                                  fontSize: 17,
+                                ),
+                              ),
+                              Text(
+                                ltrIsolate(p.email),
+                                style: AppText.body.copyWith(
+                                  fontSize: 13.5,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  AppList(
+                    children: [
+                      AppListItem(
+                        title: ProfileStrings.editProfile,
+                        icon: AppIcons.edit,
+                        onTap: () => context.push(AppRoutes.editProfile),
+                      ),
+                      AppListItem(
+                        title: ProfileStrings.medical,
+                        icon: AppIcons.heart,
+                        onTap: () => context.push(AppRoutes.medical),
+                      ),
+                      AppListItem(
+                        title: ProfileStrings.otherPatient,
+                        icon: AppIcons.users,
+                        onTap: () => context.push(AppRoutes.patients),
+                      ),
+                      AppListItem(
+                        title: ProfileStrings.myAppointments,
+                        subtitle: ProfileStrings.myAppointmentsHint,
+                        icon: AppIcons.calendar,
+                        onTap: () => context.go(
+                          '${AppRoutes.appointments}?tab=completed',
+                        ),
+                      ),
+                      AppListItem(
+                        title: ProfileStrings.notifications,
+                        icon: AppIcons.bell,
+                        trailing: p.unreadNotifications > 0
+                            ? _CountBadge(p.unreadNotifications)
+                            : null,
+                        onTap: () => context.push(AppRoutes.notifications),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  AppList(
+                    children: [
+                      AppListItem(
+                        title: ProfileStrings.settings,
+                        icon: AppIcons.settings,
+                        onTap: () => context.push(AppRoutes.settings),
+                      ),
+                      AppListItem(
+                        title: ProfileStrings.about,
+                        icon: AppIcons.info,
+                        onTap: () => context.push(AppRoutes.about),
+                      ),
+                      const AppListItem(
+                        title: ProfileStrings.contactUs,
+                        icon: AppIcons.support,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  AppList(
+                    children: [
+                      AppListItem(
+                        title: ProfileStrings.logout,
+                        icon: AppIcons.logout,
+                        danger: true,
+                        showChevron: false,
+                        onTap: () => context.go(AppRoutes.login),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// `.up-cnt-badge`
+class _CountBadge extends StatelessWidget {
+  const _CountBadge(this.count);
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: ProfileStrings.unread(count),
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 22),
+        height: 22,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s6),
+        decoration: BoxDecoration(
+          color: AppColors.blue,
+          borderRadius: BorderRadius.circular(11),
+        ),
+        alignment: Alignment.center,
+        child: ExcludeSemantics(
+          child: Text(
+            count.arDigits,
+            style: AppText.caption.copyWith(
+              color: AppColors.onColor,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

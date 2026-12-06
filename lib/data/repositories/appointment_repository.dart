@@ -13,24 +13,48 @@ abstract interface class AppointmentRepository {
   Future<Appointment> bookEmergency();
 }
 
+/// In-memory for the session: a cancelled appointment leaves "القادمة"
+/// (G1-CancelToast) and shows under "تم الإلغاء" as "ألغيته أنت".
 class MockAppointmentRepository implements AppointmentRepository {
+  final _upcoming = [...MockData.upcoming];
+  final _cancelled = [...MockData.cancelled];
+
   @override
   Future<List<Appointment>> list(AppointmentsTab tab) async => switch (tab) {
-        AppointmentsTab.upcoming => MockData.upcoming,
-        AppointmentsTab.completed => MockData.completed,
-        AppointmentsTab.cancelled => MockData.cancelled,
-      };
+    AppointmentsTab.upcoming => List.unmodifiable(_upcoming),
+    AppointmentsTab.completed => MockData.completed,
+    AppointmentsTab.cancelled => List.unmodifiable(_cancelled),
+  };
 
   @override
   Future<Appointment> byNumber(int number) async => [
-        ...MockData.upcoming,
-        ...MockData.completed,
-        ...MockData.cancelled,
-      ].firstWhere((a) => a.number == number);
+    ..._upcoming,
+    ...MockData.completed,
+    ..._cancelled,
+  ].firstWhere((a) => a.number == number);
 
-  /// The demo keeps the lists unchanged after cancelling (G1-CancelToast).
   @override
-  Future<void> cancel(int number) async {}
+  Future<void> cancel(int number) async {
+    final i = _upcoming.indexWhere((a) => a.number == number);
+    if (i < 0) return;
+    final a = _upcoming.removeAt(i);
+    _cancelled.insert(
+      0,
+      Appointment(
+        number: a.number,
+        isEmergency: a.isEmergency,
+        dateTime: a.dateTime,
+        clinicLabel: a.clinicLabel,
+        doctorName: a.doctorName,
+        specialty: a.specialty,
+        area: a.area,
+        patientName: a.patientName,
+        dependantName: a.dependantName,
+        status: AppointmentStatus.cancelled,
+        cancelledBy: CancelledBy.you,
+      ),
+    );
+  }
 
   @override
   Future<Appointment> book() async => MockData.upcoming[1];

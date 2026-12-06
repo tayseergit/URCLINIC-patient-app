@@ -67,45 +67,44 @@ class BookingState extends Equatable {
     String? history,
     String? Function()? reportFile,
     bool? permissionDenied,
-  }) =>
-      BookingState(
-        doctor: doctor ?? this.doctor,
-        clinic: clinic ?? this.clinic,
-        patientName: patientName ?? this.patientName,
-        days: days ?? this.days,
-        selectedDay: selectedDay ?? this.selectedDay,
-        slots: slots ?? this.slots,
-        period: period ?? this.period,
-        selectedSlot: selectedSlot != null ? selectedSlot() : this.selectedSlot,
-        forDependant: forDependant ?? this.forDependant,
-        dependants: dependants ?? this.dependants,
-        selectedDependant: selectedDependant ?? this.selectedDependant,
-        history: history ?? this.history,
-        reportFile: reportFile != null ? reportFile() : this.reportFile,
-        permissionDenied: permissionDenied ?? this.permissionDenied,
-      );
+  }) => BookingState(
+    doctor: doctor ?? this.doctor,
+    clinic: clinic ?? this.clinic,
+    patientName: patientName ?? this.patientName,
+    days: days ?? this.days,
+    selectedDay: selectedDay ?? this.selectedDay,
+    slots: slots ?? this.slots,
+    period: period ?? this.period,
+    selectedSlot: selectedSlot != null ? selectedSlot() : this.selectedSlot,
+    forDependant: forDependant ?? this.forDependant,
+    dependants: dependants ?? this.dependants,
+    selectedDependant: selectedDependant ?? this.selectedDependant,
+    history: history ?? this.history,
+    reportFile: reportFile != null ? reportFile() : this.reportFile,
+    permissionDenied: permissionDenied ?? this.permissionDenied,
+  );
 
   @override
   List<Object?> get props => [
-        doctor,
-        clinic,
-        selectedDay,
-        slots,
-        period,
-        selectedSlot,
-        forDependant,
-        dependants,
-        selectedDependant,
-        history,
-        reportFile,
-        permissionDenied,
-      ];
+    doctor,
+    clinic,
+    selectedDay,
+    slots,
+    period,
+    selectedSlot,
+    forDependant,
+    dependants,
+    selectedDependant,
+    history,
+    reportFile,
+    permissionDenied,
+  ];
 }
 
 /// E3 booking form (E3-Day / E3-Time / E3-Dependants, X2 / X3).
 class BookingCubit extends Cubit<BookingState> {
   BookingCubit(this._clinics, this._profile, {required this.doctorId})
-      : super(const BookingState()) {
+    : super(const BookingState()) {
     _load();
   }
 
@@ -159,8 +158,8 @@ class BookingCubit extends Cubit<BookingState> {
   void setHistory(String v) => emit(state.copyWith(history: v));
 
   void attachReport() => emit(
-        state.copyWith(reportFile: () => mockReport, permissionDenied: false),
-      );
+    state.copyWith(reportFile: () => mockReport, permissionDenied: false),
+  );
   void removeReport() => emit(state.copyWith(reportFile: () => null));
   void denyPermission() => emit(state.copyWith(permissionDenied: true));
 

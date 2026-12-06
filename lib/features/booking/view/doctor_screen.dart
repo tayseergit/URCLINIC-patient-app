@@ -93,16 +93,16 @@ class DoctorScreen extends StatelessWidget {
   }
 
   Widget _section(String title, String body) => Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.s16),
-        child: AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.s10,
-            children: [
-              Text(title, style: AppText.h2.copyWith(fontWeight: FontWeight.w600)),
-              Text(body, style: AppText.bodySoft),
-            ],
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(top: AppSpacing.s16),
+    child: AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.s10,
+        children: [
+          Text(title, style: AppText.h2.copyWith(fontWeight: FontWeight.w600)),
+          Text(body, style: AppText.bodySoft),
+        ],
+      ),
+    ),
+  );
 }

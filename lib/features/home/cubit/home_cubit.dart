@@ -44,12 +44,11 @@ class HomeFilter extends Equatable {
     bool? emergency,
     bool? discounts,
     Set<String>? insurers,
-  }) =>
-      HomeFilter(
-        emergency: emergency ?? this.emergency,
-        discounts: discounts ?? this.discounts,
-        insurers: insurers ?? this.insurers,
-      );
+  }) => HomeFilter(
+    emergency: emergency ?? this.emergency,
+    discounts: discounts ?? this.discounts,
+    insurers: insurers ?? this.insurers,
+  );
 
   @override
   List<Object?> get props => [emergency, discounts, insurers];
@@ -82,7 +81,8 @@ class HomeState extends Equatable {
         break; // Mock order is the distance order.
       case HomeSort.discounts:
         list.sort(
-          (a, b) => (a.offerLine == null ? 1 : 0) - (b.offerLine == null ? 1 : 0),
+          (a, b) =>
+              (a.offerLine == null ? 1 : 0) - (b.offerLine == null ? 1 : 0),
         );
     }
     return list;
@@ -93,13 +93,12 @@ class HomeState extends Equatable {
     HomeFilter? filter,
     HomeSort? sort,
     List<String>? insuranceCompanies,
-  }) =>
-      HomeState(
-        feed: feed ?? this.feed,
-        filter: filter ?? this.filter,
-        sort: sort ?? this.sort,
-        insuranceCompanies: insuranceCompanies ?? this.insuranceCompanies,
-      );
+  }) => HomeState(
+    feed: feed ?? this.feed,
+    filter: filter ?? this.filter,
+    sort: sort ?? this.sort,
+    insuranceCompanies: insuranceCompanies ?? this.insuranceCompanies,
+  );
 
   @override
   List<Object?> get props => [feed, filter, sort, insuranceCompanies];

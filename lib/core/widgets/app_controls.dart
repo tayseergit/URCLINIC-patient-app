@@ -27,15 +27,15 @@ class AppTag extends StatelessWidget {
   final bool iconFilled;
 
   (Color, Color) get _colors => switch (tone) {
-        AppTagTone.neutral => (AppColors.graySoft, AppColors.muted),
-        AppTagTone.emergency => (AppColors.redSoft, AppColors.redInk),
-        AppTagTone.insurance => (AppColors.insSoft, AppColors.blueInk),
-        AppTagTone.info => (AppColors.blueSoft, AppColors.blueInk),
-        AppTagTone.ok => (AppColors.greenSoft, AppColors.green),
-        AppTagTone.warn => (AppColors.amberSoft, AppColors.amber),
-        AppTagTone.dependant => (AppColors.dependantSoft, AppColors.dependant),
-        AppTagTone.ad => (AppColors.card, AppColors.navy),
-      };
+    AppTagTone.neutral => (AppColors.graySoft, AppColors.muted),
+    AppTagTone.emergency => (AppColors.redSoft, AppColors.redInk),
+    AppTagTone.insurance => (AppColors.insSoft, AppColors.blueInk),
+    AppTagTone.info => (AppColors.blueSoft, AppColors.blueInk),
+    AppTagTone.ok => (AppColors.greenSoft, AppColors.green),
+    AppTagTone.warn => (AppColors.amberSoft, AppColors.amber),
+    AppTagTone.dependant => (AppColors.dependantSoft, AppColors.dependant),
+    AppTagTone.ad => (AppColors.card, AppColors.navy),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -102,9 +102,7 @@ class AppSegmented<T> extends StatelessWidget {
       child: Row(
         mainAxisSize: full ? MainAxisSize.max : MainAxisSize.min,
         spacing: AppSpacing.s6,
-        children: [
-          for (final s in segments) full ? Expanded(child: s) : s,
-        ],
+        children: [for (final s in segments) full ? Expanded(child: s) : s],
       ),
     );
   }
@@ -165,7 +163,12 @@ class AppCheckbox extends StatelessWidget {
         ),
       ),
       child: value
-          ? const Icon(Icons.check_rounded, size: 16, color: AppColors.onColor)
+          ? const AppIcon(
+              AppIcons.check,
+              size: 16,
+              strokeWidth: 3,
+              color: AppColors.onColor,
+            )
           : null,
     );
     return InkWell(
@@ -259,6 +262,65 @@ class AppToggle extends StatelessWidget {
                 color: AppColors.card,
                 shape: BoxShape.circle,
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Radio row (`.up-who > .up-opt`): radio, label and an optional trailing
+/// widget (e.g. relation tag). Inside sheets the demo uses the page colour.
+class AppOption extends StatelessWidget {
+  const AppOption({
+    super.key,
+    required this.label,
+    required this.selected,
+    this.onTap,
+    this.trailing,
+    this.background = AppColors.card,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(AppRadius.md);
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: selected ? AppColors.blueSoft : background,
+        shape: RoundedRectangleBorder(
+          borderRadius: r,
+          side: BorderSide(
+            color: selected ? AppColors.blue : Colors.transparent,
+            width: 1.5,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: r,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: AppSizes.controlH),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+            child: Row(
+              spacing: AppSpacing.s12,
+              children: [
+                AppRadio(selected: selected),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: AppText.body.copyWith(fontWeight: FontWeight.w500),
+                  ),
+                ),
+                ?trailing,
+              ],
             ),
           ),
         ),

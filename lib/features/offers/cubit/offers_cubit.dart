@@ -42,21 +42,20 @@ class OffersFilter extends Equatable {
       services.contains(o.title);
 
   OffersFilter without(String v) => OffersFilter(
-        clinics: {...clinics}..remove(v),
-        specialties: {...specialties}..remove(v),
-        services: {...services}..remove(v),
-      );
+    clinics: {...clinics}..remove(v),
+    specialties: {...specialties}..remove(v),
+    services: {...services}..remove(v),
+  );
 
   OffersFilter copyWith({
     Set<String>? clinics,
     Set<String>? specialties,
     Set<String>? services,
-  }) =>
-      OffersFilter(
-        clinics: clinics ?? this.clinics,
-        specialties: specialties ?? this.specialties,
-        services: services ?? this.services,
-      );
+  }) => OffersFilter(
+    clinics: clinics ?? this.clinics,
+    specialties: specialties ?? this.specialties,
+    services: services ?? this.services,
+  );
 
   @override
   List<Object?> get props => [clinics, specialties, services];
@@ -99,15 +98,14 @@ class OffersState extends Equatable {
     List<String>? clinicOptions,
     List<String>? specialtyOptions,
     List<String>? serviceOptions,
-  }) =>
-      OffersState(
-        source: source ?? this.source,
-        filter: filter ?? this.filter,
-        sort: sort ?? this.sort,
-        clinicOptions: clinicOptions ?? this.clinicOptions,
-        specialtyOptions: specialtyOptions ?? this.specialtyOptions,
-        serviceOptions: serviceOptions ?? this.serviceOptions,
-      );
+  }) => OffersState(
+    source: source ?? this.source,
+    filter: filter ?? this.filter,
+    sort: sort ?? this.sort,
+    clinicOptions: clinicOptions ?? this.clinicOptions,
+    specialtyOptions: specialtyOptions ?? this.specialtyOptions,
+    serviceOptions: serviceOptions ?? this.serviceOptions,
+  );
 
   @override
   List<Object?> get props => [source, filter, sort, clinicOptions];
@@ -116,7 +114,7 @@ class OffersState extends Equatable {
 /// B4-Offers / B4-Offers-FromClinic (+ B5 filter, B6 sort).
 class OffersCubit extends Cubit<OffersState> {
   OffersCubit(this._repo, {this.clinicId, this.clinicName})
-      : super(const OffersState()) {
+    : super(const OffersState()) {
     _load();
   }
 
@@ -128,12 +126,13 @@ class OffersCubit extends Cubit<OffersState> {
 
   Future<void> _load() async {
     final all = await _repo.allOffers();
-    final fromClinic =
-        clinicId == null ? null : await _repo.clinicOffers(clinicId!);
+    final fromClinic = clinicId == null
+        ? null
+        : await _repo.clinicOffers(clinicId!);
     final names = <String>{
-      for (final o in [...all, ...?fromClinic]) o.clinicLabel.split(' – ').first,
-    }.toList()
-      ..sort();
+      for (final o in [...all, ...?fromClinic])
+        o.clinicLabel.split(' – ').first,
+    }.toList()..sort();
     emit(
       state.copyWith(
         source: fromClinic ?? all,

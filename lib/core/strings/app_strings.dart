@@ -185,8 +185,7 @@ abstract final class BookingStrings {
   static const dependant = 'مريض تابع';
   static const addPatient = 'إضافة مريض جديد';
   static const addHistory = 'أضف التاريخ الطبي';
-  static String counter(int n, int max) =>
-      '${_ar(n)}$_rlm/$_rlm${_ar(max)}';
+  static String counter(int n, int max) => '${_ar(n)}$_rlm/$_rlm${_ar(max)}';
   static const reportOptional = 'التقرير الطبي (اختياري)';
   static const next = 'التالي';
 
@@ -211,3 +210,191 @@ String _ar(int n) => n.arDigits;
 
 /// Right-to-left mark, keeps "٠/٢٥٠" in reading order.
 final _rlm = String.fromCharCode(0x200F);
+
+/// F · Emergency booking.
+abstract final class EmergencyStrings {
+  static const sheetTitle = 'حجز طوارئ';
+  static const bookingFor = 'الحجز لـ';
+  static const book = 'حجز';
+  static const summaryTitle = 'ملخص حجز الطوارئ';
+  static const type = 'النوع';
+  static const time = 'الوقت';
+  static const now = 'الحين';
+  static const back = 'رجوع';
+  static const title = 'حجز الطوارئ';
+  static const success = 'تم حجز الطوارئ';
+  static String goNowTo(String clinic) => 'توجّه الحين لـ $clinic';
+  static const number = 'رقم الحجز';
+  static const bookedAt = 'وقت الحجز';
+  static const clinicName = 'اسم العيادة';
+  static const status = 'الحالة';
+  static const goToClinic = 'توجّه للعيادة';
+  static const location = 'الموقع';
+  static const callClinic = 'اتصل بالعيادة';
+}
+
+/// C · Search & map.
+abstract final class SearchStrings {
+  static const hint = 'ابحث عن طبيب، عيادة، أو خدمة';
+  static const emptyTitle = 'اكتب اسم طبيب أو عيادة أو تخصص أو خدمة';
+  static const emptyHint = 'أو اختر من «فلتر»';
+  static const doctor = 'طبيب';
+  static const clinic = 'عيادة';
+  static const specialty = 'تخصص';
+  static const service = 'خدمة';
+  static String remove(String label) => 'إزالة $label';
+
+  // C2 filter
+  static const specialties = 'التخصصات';
+  static const clinicGroup = 'العيادة';
+  static const services = 'الخدمات';
+  static const insurance = 'التأمين';
+  static const specialtyHint = 'اكتب اسم التخصص';
+  static const clinicHint = 'اكتب اسم العيادة';
+  static const serviceHint = 'اكتب اسم الخدمة';
+  static const insuranceHint = 'اكتب اسم شركة التأمين';
+  static const male = 'طبيب';
+  static const female = 'طبيبة';
+  static const emergency = 'طوارئ ٢٤/٧';
+  static const discounts = 'يوجد خصومات';
+}
+
+abstract final class MapStrings {
+  static const title = 'الخريطة';
+  static const locateMe = 'حدد موقعي';
+  static const you = 'موقعك';
+}
+
+/// G · Appointments & notifications.
+abstract final class AppointmentsStrings {
+  static const title = 'مواعيدي';
+  static const upcoming = 'القادمة';
+  static const completed = 'مكتمل';
+  static const cancelled = 'تم الإلغاء';
+  static const confirmCancel = 'متأكد تبي تلغي الموعد؟';
+  static String apptNumber(int n) => 'موعد #${_ar(n)}';
+  static const cancelAppointment = 'إلغاء الموعد';
+  static const back = 'رجوع';
+  static const cancelledToast = 'تم إلغاء الموعد';
+
+  // G3
+  static const details = 'تفاصيل الموعد';
+  static const number = 'رقم الموعد';
+  static const dateTime = 'التاريخ والوقت';
+  static const specialty = 'التخصص';
+  static const doctor = 'الطبيب';
+  static const clinic = 'العيادة';
+  static const status = 'حالة الموعد';
+  static const patient = 'المريض';
+  static const confirmed = 'مؤكد';
+  static const cancelledTag = 'ملغي';
+  static const byClinic = 'ألغته العيادة';
+  static const byYou = 'ألغيته أنت';
+  static const byDeletion = 'انلغى بسبب حذف الحساب';
+}
+
+abstract final class NotificationsStrings {
+  static const title = 'الإشعارات';
+  static const readAll = 'اقرأ الكل';
+}
+
+/// H · Profile & patients.
+abstract final class ProfileStrings {
+  static const title = 'الملف الشخصي';
+  static const editProfile = 'تعديل الملف الشخصي';
+  static const medical = 'الملف الطبي';
+  static const otherPatient = 'مريض آخر';
+  static const myAppointments = 'مواعيدي';
+  static const myAppointmentsHint = 'شوف تفاصيل مواعيدك';
+  static const notifications = 'إشعارات';
+  static String unread(int n) =>
+      n == 2 ? 'إشعاران غير مقروءين' : '${_ar(n)} إشعارات غير مقروءة';
+  static const settings = 'الإعدادات';
+  static const about = 'حول التطبيق';
+  static const contactUs = 'تواصل معنا';
+  static const logout = 'تسجيل خروج';
+  static const update = 'تحديث';
+
+  // H3
+  static const medicalNote = 'ملفك الطبي يظهر بس للعيادة اللي تحجز عندها.';
+  static const yes = 'نعم';
+  static const no = 'لا';
+  static const documents = 'المستندات الطبية (اختياري)';
+
+  // H4–H6
+  static const managePatients = 'إدارة المريض';
+  static const addPatient = 'إضافة مريض';
+  static const patientData = 'بيانات المريض';
+  static const relation = 'العلاقة';
+  static const choose = 'اختر';
+  static const contact = 'بيانات التواصل (اختياري)';
+  static const medicalFiles = 'الملفات الطبية (اختياري)';
+  static const save = 'حفظ';
+}
+
+/// I · Settings & account.
+abstract final class SettingsStrings {
+  static const title = 'الإعدادات';
+  static const language = 'اللغة';
+  static const arabic = 'العربية';
+  static const english = 'English';
+  static const notifications = 'الإشعارات';
+  static const changePassword = 'تغيير كلمة المرور';
+  static const newPassword = 'كلمة المرور الجديدة';
+  static const deleteAccount = 'حذف الحساب';
+  static const deleteBody =
+      'حسابك بينحذف نهائياً بعد ٣٠ يوم، وتقدر تسترجعه خلالها. مواعيدك القادمة بتنلغي.';
+  static const confirmDelete = 'تأكيد طلب الحذف';
+  static const back = 'رجوع';
+  static String deletingIn(int days) => 'حسابك بينحذف بعد ${_ar(days)} يوم';
+  static const deletingBody =
+      'طلبت حذف حسابك. خلال ٣٠ يوم من الطلب تقدر ترجعه، بس المواعيد الملغية ما ترجع. بعدها الحذف نهائي، وما تقدر تسترجع أي شي.';
+  static const restore = 'استرجاع الحساب';
+  static const logout = 'تسجيل الخروج';
+
+  // I5 / I6
+  static const about = 'حول التطبيق';
+  static const privacy = 'سياسة الخصوصية';
+  static const terms = 'الشروط والأحكام';
+  static const help = 'المساعدة والدعم';
+  static const cancellation = 'سياسة الإلغاء';
+  static const dataDeletion = 'طلب حذف البيانات';
+  static const aboutUs = 'من نحن';
+}
+
+/// Shared widgets (cards, fields, overlays).
+abstract final class WidgetStrings {
+  static const kuwaitCode = '+٩٦٥';
+  static const filter = 'فلتر';
+  static String filterCount(int n) => 'فلتر (${_ar(n)})';
+  static const search = 'بحث';
+  static const close = 'إغلاق';
+
+  // Appointment card (`.up-appt`)
+  static const emergency = 'طوارئ';
+  static const confirmed = 'مؤكد';
+  static const attended = 'تم الحضور';
+  static const noShow = 'لم يتم الحضور';
+  static const cancelled = 'ملغي';
+  static const goToClinic = 'توجّه للعيادة';
+  static const arrived = 'وصل';
+  static const notArrived = 'ما وصل';
+  static const byClinic = 'ألغته العيادة';
+  static const byYou = 'ألغيته أنت';
+  static const byDeletion = 'انلغى بسبب حذف الحساب';
+  static String apptLabel(bool emergency, int n) =>
+      '${emergency ? 'حجز' : 'موعد'} #${_ar(n)}';
+  static String patient(String name) => 'المريض: $name';
+  static String reason(String r) => 'السبب: $r';
+  static const cancel = 'إلغاء';
+  static const contactUs = 'تواصل معنا';
+
+  // Clinic tile / offer coupon
+  static const emergency247 = 'طوارئ ٢٤/٧';
+  static const insurance = 'يقبل التأمين';
+  static String until(String date) => 'لين $date';
+  static String range(String from, String to) =>
+      'من $from إلى $to · للحجز من التطبيق';
+  static String percent(int n) => '${_ar(n)}٪';
+  static const discount = 'خصم';
+}

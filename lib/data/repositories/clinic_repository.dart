@@ -22,7 +22,14 @@ abstract interface class ClinicRepository {
   Future<Doctor> doctor(String id);
   Future<List<DateTime>> bookingDays(String doctorId);
   Future<List<TimeSlot>> slots(String doctorId, DateTime day);
-  Future<List<SearchResult>> search(String query);
+
+  /// C1 results for [query] and [filter].
+  Future<List<SearchResult>> search(String query, SearchFilter filter);
+
+  /// "عرض النتائج (n)" in the C2 filter.
+  int searchCount(SearchFilter filter);
+
+  Future<SearchFilterOptions> searchFilterOptions();
 }
 
 class MockClinicRepository implements ClinicRepository {
@@ -58,8 +65,7 @@ class MockClinicRepository implements ClinicRepository {
   Future<List<Doctor>> doctors({
     required String clinicId,
     String? department,
-  }) async =>
-      MockData.doctors;
+  }) async => MockData.doctors;
 
   /// The demo opens the same doctor page from every card.
   @override
@@ -70,10 +76,25 @@ class MockClinicRepository implements ClinicRepository {
       MockData.bookingDays;
 
   @override
-  Future<List<TimeSlot>> slots(String doctorId, DateTime day) async =>
-      [...MockData.morningSlots, ...MockData.eveningSlots];
+  Future<List<TimeSlot>> slots(String doctorId, DateTime day) async => [
+    ...MockData.morningSlots,
+    ...MockData.eveningSlots,
+  ];
+
+  // Mock: any filter gives the demo's filtered list (C1-Chips);
+  // otherwise any typed text gives the demo's results (C1-AllTypes).
+  @override
+  Future<List<SearchResult>> search(String query, SearchFilter filter) async {
+    if (!filter.isEmpty) return MockData.filteredSearchResults;
+    return query.trim().isEmpty ? const [] : MockData.searchResults;
+  }
 
   @override
-  Future<List<SearchResult>> search(String query) async =>
-      MockData.searchResults;
+  int searchCount(SearchFilter filter) => filter.isEmpty
+      ? MockData.searchResults.length
+      : MockData.filteredSearchResults.length;
+
+  @override
+  Future<SearchFilterOptions> searchFilterOptions() async =>
+      MockData.searchFilterOptions;
 }

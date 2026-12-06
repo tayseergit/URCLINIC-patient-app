@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../strings/app_strings.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
@@ -59,7 +61,7 @@ class AppCloseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'إغلاق',
+      label: WidgetStrings.close,
       child: Material(
         color: AppColors.page,
         shape: const CircleBorder(),

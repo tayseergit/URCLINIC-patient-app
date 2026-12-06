@@ -6,7 +6,11 @@ import '../../../data/models/offer.dart';
 import '../../../data/repositories/clinic_repository.dart';
 
 class ClinicState extends Equatable {
-  const ClinicState({this.clinic, this.offers = const [], this.offersTotal = 0});
+  const ClinicState({
+    this.clinic,
+    this.offers = const [],
+    this.offersTotal = 0,
+  });
 
   final Clinic? clinic;
 

@@ -37,16 +37,22 @@ class AppButton extends StatelessWidget {
   final String? icon;
 
   (Color bg, Color fg, Color? border) get _colors => switch (variant) {
-        AppButtonVariant.primary => (AppColors.blue, AppColors.onColor, null),
-        AppButtonVariant.navy => (AppColors.navy, AppColors.onColor, null),
-        AppButtonVariant.soft => (AppColors.blueSoft, AppColors.blueInk, null),
-        AppButtonVariant.ghost =>
-          (AppColors.card, AppColors.navy, AppColors.controlLine),
-        AppButtonVariant.red => (AppColors.red, AppColors.onColor, null),
-        AppButtonVariant.redOutline =>
-          (AppColors.card, AppColors.red, AppColors.redLine),
-        AppButtonVariant.white => (AppColors.card, AppColors.red, null),
-      };
+    AppButtonVariant.primary => (AppColors.blue, AppColors.onColor, null),
+    AppButtonVariant.navy => (AppColors.navy, AppColors.onColor, null),
+    AppButtonVariant.soft => (AppColors.blueSoft, AppColors.blueInk, null),
+    AppButtonVariant.ghost => (
+      AppColors.card,
+      AppColors.navy,
+      AppColors.controlLine,
+    ),
+    AppButtonVariant.red => (AppColors.red, AppColors.onColor, null),
+    AppButtonVariant.redOutline => (
+      AppColors.card,
+      AppColors.red,
+      AppColors.redLine,
+    ),
+    AppButtonVariant.white => (AppColors.card, AppColors.red, null),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -55,10 +61,7 @@ class AppButton extends StatelessWidget {
       (bg, fg, border) = (AppColors.graySoft, AppColors.muted, null);
     }
     final height = small ? AppSizes.controlHSm : AppSizes.controlH;
-    final style = AppText.button.copyWith(
-      color: fg,
-      fontSize: small ? 14 : 15,
-    );
+    final style = AppText.button.copyWith(color: fg, fontSize: small ? 14 : 15);
 
     final child = Row(
       mainAxisSize: MainAxisSize.min,

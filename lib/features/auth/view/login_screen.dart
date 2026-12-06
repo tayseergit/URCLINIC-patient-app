@@ -46,9 +46,10 @@ class _LoginViewState extends State<_LoginView> {
   }
 
   Future<void> _login() async {
-    await context
-        .read<LoginCubit>()
-        .login(email: _email.text, password: _password.text);
+    await context.read<LoginCubit>().login(
+      email: _email.text,
+      password: _password.text,
+    );
     if (mounted) context.go(AppRoutes.home);
   }
 

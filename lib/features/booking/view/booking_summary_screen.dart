@@ -12,7 +12,6 @@ import '../../../core/utils/arabic_digits.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
-import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_pickers.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/booking.dart';
@@ -29,7 +28,10 @@ Widget _patientValue(BookingDraft d) {
   return Wrap(
     spacing: AppSpacing.s6,
     crossAxisAlignment: WrapCrossAlignment.center,
-    children: [name, AppTag(dep.relation, tone: AppTagTone.dependant)],
+    children: [
+      name,
+      AppTag(dep.relation, tone: AppTagTone.dependant),
+    ],
   );
 }
 
@@ -115,21 +117,7 @@ class BookingSuccessScreen extends StatelessWidget {
             Column(
               spacing: AppSpacing.s10,
               children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: const BoxDecoration(
-                    color: AppColors.greenSoft,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: const AppIcon(
-                    AppIcons.check,
-                    size: 34,
-                    strokeWidth: 2.4,
-                    color: AppColors.green,
-                  ),
-                ),
+                const AppSuccessMark(),
                 Text(
                   BookingStrings.success,
                   style: AppText.title,

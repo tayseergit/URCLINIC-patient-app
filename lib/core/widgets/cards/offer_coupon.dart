@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../strings/app_strings.dart';
+
 import '../../../data/models/offer.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text.dart';
 import '../../utils/ar_date.dart';
-import '../../utils/arabic_digits.dart';
 
 /// How the date line under an offer is written in the demo.
 enum OfferDateStyle {
@@ -39,14 +40,16 @@ class OfferCoupon extends StatelessWidget {
   static const _stub = 68.0;
 
   List<String> get _lines {
-    final until = 'لين ${ArDate.dayMonth(offer.endDate)}';
+    final until = WidgetStrings.until(ArDate.dayMonth(offer.endDate));
     return switch (dateStyle) {
       OfferDateStyle.until => [offer.clinicLabel, until],
       OfferDateStyle.clinicAndUntil => ['${offer.clinicLabel} · $until'],
       OfferDateStyle.range => [
-          'من ${ArDate.dayMonth(offer.startDate ?? offer.endDate)} إلى '
-              '${ArDate.dayMonth(offer.endDate)} · للحجز من التطبيق',
-        ],
+        WidgetStrings.range(
+          ArDate.dayMonth(offer.startDate ?? offer.endDate),
+          ArDate.dayMonth(offer.endDate),
+        ),
+      ],
     };
   }
 
@@ -141,7 +144,7 @@ class OfferCoupon extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              '${offer.percent.arDigits}٪',
+              WidgetStrings.percent(offer.percent),
               style: AppText.title.copyWith(
                 fontSize: 20,
                 color: AppColors.orange,
@@ -149,7 +152,7 @@ class OfferCoupon extends StatelessWidget {
               ),
             ),
             Text(
-              'خصم',
+              WidgetStrings.discount,
               style: AppText.caption.copyWith(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,

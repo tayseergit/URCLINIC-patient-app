@@ -47,10 +47,40 @@ abstract final class MockData {
     ),
   ];
 
-  static const medical = MedicalProfile(questions: {
-    'هل لديك مرض الضغط؟': null,
-    'هل أنت مريض سكر؟': null,
-  });
+  static const medical = MedicalProfile(
+    questions: {'هل لديك مرض الضغط؟': null, 'هل أنت مريض سكر؟': null},
+  );
+
+  /// H3-Medical-Filled: files after "إضافة ملفات طبية".
+  static const medicalFiles = ['blood-test.pdf', 'prescription.jpg'];
+
+  /// H5-Files: files attached from X2-FilesPicker.
+  static const patientFiles = ['blood-test.pdf', 'xray-2026.jpg'];
+
+  /// H5-RelationOpen menu.
+  static const relations = [
+    'زوج',
+    'زوجة',
+    'أم',
+    'أب',
+    'أبناء',
+    'أحفاد',
+    'إخوة',
+    'أجداد',
+    'عامل منزلي',
+  ];
+
+  /// I6 content page (placeholder text from the demo): heading → paragraphs.
+  static const _lorem =
+      'نص تجريبي مكان النص النهائي. هذي الفقرة توضح شكل الصفحة لما يكون فيها '
+      'كلام طويل، وطول السطر والمسافات بين الفقرات والعناوين.';
+  static const contentSections = <(String, List<String>)>[
+    ('البيانات اللي نجمعها', [_lorem, _lorem]),
+    ('كيف نستخدم البيانات', [_lorem, _lorem]),
+    ('مشاركة البيانات مع العيادات', [_lorem]),
+    ('حذف الحساب والبيانات', [_lorem, _lorem]),
+    ('التواصل معنا', [_lorem]),
+  ];
 
   /// I4: "حسابك بينحذف بعد ٢٤ يوم"
   static const deletionDaysLeft = 24;
@@ -76,7 +106,12 @@ abstract final class MockData {
       ),
       Department(
         name: 'تجميل الأسنان',
-        services: ['تبييض الأسنان', 'عدسات تجميلية', 'حشوة تجميلية', 'تركيب تاج'],
+        services: [
+          'تبييض الأسنان',
+          'عدسات تجميلية',
+          'حشوة تجميلية',
+          'تركيب تاج',
+        ],
       ),
       Department(name: 'علاج العصب', services: ['علاج عصب', 'إعادة علاج عصب']),
       Department(
@@ -93,7 +128,11 @@ abstract final class MockData {
       WorkingDay(day: 'الخميس', periods: ['١٠:٠٠ صباحاً – ٤:٠٠ مساءً']),
       WorkingDay(day: 'الجمعة'),
     ],
-    insurers: ['شركة تأمين تجريبية ١', 'شركة تأمين تجريبية ٢', 'شركة تأمين تجريبية ٣'],
+    insurers: [
+      'شركة تأمين تجريبية ١',
+      'شركة تأمين تجريبية ٢',
+      'شركة تأمين تجريبية ٣',
+    ],
     mapX: 236 / 390,
     mapY: 300 / 844,
   );
@@ -147,7 +186,14 @@ abstract final class MockData {
   static const clinics = [clinic1, clinic2, clinic3, clinic4, clinic5];
 
   /// B1 "الأكثر بحثاً".
-  static const mostSearched = [clinic1, clinic2, clinic3, clinic4, clinic5, clinic6];
+  static const mostSearched = [
+    clinic1,
+    clinic2,
+    clinic3,
+    clinic4,
+    clinic5,
+    clinic6,
+  ];
 
   /// B3 filter "يقبل التأمين" companies.
   static const insuranceCompanies = [
@@ -261,7 +307,8 @@ abstract final class MockData {
     title: 'أخصائي تقويم الأسنان',
     specialty: 'تقويم الأسنان',
     services: ['تقويم معدني', 'تقويم شفاف'],
-    about: 'أعالج مشاكل اصطفاف الأسنان والفكين للكبار والأطفال، وأشرح لكل مريض '
+    about:
+        'أعالج مشاكل اصطفاف الأسنان والفكين للكبار والأطفال، وأشرح لكل مريض '
         'خطة العلاج ومدتها قبل البداية.',
     qualifications: [
       'بكالوريوس طب وجراحة الفم والأسنان',
@@ -435,7 +482,8 @@ abstract final class MockData {
       id: 'n1',
       type: NotificationType.clinicCancelled,
       title: 'تم إلغاء الموعد',
-      body: 'موعدك رقم ١٢٤٠ يوم الاثنين ٧ ديسمبر الساعة ٩:٤٥ صباحاً في عيادة '
+      body:
+          'موعدك رقم ١٢٤٠ يوم الاثنين ٧ ديسمبر الساعة ٩:٤٥ صباحاً في عيادة '
           'تجريبية ١ – فرع السالمية تم إلغاؤه. السبب: الطبيب ما راح يكون موجود '
           'بهاليوم، تقدر تحجز يوم ثاني.',
       ago: 'قبل ٣ دقائق',
@@ -445,30 +493,36 @@ abstract final class MockData {
       id: 'n2',
       type: NotificationType.bookingConfirmed,
       title: 'تم تأكيد حجزك',
-      body: 'موعدك رقم ١٢٤٨ يوم الأحد ٦ ديسمبر الساعة ٥:٣٠ مساءً في عيادة '
+      body:
+          'موعدك رقم ١٢٤٨ يوم الأحد ٦ ديسمبر الساعة ٥:٣٠ مساءً في عيادة '
           'تجريبية ١ – فرع السالمية',
       ago: 'قبل ساعتين',
       appointmentNumber: 1248,
+      deepLink: '/appointment?number=1248',
     ),
     AppNotification(
       id: 'n3',
       type: NotificationType.reminder2h,
       title: 'موعدك بعد ساعتين',
-      body: 'مرحبا مريم، موعدك اليوم الخميس ٣ ديسمبر الساعة ٧:١٠ مساءً مع د. '
+      body:
+          'مرحبا مريم، موعدك اليوم الخميس ٣ ديسمبر الساعة ٧:١٠ مساءً مع د. '
           'طبيب تجريبي ١ في عيادة تجريبية ١ – فرع السالمية.',
       ago: 'قبل يوم',
       read: true,
       appointmentNumber: 1170,
+      deepLink: '/appointment?number=1248',
     ),
     AppNotification(
       id: 'n4',
       type: NotificationType.reminder24h,
       title: 'تذكير بموعدك',
-      body: 'مرحبا مريم، موعدك غداً الخميس ٣ ديسمبر الساعة ٧:١٠ مساءً مع د. '
+      body:
+          'مرحبا مريم، موعدك غداً الخميس ٣ ديسمبر الساعة ٧:١٠ مساءً مع د. '
           'طبيب تجريبي ١ في عيادة تجريبية ١ – فرع السالمية.',
       ago: 'قبل يومين',
       read: true,
       appointmentNumber: 1170,
+      deepLink: '/appointment?number=1248',
     ),
     AppNotification(
       id: 'n5',
@@ -477,6 +531,7 @@ abstract final class MockData {
       body: 'نص تجريبي تكتبه الإدارة للعروض والأخبار.',
       ago: 'قبل ٣ أيام',
       read: true,
+      deepLink: '/home',
     ),
     AppNotification(
       id: 'n6',
@@ -486,6 +541,7 @@ abstract final class MockData {
       ago: 'قبل ٤ أيام',
       read: true,
       appointmentNumber: 1215,
+      deepLink: '/appointment?number=1215',
     ),
     AppNotification(
       id: 'n7',
@@ -495,6 +551,7 @@ abstract final class MockData {
       ago: 'قبل ٥٠ يوم',
       read: true,
       appointmentNumber: 1198,
+      deepLink: '/account/pending-deletion',
     ),
   ];
 
@@ -544,4 +601,51 @@ abstract final class MockData {
       subtitle: 'التخصص: طب الأسنان العام',
     ),
   ];
+
+  /// C1-Chips: results after "تقويم الأسنان" + insurer + "طبيبة".
+  static const filteredSearchResults = [
+    SearchResult(
+      type: SearchResultType.doctor,
+      title: 'د. طبيبة تجريبية ٢',
+      targetId: 'd2',
+    ),
+    SearchResult(
+      type: SearchResultType.doctor,
+      title: 'د. طبيبة تجريبية ٤',
+      targetId: 'd4',
+    ),
+  ];
+
+  /// C2 filter option lists.
+  static const searchFilterOptions = SearchFilterOptions(
+    specialties: [
+      'تقويم الأسنان',
+      'تجميل الأسنان',
+      'علاج العصب',
+      'طب أسنان الأطفال',
+      'طب الأسنان العام',
+    ],
+    clinics: [
+      'عيادة تجريبية ١ – فرع السالمية',
+      'عيادة تجريبية ٢ – فرع حولي',
+      'عيادة تجريبية ٣ – فرع الجابرية',
+      'عيادة تجريبية ٤ – فرع الفروانية',
+      'عيادة تجريبية ٥ – فرع الجهراء',
+      'عيادة تجريبية ٦',
+    ],
+    services: [
+      'تقويم شفاف',
+      'تقويم معدني',
+      'تركيب تقويم ثابت',
+      'تنظيف الأسنان',
+      'تبييض الأسنان',
+    ],
+    insurers: [
+      'شركة تأمين تجريبية ١',
+      'شركة تأمين تجريبية ٢',
+      'شركة تأمين تجريبية ٣',
+      'شركة تأمين تجريبية ٤',
+      'شركة تأمين تجريبية ٥',
+    ],
+  );
 }

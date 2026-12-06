@@ -204,14 +204,14 @@ class _SignupViewState extends State<_SignupView> {
   }
 
   Widget _group(List<Widget> children) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s12,
-        children: children,
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AppSpacing.s12,
+    children: children,
+  );
 
   Widget _text(String label, TextEditingController c) => AppField(
-        label: label,
-        required: true,
-        child: AppTextField(controller: c, hint: label),
-      );
+    label: label,
+    required: true,
+    child: AppTextField(controller: c, hint: label),
+  );
 }

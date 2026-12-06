@@ -18,6 +18,7 @@ class AppNotification extends Equatable {
     required this.ago,
     this.read = false,
     this.appointmentNumber,
+    this.deepLink,
   });
 
   final String id;
@@ -32,15 +33,20 @@ class AppNotification extends Equatable {
   final bool read;
   final int? appointmentNumber;
 
+  /// Screen opened on tap (push payload in the real app). Null = no action,
+  /// like the demo's first notification.
+  final String? deepLink;
+
   AppNotification copyWith({bool? read}) => AppNotification(
-        id: id,
-        type: type,
-        title: title,
-        body: body,
-        ago: ago,
-        read: read ?? this.read,
-        appointmentNumber: appointmentNumber,
-      );
+    id: id,
+    type: type,
+    title: title,
+    body: body,
+    ago: ago,
+    read: read ?? this.read,
+    appointmentNumber: appointmentNumber,
+    deepLink: deepLink,
+  );
 
   @override
   List<Object?> get props => [id, read];

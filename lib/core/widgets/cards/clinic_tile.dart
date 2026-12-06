@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../strings/app_strings.dart';
+
 import '../../../data/models/clinic.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
@@ -46,12 +48,12 @@ class ClinicTile extends StatelessWidget {
                       children: [
                         if (clinic.hasEmergency)
                           const AppTag(
-                            'طوارئ ٢٤/٧',
+                            WidgetStrings.emergency247,
                             tone: AppTagTone.emergency,
                           ),
                         if (clinic.acceptsInsurance)
                           const AppTag(
-                            'يقبل التأمين',
+                            WidgetStrings.insurance,
                             tone: AppTagTone.insurance,
                             icon: AppIcons.shield,
                             iconFilled: true,

@@ -59,8 +59,12 @@ class _HomeView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: AppSpacing.s16,
                       children: [
-                        _greeting(context, feed.greeting, feed.firstName,
-                            feed.hasUnreadNotifications),
+                        _greeting(
+                          context,
+                          feed.greeting,
+                          feed.firstName,
+                          feed.hasUnreadNotifications,
+                        ),
                         AppSearchBox(
                           placeholder: HomeStrings.searchHint,
                           onTap: () => context.push(AppRoutes.search),
@@ -149,9 +153,9 @@ class _HomeView extends StatelessWidget {
   }
 
   Widget _padded(Widget child) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
-        child: child,
-      );
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+    child: child,
+  );
 
   /// Horizontal strip (`.up-scroll`), starting at the page padding.
   /// Height follows the content; [stretch] gives items equal height.
@@ -161,18 +165,16 @@ class _HomeView extends StatelessWidget {
     bool stretch = true,
   }) {
     final row = Row(
-      crossAxisAlignment:
-          stretch ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+      crossAxisAlignment: stretch
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.start,
       spacing: AppSpacing.s12,
       children: children,
     );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
-      padding: padding.copyWith(
-        left: AppSpacing.s16,
-        right: AppSpacing.s16,
-      ),
+      padding: padding.copyWith(left: AppSpacing.s16, right: AppSpacing.s16),
       child: stretch ? IntrinsicHeight(child: row) : row,
     );
   }
@@ -211,8 +213,9 @@ class _HomeView extends StatelessWidget {
         ),
         AppIconButton(
           icon: AppIcons.bellHome,
-          semanticLabel:
-              unread ? HomeStrings.notificationsNew : HomeStrings.notifications,
+          semanticLabel: unread
+              ? HomeStrings.notificationsNew
+              : HomeStrings.notifications,
           size: 46,
           background: AppColors.card,
           color: AppColors.navy,
@@ -285,9 +288,9 @@ class _BannersState extends State<_Banners> {
     super.initState();
     _controller.addListener(() {
       final i = (_controller.offset / _step).round().clamp(
-            0,
-            widget.banners.length - 1,
-          );
+        0,
+        widget.banners.length - 1,
+      );
       if (i != _index) setState(() => _index = i);
     });
   }

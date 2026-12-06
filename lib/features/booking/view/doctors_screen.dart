@@ -93,7 +93,10 @@ class _DoctorCard extends StatelessWidget {
                     Text(doctor.name, style: AppText.bodyStrong),
                     Text(doctor.title, style: line),
                     if (doctor.services.isNotEmpty)
-                      Text(ClinicStrings.services(doctor.services), style: line),
+                      Text(
+                        ClinicStrings.services(doctor.services),
+                        style: line,
+                      ),
                   ],
                 ),
               ),

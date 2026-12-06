@@ -70,21 +70,21 @@
 
 | الملف | الوصف | النوع | الحالة |
 |---|---|---|---|
-| [C1-BeforeTyping](demo/C1-BeforeTyping.dc.html) | قبل الكتابة | الآن | ⏳ |
-| [C1-AllTypes](demo/C1-AllTypes.dc.html) | نتائج بأنواعها الأربعة | الآن | ⏳ |
+| [C1-BeforeTyping](demo/C1-BeforeTyping.dc.html) | قبل الكتابة | الآن | ✅ |
+| [C1-AllTypes](demo/C1-AllTypes.dc.html) | نتائج بأنواعها الأربعة | الآن | ✅ |
 | [C1-Service](demo/C1-Service.dc.html) | نتيجة خدمة مع تخصصها وعياداتها | حالة | ⏸️ |
-| [C1-Chips](demo/C1-Chips.dc.html) | الاختيارات فوق النتائج و«فلتر (٣)» | الآن | ⏳ |
+| [C1-Chips](demo/C1-Chips.dc.html) | الاختيارات فوق النتائج و«فلتر (٣)» | الآن | ✅ |
 | [C1-Emergency](demo/C1-Emergency.dc.html) | نتائج «طوارئ ٢٤/٧» | حالة | ⏸️ |
 | [C1-Discount](demo/C1-Discount.dc.html) | نتيجة عيادة بسطر الخصم | حالة | ⏸️ |
 | [C1-NoResults](demo/C1-NoResults.dc.html) | «ما في نتائج» | حالة | ⏸️ |
-| [C2-Closed](demo/C2-Closed.dc.html) | فلتر البحث: القوائم مغلقة | الآن | ⏳ |
-| [C2-Typing](demo/C2-Typing.dc.html) | قائمة مفتوحة مع الكتابة | الآن | ⏳ |
-| [C2-Insurance](demo/C2-Insurance.dc.html) | قائمة «التأمين» مفتوحة | الآن | ⏳ |
+| [C2-Closed](demo/C2-Closed.dc.html) | فلتر البحث: القوائم مغلقة | الآن | ✅ |
+| [C2-Typing](demo/C2-Typing.dc.html) | قائمة مفتوحة مع الكتابة | الآن | ✅ |
+| [C2-Insurance](demo/C2-Insurance.dc.html) | قائمة «التأمين» مفتوحة | الآن | ✅ |
 | [C2-Selected](demo/C2-Selected.dc.html) | اختيارات مع الأعداد، والمختار أول القائمة | حالة | ⏸️ |
-| [C2-Switches](demo/C2-Switches.dc.html) | «طبيبة» والمفتاحان مفعّلة | الآن | ⏳ |
+| [C2-Switches](demo/C2-Switches.dc.html) | «طبيبة» والمفتاحان مفعّلة | الآن | ✅ |
 | [C2-NoMatch](demo/C2-NoMatch.dc.html) | «ما في شي بهالاسم» | حالة | ⏸️ |
-| [C3-WithLocation](demo/C3-WithLocation.dc.html) | الخريطة مع موقع المستخدم | الآن | ⏳ |
-| [C3-PinSelected](demo/C3-PinSelected.dc.html) | نقطة مختارة وبطاقة الفرع | الآن | ⏳ |
+| [C3-WithLocation](demo/C3-WithLocation.dc.html) | الخريطة مع موقع المستخدم | الآن | ✅ |
+| [C3-PinSelected](demo/C3-PinSelected.dc.html) | نقطة مختارة وبطاقة الفرع | الآن | ✅ |
 | [C3-NoPermission](demo/C3-NoPermission.dc.html) | بدون صلاحية: الخريطة على الكويت | حالة | ⏸️ |
 | [C3-Empty](demo/C3-Empty.dc.html) | لا فروع منشورة: الخريطة فارغة | حالة | ⏸️ |
 | [C4-Permission](demo/C4-Permission.dc.html) | نافذة الجوال بجملة السبب | حالة | ⏸️ |
@@ -138,12 +138,12 @@
 
 | الملف | الوصف | النوع | الحالة |
 |---|---|---|---|
-| [F1-Me](demo/F1-Me.dc.html) | حجز طوارئ: «أنا» مختار | الآن | ⏳ |
-| [F1-Dependant](demo/F1-Dependant.dc.html) | تابع مختار | الآن | ⏳ |
+| [F1-Me](demo/F1-Me.dc.html) | حجز طوارئ: «أنا» مختار | الآن | ✅ |
+| [F1-Dependant](demo/F1-Dependant.dc.html) | تابع مختار | الآن | ✅ |
 | [F1-NoDependants](demo/F1-NoDependants.dc.html) | بدون تابعين | حالة | ⏸️ |
-| [F2-Summary](demo/F2-Summary.dc.html) | ملخص حجز الطوارئ | الآن | ⏳ |
+| [F2-Summary](demo/F2-Summary.dc.html) | ملخص حجز الطوارئ | الآن | ✅ |
 | [F2-Paused](demo/F2-Paused.dc.html) | «الطوارئ مو متاحة في هالعيادة الحين» | حالة | ⏸️ |
-| [F3-GoToClinic](demo/F3-GoToClinic.dc.html) | «تم حجز الطوارئ» بحالة «توجّه للعيادة» | الآن | ⏳ |
+| [F3-GoToClinic](demo/F3-GoToClinic.dc.html) | «تم حجز الطوارئ» بحالة «توجّه للعيادة» | الآن | ✅ |
 | [F3-Arrived](demo/F3-Arrived.dc.html) | بحالة «وصل» | حالة | ⏸️ |
 | [F3-NoShow](demo/F3-NoShow.dc.html) | بحالة «ما وصل» | حالة | ⏸️ |
 
@@ -151,21 +151,21 @@
 
 | الملف | الوصف | النوع | الحالة |
 |---|---|---|---|
-| [G1-Upcoming](demo/G1-Upcoming.dc.html) | «القادمة»: طوارئ، موعد عادي، موعد لتابع | الآن | ⏳ |
-| [G1-CancelToast](demo/G1-CancelToast.dc.html) | بعد «إلغاء الموعد»: «تم إلغاء الموعد» | الآن | ⏳ |
-| [G1-Cancelled](demo/G1-Cancelled.dc.html) | «تم الإلغاء» بالأوصاف الثلاثة وسبب العيادة | الآن | ⏳ |
-| [G1-Completed](demo/G1-Completed.dc.html) | «مكتمل»: بدون حالة، تم الحضور، لم يتم الحضور، طوارئ «وصل» و«ما وصل» | الآن | ⏳ |
+| [G1-Upcoming](demo/G1-Upcoming.dc.html) | «القادمة»: طوارئ، موعد عادي، موعد لتابع | الآن | ✅ |
+| [G1-CancelToast](demo/G1-CancelToast.dc.html) | بعد «إلغاء الموعد»: «تم إلغاء الموعد» | الآن | ✅ |
+| [G1-Cancelled](demo/G1-Cancelled.dc.html) | «تم الإلغاء» بالأوصاف الثلاثة وسبب العيادة | الآن | ✅ |
+| [G1-Completed](demo/G1-Completed.dc.html) | «مكتمل»: بدون حالة، تم الحضور، لم يتم الحضور، طوارئ «وصل» و«ما وصل» | الآن | ✅ |
 | [G1-Empty](demo/G1-Empty.dc.html) | «ما في مواعيد» | حالة | ⏸️ |
 | [G1-Upcoming-EN](demo/G1-Upcoming-EN.dc.html) | My appointments (English) | EN | ⏸️ |
-| [G2-CancelConfirm](demo/G2-CancelConfirm.dc.html) | تأكيد الإلغاء مع «موعد #١٢٤٨» | الآن | ⏳ |
-| [G3-Confirmed](demo/G3-Confirmed.dc.html) | مؤكد | الآن | ⏳ |
+| [G2-CancelConfirm](demo/G2-CancelConfirm.dc.html) | تأكيد الإلغاء مع «موعد #١٢٤٨» | الآن | ✅ |
+| [G3-Confirmed](demo/G3-Confirmed.dc.html) | مؤكد | الآن | ✅ |
 | [G3-ClinicCancelled](demo/G3-ClinicCancelled.dc.html) | ألغته العيادة مع السبب | حالة | ⏸️ |
-| [G3-YouCancelled](demo/G3-YouCancelled.dc.html) | ألغيته أنت | الآن | ⏳ |
+| [G3-YouCancelled](demo/G3-YouCancelled.dc.html) | ألغيته أنت | الآن | ✅ |
 | [G3-Attended](demo/G3-Attended.dc.html) | مكتمل بحالة «تم الحضور» | حالة | ⏸️ |
 | [G3-HistoryReport](demo/G3-HistoryReport.dc.html) | مع تاريخ طبي وتقرير | حالة | ⏸️ |
 | [G3-Dependant](demo/G3-Dependant.dc.html) | لتابع | حالة | ⏸️ |
-| [G4-Notifications](demo/G4-Notifications.dc.html) | الأنواع الستة: غير مقروءة ومقروءة مع «اقرأ الكل» | الآن | ⏳ |
-| [G4-AllRead](demo/G4-AllRead.dc.html) | بعد «اقرأ الكل» | الآن | ⏳ |
+| [G4-Notifications](demo/G4-Notifications.dc.html) | الأنواع الستة: غير مقروءة ومقروءة مع «اقرأ الكل» | الآن | ✅ |
+| [G4-AllRead](demo/G4-AllRead.dc.html) | بعد «اقرأ الكل» | الآن | ✅ |
 | [G4-Empty](demo/G4-Empty.dc.html) | «ما في إشعارات» | حالة | ⏸️ |
 | [G5-ClinicCancel](demo/G5-ClinicCancel.dc.html) | إلغاء العيادة مع السبب ← يفتح «الإشعارات» | Push | ⏸️ |
 | [G5-Reminder24h](demo/G5-Reminder24h.dc.html) | تذكير قبل ٢٤ ساعة ← يفتح «تفاصيل الموعد» | Push | ⏸️ |
@@ -175,40 +175,40 @@
 
 | الملف | الوصف | النوع | الحالة |
 |---|---|---|---|
-| [H5-AddPatient](demo/H5-AddPatient.dc.html) | إضافة مريض: فارغة | الآن | ⏳ |
+| [H5-AddPatient](demo/H5-AddPatient.dc.html) | إضافة مريض: فارغة | الآن | ✅ |
 | [H5-RelationError](demo/H5-RelationError.dc.html) | «حفظ» بدون علاقة: «اختر العلاقة» | حالة | ⏸️ |
 | [H5-PhoneError](demo/H5-PhoneError.dc.html) | «رقم التلفون لازم يكون ٨ أرقام» | حالة | ⏸️ |
-| [H5-RelationOpen](demo/H5-RelationOpen.dc.html) | قائمة العلاقة مفتوحة | الآن | ⏳ |
-| [H5-Files](demo/H5-Files.dc.html) | ملفات مرفوعة | الآن | ⏳ |
+| [H5-RelationOpen](demo/H5-RelationOpen.dc.html) | قائمة العلاقة مفتوحة | الآن | ✅ |
+| [H5-Files](demo/H5-Files.dc.html) | ملفات مرفوعة | الآن | ✅ |
 | [H1-Profile-Verify](demo/H1-Profile-Verify.dc.html) | أعلى الصفحة مع تنبيه التوثيق | حالة | ⏸️ |
-| [H1-Profile](demo/H1-Profile.dc.html) | بدون التنبيه | الآن | ⏳ |
+| [H1-Profile](demo/H1-Profile.dc.html) | بدون التنبيه | الآن | ✅ |
 | [H1-Profile-Bottom](demo/H1-Profile-Bottom.dc.html) | آخر الصفحة | حالة | ⏸️ |
 | [H1-LinkSent](demo/H1-LinkSent.dc.html) | «أرسلنا لك رابط التوثيق على إيميلك» | حالة | ⏸️ |
-| [H2-EditProfile](demo/H2-EditProfile.dc.html) | البيانات معبّأة | الآن | ⏳ |
+| [H2-EditProfile](demo/H2-EditProfile.dc.html) | البيانات معبّأة | الآن | ✅ |
 | [H2-Unverified](demo/H2-Unverified.dc.html) | «غير موثّق · وثّق الآن» | حالة | ⏸️ |
 | [H2-MissingField](demo/H2-MissingField.dc.html) | خانة ناقصة | حالة | ⏸️ |
-| [H3-Medical-Empty](demo/H3-Medical-Empty.dc.html) | بدون إجابات | الآن | ⏳ |
-| [H3-Medical-Filled](demo/H3-Medical-Filled.dc.html) | إجابات وملفات مرفوعة | الآن | ⏳ |
-| [H4-Patients](demo/H4-Patients.dc.html) | قائمة التابعين | الآن | ⏳ |
+| [H3-Medical-Empty](demo/H3-Medical-Empty.dc.html) | بدون إجابات | الآن | ✅ |
+| [H3-Medical-Filled](demo/H3-Medical-Filled.dc.html) | إجابات وملفات مرفوعة | الآن | ✅ |
+| [H4-Patients](demo/H4-Patients.dc.html) | قائمة التابعين | الآن | ✅ |
 | [H4-NoPatients](demo/H4-NoPatients.dc.html) | «لم يتم العثور على مرضى» | حالة | ⏸️ |
-| [H6-PatientData](demo/H6-PatientData.dc.html) | بيانات المريض معبّأة للتعديل | الآن | ⏳ |
-| [H5-AddPatient-Booking](demo/H5-AddPatient-Booking.dc.html) | إضافة مريض (من الحجز) | الآن | ⏳ |
-| [H5-AddPatient-Emergency](demo/H5-AddPatient-Emergency.dc.html) | إضافة مريض (من الطوارئ) | الآن | ⏳ |
+| [H6-PatientData](demo/H6-PatientData.dc.html) | بيانات المريض معبّأة للتعديل | الآن | ✅ |
+| [H5-AddPatient-Booking](demo/H5-AddPatient-Booking.dc.html) | إضافة مريض (من الحجز) | الآن | ✅ |
+| [H5-AddPatient-Emergency](demo/H5-AddPatient-Emergency.dc.html) | إضافة مريض (من الطوارئ) | الآن | ✅ |
 
 ## I · الإعدادات والحساب
 
 | الملف | الوصف | النوع | الحالة |
 |---|---|---|---|
-| [I1-Settings](demo/I1-Settings.dc.html) | العربية مختارة والإشعارات مفعّلة | الآن | ⏳ |
-| [I1-NotifOff](demo/I1-NotifOff.dc.html) | الإشعارات موقوفة | الآن | ⏳ |
+| [I1-Settings](demo/I1-Settings.dc.html) | العربية مختارة والإشعارات مفعّلة | الآن | ✅ |
+| [I1-NotifOff](demo/I1-NotifOff.dc.html) | الإشعارات موقوفة | الآن | ✅ |
 | [I1-SSO](demo/I1-SSO.dc.html) | حساب Apple أو Google: بدون «تغيير كلمة المرور» | حالة | ⏸️ |
 | [I1-Settings-EN](demo/I1-Settings-EN.dc.html) | Settings (English): «العربية» and «English» as written | EN | ⏸️ |
-| [I2-ChangePassword](demo/I2-ChangePassword.dc.html) | تغيير كلمة المرور بعد رمز التحقق | الآن | ⏳ |
+| [I2-ChangePassword](demo/I2-ChangePassword.dc.html) | تغيير كلمة المرور بعد رمز التحقق | الآن | ✅ |
 | [I2-Error](demo/I2-Error.dc.html) | خطأ في الخانة | حالة | ⏸️ |
-| [I3-DeleteConfirm](demo/I3-DeleteConfirm.dc.html) | نافذة طلب حذف الحساب | الآن | ⏳ |
-| [I4-PendingDeletion](demo/I4-PendingDeletion.dc.html) | «حسابك بينحذف بعد [X] يوم» | الآن | ⏳ |
-| [I5-About](demo/I5-About.dc.html) | حول التطبيق: البنود الستة | الآن | ⏳ |
-| [I6-ContentPage](demo/I6-ContentPage.dc.html) | صفحة محتوى بنص مؤقت | الآن | ⏳ |
+| [I3-DeleteConfirm](demo/I3-DeleteConfirm.dc.html) | نافذة طلب حذف الحساب | الآن | ✅ |
+| [I4-PendingDeletion](demo/I4-PendingDeletion.dc.html) | «حسابك بينحذف بعد [X] يوم» | الآن | ✅ |
+| [I5-About](demo/I5-About.dc.html) | حول التطبيق: البنود الستة | الآن | ✅ |
+| [I6-ContentPage](demo/I6-ContentPage.dc.html) | صفحة محتوى بنص مؤقت | الآن | ✅ |
 
 ## X · الأنماط المشتركة
 
@@ -217,7 +217,7 @@
 | [X2-ReportPicker](demo/X2-ReportPicker.dc.html) | «إضافة تقرير طبي» | الآن | ✅ |
 | [X3-Permission](demo/X3-Permission.dc.html) | نافذة الجوال بجملة السبب | الآن | ✅ |
 | [X3-Denied](demo/X3-Denied.dc.html) | الصلاحية مرفوضة | الآن | ✅ |
-| [X2-FilesPicker](demo/X2-FilesPicker.dc.html) | «إضافة ملفات طبية» | الآن | ⏳ |
+| [X2-FilesPicker](demo/X2-FilesPicker.dc.html) | «إضافة ملفات طبية» | الآن | ✅ |
 | [X4-Loading](demo/X4-Loading.dc.html) | التحميل | حالة | ⏸️ |
 | [X4-Offline](demo/X4-Offline.dc.html) | «ما في اتصال بالإنترنت» مع «إعادة المحاولة» | حالة | ⏸️ |
 | [X4-ServerError](demo/X4-ServerError.dc.html) | «صار خطأ، حاول مرة ثانية» وقت فتح صفحة | حالة | ⏸️ |

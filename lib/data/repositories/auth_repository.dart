@@ -5,6 +5,7 @@ import '../models/patient.dart';
 abstract interface class AuthRepository {
   Future<void> login({required String email, required String password});
   Future<void> signup();
+
   /// Returns the name/email shared by Apple or Google (prefills A4).
   Future<UserProfile> socialLogin();
   Future<void> verifyOtp(String code);

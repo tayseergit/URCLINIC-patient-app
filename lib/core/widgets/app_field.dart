@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../strings/app_strings.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/app_colors.dart';
@@ -134,7 +137,7 @@ class AppPhoneField extends StatelessWidget {
                 children: [
                   const KuwaitFlag(),
                   Text(
-                    '+٩٦٥',
+                    WidgetStrings.kuwaitCode,
                     style: AppText.body.copyWith(fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -153,8 +156,9 @@ class AppPhoneField extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: AppSpacing.s14),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s14,
+                  ),
                 ),
               ),
             ),
@@ -175,6 +179,27 @@ class KuwaitFlag extends StatelessWidget {
       '<rect y="5.3" width="24" height="5.4" fill="#fff"/>'
       '<rect y="10.6" width="24" height="5.4" fill="#ce1126"/>'
       '<path d="M0 0l6 5.3v5.4L0 16z" fill="#000"/></svg>';
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: SvgPicture.string(_svg, width: 24, height: 16),
+    );
+  }
+}
+
+/// UK flag for the "English" language row (I1).
+class UkFlag extends StatelessWidget {
+  const UkFlag({super.key});
+
+  static const _svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16">'
+      '<rect width="24" height="16" fill="#012169"/>'
+      '<path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/>'
+      '<path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.2"/>'
+      '<path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/>'
+      '<path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/></svg>';
 
   @override
   Widget build(BuildContext context) {

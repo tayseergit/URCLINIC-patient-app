@@ -77,23 +77,23 @@ Future<bool> showOsPermissionDialog(
     barrierColor: AppColors.overlay,
     builder: (ctx) {
       Widget btn(String label, bool value, {bool bold = false}) => Expanded(
-            child: InkWell(
-              onTap: () => Navigator.pop(ctx, value),
-              child: SizedBox(
-                height: AppSizes.touchMin,
-                child: Center(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: blue,
-                      fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-                    ),
-                  ),
+        child: InkWell(
+          onTap: () => Navigator.pop(ctx, value),
+          child: SizedBox(
+            height: AppSizes.touchMin,
+            child: Center(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: blue,
+                  fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ),
-          );
+          ),
+        ),
+      );
       return Center(
         child: Material(
           color: const Color(0xFFF2F2F2),

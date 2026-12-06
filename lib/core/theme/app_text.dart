@@ -7,15 +7,18 @@ abstract final class AppText {
   /// Bundled in assets/fonts (see pubspec.yaml).
   static const fontFamily = 'Cairo';
 
-  static TextStyle _cairo(double size, FontWeight weight, Color color,
-          [double height = 1.5]) =>
-      TextStyle(
-        fontFamily: fontFamily,
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        height: height,
-      );
+  static TextStyle _cairo(
+    double size,
+    FontWeight weight,
+    Color color, [
+    double height = 1.5,
+  ]) => TextStyle(
+    fontFamily: fontFamily,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
+  );
 
   /// `.up-title` 22/700 navy
   static final title = _cairo(22, FontWeight.w700, AppColors.navy, 1.35);

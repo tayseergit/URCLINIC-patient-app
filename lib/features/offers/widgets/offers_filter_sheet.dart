@@ -22,11 +22,8 @@ Future<OffersFilter?> showOffersFilterSheet(
       fontSize: 15,
       onTap: () => key.currentState?.clear(),
     ),
-    builder: (_) => _OffersFilterBody(
-      key: key,
-      state: state,
-      countFor: countFor,
-    ),
+    builder: (_) =>
+        _OffersFilterBody(key: key, state: state, countFor: countFor),
   );
 }
 
@@ -54,10 +51,10 @@ class _OffersFilterBodyState extends State<_OffersFilterBody> {
   void clear() => setState(() => _draft = const OffersFilter());
 
   Set<String> _selected(_Group g) => switch (g) {
-        _Group.clinic => _draft.clinics,
-        _Group.specialty => _draft.specialties,
-        _Group.service => _draft.services,
-      };
+    _Group.clinic => _draft.clinics,
+    _Group.specialty => _draft.specialties,
+    _Group.service => _draft.services,
+  };
 
   void _toggle(_Group g, String v, bool on) {
     final set = {..._selected(g)};
@@ -73,8 +70,9 @@ class _OffersFilterBodyState extends State<_OffersFilterBody> {
 
   Widget _group(_Group g, String title, String hint, List<String> options) {
     final selected = _selected(g);
-    final shown =
-        options.where((o) => _query.isEmpty || o.contains(_query)).toList();
+    final shown = options
+        .where((o) => _query.isEmpty || o.contains(_query))
+        .toList();
     return AppAccordion(
       title: title,
       count: selected.length,
@@ -114,12 +112,24 @@ class _OffersFilterBodyState extends State<_OffersFilterBody> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.s8,
             children: [
-              _group(_Group.clinic, OffersStrings.clinic,
-                  OffersStrings.clinicHint, s.clinicOptions),
-              _group(_Group.specialty, OffersStrings.specialties,
-                  OffersStrings.specialtyHint, s.specialtyOptions),
-              _group(_Group.service, OffersStrings.services,
-                  OffersStrings.serviceHint, s.serviceOptions),
+              _group(
+                _Group.clinic,
+                OffersStrings.clinic,
+                OffersStrings.clinicHint,
+                s.clinicOptions,
+              ),
+              _group(
+                _Group.specialty,
+                OffersStrings.specialties,
+                OffersStrings.specialtyHint,
+                s.specialtyOptions,
+              ),
+              _group(
+                _Group.service,
+                OffersStrings.services,
+                OffersStrings.serviceHint,
+                s.serviceOptions,
+              ),
             ],
           ),
           AppButton(

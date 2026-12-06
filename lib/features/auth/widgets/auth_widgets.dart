@@ -78,11 +78,11 @@ class AuthHeader extends StatelessWidget {
 /// Round Apple / Google button (`.up-social`).
 class SocialButton extends StatelessWidget {
   const SocialButton.apple({super.key, this.onTap})
-      : _svg = _apple,
-        _label = AuthStrings.appleLogin;
+    : _svg = _apple,
+      _label = AuthStrings.appleLogin;
   const SocialButton.google({super.key, this.onTap})
-      : _svg = _google,
-        _label = AuthStrings.googleLogin;
+    : _svg = _google,
+      _label = AuthStrings.googleLogin;
 
   final VoidCallback? onTap;
   final String _svg;

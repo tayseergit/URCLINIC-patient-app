@@ -38,12 +38,7 @@ class AppCard extends StatelessWidget {
 
 /// Section title row (`.up-sec`) with an optional link, e.g. "عرض الكل".
 class AppSectionHeader extends StatelessWidget {
-  const AppSectionHeader(
-    this.title, {
-    super.key,
-    this.action,
-    this.onAction,
-  });
+  const AppSectionHeader(this.title, {super.key, this.action, this.onAction});
 
   final String title;
   final String? action;
@@ -93,12 +88,15 @@ class AppKeyValue extends StatelessWidget {
                 ),
                 Expanded(
                   child: switch (rows[i].$2) {
-                    final Widget w => w,
+                    // Inline like the demo: tags keep their own width.
+                    final Widget w => Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: w,
+                    ),
                     final v => Text(
-                        '$v',
-                        style: AppText.body
-                            .copyWith(fontWeight: FontWeight.w600),
-                      ),
+                      '$v',
+                      style: AppText.body.copyWith(fontWeight: FontWeight.w600),
+                    ),
                   },
                 ),
               ],
@@ -142,6 +140,7 @@ class AppListItem extends StatelessWidget {
     super.key,
     required this.title,
     this.icon,
+    this.leading,
     this.subtitle,
     this.trailing,
     this.onTap,
@@ -151,6 +150,9 @@ class AppListItem extends StatelessWidget {
 
   final String title;
   final String? icon;
+
+  /// Custom content of the 40px icon box (e.g. a flag); page background.
+  final Widget? leading;
   final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -171,7 +173,18 @@ class AppListItem extends StatelessWidget {
           child: Row(
             spacing: AppSpacing.s12,
             children: [
-              if (icon != null)
+              if (leading != null)
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.page,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  alignment: Alignment.center,
+                  child: leading,
+                )
+              else if (icon != null)
                 Container(
                   width: 40,
                   height: 40,
@@ -198,7 +211,7 @@ class AppListItem extends StatelessWidget {
                 ),
               ),
               ?trailing,
-              if (showChevron && !danger)
+              if (showChevron)
                 const AppIcon(
                   AppIcons.chevron,
                   color: AppColors.muted,
@@ -285,6 +298,30 @@ class AppThumb extends StatelessWidget {
         color: AppColors.placeholder,
         size: 28,
         strokeWidth: 1.6,
+      ),
+    );
+  }
+}
+
+/// Green success check (`.up-ok`).
+class AppSuccessMark extends StatelessWidget {
+  const AppSuccessMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 72,
+      height: 72,
+      decoration: const BoxDecoration(
+        color: AppColors.greenSoft,
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: const AppIcon(
+        AppIcons.check,
+        size: 34,
+        strokeWidth: 2.4,
+        color: AppColors.green,
       ),
     );
   }

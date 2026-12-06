@@ -32,7 +32,7 @@ class AppIcon extends StatelessWidget {
     final paint = filled
         ? 'fill="currentColor" stroke="none"'
         : 'fill="none" stroke="currentColor" stroke-width="$strokeWidth" '
-            'stroke-linecap="round" stroke-linejoin="round"';
+              'stroke-linecap="round" stroke-linejoin="round"';
     return SvgPicture.string(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" $paint>'
       '$markup</svg>',
@@ -71,7 +71,8 @@ abstract final class AppIcons {
   /// Use with `filled: true`.
   static const shield =
       '<path d="M12 2 4 5.5v6c0 5 3.4 8.6 8 10.5 4.6-1.9 8-5.5 8-10.5v-6z"/>';
-  static const edit = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>';
+  static const edit =
+      '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>';
   static const heart =
       '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>';
   static const users =
@@ -92,14 +93,39 @@ abstract final class AppIcons {
       '5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
   static const phone =
       '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>';
+
   /// Home header bell (slightly different shape from [bell]).
   static const bellHome =
       '<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7"/>'
       '<path d="M10 20a2 2 0 0 0 4 0"/>';
   static const filter = '<path d="M4 7h16M7 12h10M10 17h4"/>';
+
+  /// Search result: specialty / service.
+  static const stethoscope =
+      '<path d="M6 3v6a4 4 0 0 0 8 0V3"/>'
+      '<path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/>';
+
+  /// Map "حدد موقعي".
+  static const locate =
+      '<circle cx="12" cy="12" r="6.5"/>'
+      '<circle cx="12" cy="12" r="2.2"/>'
+      '<path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>';
   static const chevronDown = '<path d="m6 9 6 6 6-6"/>';
   static const chevronUp = '<path d="m6 15 6-6 6 6"/>';
   static const check = '<path d="m5 12.5 4.5 4.5L19 7.5"/>';
+
+  /// Settings "تغيير كلمة المرور".
+  static const lock =
+      '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/>'
+      '<path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>';
+
+  /// "حذف الحساب" / I4.
+  static const trash =
+      '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>'
+      '<path d="M10 11v5M14 11v5"/>';
+
+  /// Profile "تواصل معنا".
+  static const support = '<path d="M4 19.5 5.3 15A8 8 0 1 1 8.9 18.4z"/>';
   static const chat = '<path d="M4 5h16v11H9l-5 4z"/>';
   // Clinic page (D1). Use the *Fill icons with `filled: true`.
   static const phoneFill =

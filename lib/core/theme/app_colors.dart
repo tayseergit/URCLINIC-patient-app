@@ -37,6 +37,9 @@ abstract final class AppColors {
   static const placeholder = Color(0xFF9CC6E2);
   static const grab = Color(0xFFD3DAE0);
   static const onColor = Color(0xFFFFFFFF);
+
+  /// C3 map land (`.up-map` background).
+  static const mapLand = Color(0xFFEEF0EA);
   static const overlay = Color(0x730A141E); // rgba(10,20,30,.45)
   static const focusRing = Color(0xFF003C5A);
 }

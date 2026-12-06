@@ -36,3 +36,23 @@ class BookingDraft extends Equatable {
   @override
   List<Object?> get props => [doctor, clinic, dateTime, dependant];
 }
+
+/// Emergency booking choice (F1 sheet), carried to F2 summary / F3 success.
+class EmergencyDraft extends Equatable {
+  const EmergencyDraft({
+    required this.clinic,
+    required this.patientName,
+    this.dependant,
+  });
+
+  final Clinic clinic;
+
+  /// Account holder ("مريم تجريبي").
+  final String patientName;
+
+  /// Set when booking for a dependant.
+  final Dependant? dependant;
+
+  @override
+  List<Object?> get props => [clinic, patientName, dependant];
+}

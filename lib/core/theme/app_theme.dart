@@ -20,7 +20,9 @@ abstract final class AppTheme {
     );
 
     final pill = WidgetStatePropertyAll<OutlinedBorder>(
-      RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
+      RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
     );
     const btnSize = WidgetStatePropertyAll(Size(64, AppSizes.controlH));
     const btnPadding = WidgetStatePropertyAll(
@@ -28,9 +30,9 @@ abstract final class AppTheme {
     );
 
     OutlineInputBorder field(Color c) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: c, width: 1.5),
-        );
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderSide: BorderSide(color: c, width: 1.5),
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -53,14 +55,16 @@ abstract final class AppTheme {
           padding: btnPadding,
           shape: pill,
           textStyle: WidgetStatePropertyAll(AppText.button),
-          backgroundColor: WidgetStateProperty.resolveWith((s) =>
-              s.contains(WidgetState.disabled)
-                  ? AppColors.graySoft
-                  : AppColors.blue),
-          foregroundColor: WidgetStateProperty.resolveWith((s) =>
-              s.contains(WidgetState.disabled)
-                  ? AppColors.muted
-                  : AppColors.onColor),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.disabled)
+                ? AppColors.graySoft
+                : AppColors.blue,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.disabled)
+                ? AppColors.muted
+                : AppColors.onColor,
+          ),
         ),
       ),
       // `.up-btn.ghost`
@@ -111,7 +115,9 @@ abstract final class AppTheme {
         dragHandleColor: AppColors.grab,
         dragHandleSize: Size(40, 4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
         ),
       ),
       // `.up-dlg`

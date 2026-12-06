@@ -78,16 +78,14 @@ class _HomeFilterBodyState extends State<_HomeFilterBody> {
                 subtitle: HomeStrings.emergencyHint,
                 checked: _draft.emergency,
                 onTap: () => setState(
-                  () => _draft =
-                      _draft.copyWith(emergency: !_draft.emergency),
+                  () => _draft = _draft.copyWith(emergency: !_draft.emergency),
                 ),
               ),
               AppFilterOption(
                 title: HomeStrings.discounts,
                 checked: _draft.discounts,
                 onTap: () => setState(
-                  () => _draft =
-                      _draft.copyWith(discounts: !_draft.discounts),
+                  () => _draft = _draft.copyWith(discounts: !_draft.discounts),
                 ),
               ),
               AppFilterOption(

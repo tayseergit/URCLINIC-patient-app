@@ -54,8 +54,10 @@ class _BookingView extends StatelessWidget {
 
   Future<void> _addReport(BuildContext context) async {
     final cubit = context.read<BookingCubit>();
-    final source =
-        await showPickSourceSheet(context, title: PickerStrings.addReport);
+    final source = await showPickSourceSheet(
+      context,
+      title: PickerStrings.addReport,
+    );
     if (source == null || !context.mounted) return;
     if (source == PickSource.camera) {
       final allowed = await showOsPermissionDialog(context);
@@ -197,10 +199,7 @@ class _DayStrip extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         spacing: AppSpacing.s8,
-        children: [
-          for (final d in days)
-            _day(d, d == selected),
-        ],
+        children: [for (final d in days) _day(d, d == selected)],
       ),
     );
   }
@@ -268,7 +267,9 @@ class _SlotGrid extends StatelessWidget {
         return Wrap(
           spacing: AppSpacing.s8,
           runSpacing: AppSpacing.s8,
-          children: [for (final s in slots) SizedBox(width: w, child: _slot(s))],
+          children: [
+            for (final s in slots) SizedBox(width: w, child: _slot(s)),
+          ],
         );
       },
     );
@@ -279,13 +280,13 @@ class _SlotGrid extends StatelessWidget {
     final bg = s.booked
         ? AppColors.booked
         : on
-            ? AppColors.blue
-            : AppColors.card;
+        ? AppColors.blue
+        : AppColors.card;
     final fg = s.booked
         ? AppColors.onBooked
         : on
-            ? AppColors.onColor
-            : AppColors.navy;
+        ? AppColors.onColor
+        : AppColors.navy;
     final r = BorderRadius.circular(AppRadius.sm);
     return Semantics(
       selected: on,
@@ -351,47 +352,14 @@ class _DependantPicker extends StatelessWidget {
       spacing: AppSpacing.s8,
       children: [
         for (final d in dependants)
-          _option(d, d == selected),
+          AppOption(
+            label: d.displayName,
+            selected: d == selected,
+            onTap: () => onSelect(d),
+            trailing: AppTag(d.relation, tone: AppTagTone.dependant),
+          ),
         AppAddButton(BookingStrings.addPatient, onPressed: onAdd),
       ],
-    );
-  }
-
-  Widget _option(Dependant d, bool on) {
-    final r = BorderRadius.circular(AppRadius.md);
-    return Semantics(
-      selected: on,
-      child: Material(
-        color: on ? AppColors.blueSoft : AppColors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: r,
-          side: BorderSide(
-            color: on ? AppColors.blue : Colors.transparent,
-            width: 1.5,
-          ),
-        ),
-        child: InkWell(
-          borderRadius: r,
-          onTap: () => onSelect(d),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: AppSizes.controlH),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
-            child: Row(
-              spacing: AppSpacing.s12,
-              children: [
-                AppRadio(selected: on),
-                Expanded(
-                  child: Text(
-                    d.displayName,
-                    style: AppText.body.copyWith(fontWeight: FontWeight.w500),
-                  ),
-                ),
-                AppTag(d.relation, tone: AppTagTone.dependant),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

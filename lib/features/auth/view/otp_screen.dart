@@ -77,7 +77,10 @@ class _OtpView extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: const AppIcon(AppIcons.phone, color: AppColors.blue),
+                      child: const AppIcon(
+                        AppIcons.phone,
+                        color: AppColors.blue,
+                      ),
                     ),
                     Text(
                       AuthStrings.otpHeading,
@@ -88,9 +91,7 @@ class _OtpView extends StatelessWidget {
                       TextSpan(
                         text: AuthStrings.otpSentTo,
                         children: [
-                          TextSpan(
-                            text: ltrIsolate('••${_lastTwo.arDigits}'),
-                          ),
+                          TextSpan(text: ltrIsolate('••${_lastTwo.arDigits}')),
                         ],
                       ),
                       textAlign: TextAlign.center,
@@ -119,8 +120,7 @@ class _OtpView extends StatelessWidget {
                 builder: (context, complete) => AppButton(
                   AuthStrings.confirm,
                   disabled: !complete,
-                  onPressed: () =>
-                      context.push(AppRoutes.enableNotifications),
+                  onPressed: () => context.push(AppRoutes.enableNotifications),
                 ),
               ),
             ],
@@ -130,4 +130,3 @@ class _OtpView extends StatelessWidget {
     );
   }
 }
-
