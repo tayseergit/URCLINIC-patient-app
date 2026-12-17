@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:urclinic_patient_app/features/auth/widgets/auth_switch_line.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/strings/app_strings.dart';
@@ -10,10 +11,9 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_field.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_inputs.dart';
-import '../../../data/repositories/auth_repository.dart';
+import '../domain/repositories/auth_repository.dart';
 import '../cubit/forgot_password_cubit.dart';
 import '../widgets/auth_widgets.dart';
-import 'login_screen.dart';
 
 /// A7-Email (enter email) and A7-Sent ([sentTo] set: confirmation).
 class ForgotPasswordScreen extends StatelessWidget {

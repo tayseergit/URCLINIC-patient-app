@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:urclinic_patient_app/features/auth/view/login_screen.dart';
 
 import '../../data/mock/mock_data.dart';
 import '../../data/models/appointment.dart';
@@ -10,8 +11,8 @@ import '../../features/appointments/view/appointment_details_screen.dart';
 import '../../features/appointments/view/appointments_screen.dart';
 import '../../features/auth/view/enable_notifications_screen.dart';
 import '../../features/auth/view/forgot_password_screen.dart';
-import '../../features/auth/view/login_screen.dart';
 import '../../features/auth/view/otp_screen.dart';
+import '../../features/auth/view/otp_route_args.dart';
 import '../../features/auth/view/signup_screen.dart';
 import '../../features/booking/view/booking_screen.dart';
 import '../../features/booking/view/booking_summary_screen.dart';
@@ -45,11 +46,10 @@ final _screens = <String, GoRouterWidgetBuilder>{
     provider: s.uri.queryParameters['provider'] ?? 'Apple',
     prefill: s.extra as UserProfile?,
   ),
-  AppRoutes.otp: (_, s) => OtpScreen(
-    phone: (s.extra as String?)?.trim().isNotEmpty == true
-        ? s.extra! as String
-        : MockData.user.phone,
-  ),
+  AppRoutes.otp: (_, s) {
+    final args = s.extra as OtpRouteArgs;
+    return OtpScreen(phone: args.phone, challenge: args.challenge);
+  },
   AppRoutes.enableNotifications: (_, _) => const EnableNotificationsScreen(),
   AppRoutes.forgotPassword: (_, _) => const ForgotPasswordScreen(),
   AppRoutes.forgotPasswordSent: (_, s) => ForgotPasswordScreen(

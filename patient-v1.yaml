@@ -1,0 +1,2783 @@
+openapi: 3.0.3
+info:
+  title: URCLINIC Patient API
+  version: 1.0.0
+  description: 'Patient app integration contract. Times and business dates are in
+    Asia/Kuwait. Send Accept: application/json. Optional X-Locale accepts ar or en.
+    Enable the local development environment to test phone verification.'
+servers:
+- url: https://clinics.findosystem.com/v1
+  description: Production
+- url: http://clinic.localhost:8000/v1
+  description: Local Laravel development server
+security:
+- PatientBearer: []
+paths:
+  /ping:
+    get:
+      summary: Check connectivity
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  system:
+                    type: string
+                    example: patient-api
+                  locale:
+                    type: string
+                required:
+                - system
+                - locale
+      security: []
+  /register:
+    post:
+      summary: Request phone verification
+      responses:
+        '202':
+          description: Verification requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challenge:
+                    type: string
+                  expiresIn:
+                    type: integer
+                    example: 600
+                  channel:
+                    type: string
+                    enum:
+                    - sms
+                    - email
+                    description: Where the code was sent. Show "We sent a code to your
+                      email" when it is email.
+                required:
+                - challenge
+                - expiresIn
+                - channel
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: sms_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: object
+                  properties:
+                    first:
+                      type: string
+                      example: Sara
+                    middle:
+                      type: string
+                      example: Ali
+                    family:
+                      type: string
+                      example: Salem
+                  required:
+                  - first
+                  - middle
+                  - family
+                gender:
+                  type: string
+                  enum:
+                  - female
+                  - male
+                birthDate:
+                  type: string
+                  format: date
+                  example: '2027-01-15'
+                civilId:
+                  type: string
+                  pattern: ^\d{12}$
+                  example: '295010100001'
+                email:
+                  type: string
+                  format: email
+                  example: patient@example.com
+                password:
+                  type: string
+                  format: password
+                  example: example-password
+                phone:
+                  type: string
+                  example: '55555001'
+                acceptTerms:
+                  type: boolean
+              required:
+              - name
+              - gender
+              - birthDate
+              - civilId
+              - email
+              - password
+              - phone
+              - acceptTerms
+      description: The code goes by SMS. Until an SMS provider is configured, the server
+        emails it to the account email instead and answers channel email. Local development
+        logs it. 503 sms_unavailable means neither is available.
+  /register/verify:
+    post:
+      summary: Verify code and create account
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '409':
+          description: Conflict. Read message for the reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                challenge:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+                code:
+                  type: string
+                  pattern: ^\d{6}$
+              required:
+              - challenge
+              - code
+  /login:
+    post:
+      summary: Log in
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: deletion_pending. Show the restore screen and deadline.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: deletion_pending
+                  restoreUntil:
+                    type: string
+                    format: date-time
+                required:
+                - message
+                - restoreUntil
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: patient@example.com
+                password:
+                  type: string
+                  format: password
+                  example: example-password
+              required:
+              - email
+              - password
+      description: The token expires after 30 days.
+  /logout:
+    post:
+      summary: Revoke the current token
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me:
+    get:
+      summary: Read account profile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Update profile and preferences
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: object
+                  properties:
+                    first:
+                      type: string
+                      example: Sara
+                    middle:
+                      type: string
+                      example: Ali
+                    family:
+                      type: string
+                      example: Salem
+                  required:
+                  - first
+                  - middle
+                  - family
+                gender:
+                  type: string
+                  enum:
+                  - female
+                  - male
+                birthDate:
+                  type: string
+                  format: date
+                  example: '2027-01-15'
+                notificationsOn:
+                  type: boolean
+                locale:
+                  type: string
+                  enum:
+                  - ar
+                  - en
+              required:
+              - name
+              - gender
+              - birthDate
+    delete:
+      summary: Request account deletion
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                  format: password
+              required:
+              - password
+      description: Cancels upcoming bookings and revokes all patient tokens.
+  /dependants:
+    get:
+      summary: List dependants
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: object
+                      properties:
+                        first:
+                          type: string
+                          example: Sara
+                        middle:
+                          type: string
+                          example: Ali
+                        family:
+                          type: string
+                          example: Salem
+                      required:
+                      - first
+                      - middle
+                      - family
+                    gender:
+                      type: string
+                      enum:
+                      - female
+                      - male
+                    birthDate:
+                      type: string
+                      format: date
+                      example: '2027-01-15'
+                    civilId:
+                      type: string
+                      pattern: ^\d{12}$
+                      example: '295010100001'
+                    relationship:
+                      type: string
+                      enum:
+                      - parent
+                      - sibling
+                      - child
+                      - other
+                    id:
+                      type: integer
+                  required:
+                  - name
+                  - gender
+                  - birthDate
+                  - civilId
+                  - relationship
+                  - id
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Add a dependant
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        example: Sara
+                      middle:
+                        type: string
+                        example: Ali
+                      family:
+                        type: string
+                        example: Salem
+                    required:
+                    - first
+                    - middle
+                    - family
+                  gender:
+                    type: string
+                    enum:
+                    - female
+                    - male
+                  birthDate:
+                    type: string
+                    format: date
+                    example: '2027-01-15'
+                  civilId:
+                    type: string
+                    pattern: ^\d{12}$
+                    example: '295010100001'
+                  relationship:
+                    type: string
+                    enum:
+                    - parent
+                    - sibling
+                    - child
+                    - other
+                  id:
+                    type: integer
+                required:
+                - name
+                - gender
+                - birthDate
+                - civilId
+                - relationship
+                - id
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: object
+                  properties:
+                    first:
+                      type: string
+                      example: Sara
+                    middle:
+                      type: string
+                      example: Ali
+                    family:
+                      type: string
+                      example: Salem
+                  required:
+                  - first
+                  - middle
+                  - family
+                gender:
+                  type: string
+                  enum:
+                  - female
+                  - male
+                birthDate:
+                  type: string
+                  format: date
+                  example: '2027-01-15'
+                civilId:
+                  type: string
+                  pattern: ^\d{12}$
+                  example: '295010100001'
+                relationship:
+                  type: string
+                  enum:
+                  - parent
+                  - sibling
+                  - child
+                  - other
+              required:
+              - name
+              - gender
+              - birthDate
+              - civilId
+              - relationship
+  /device-token:
+    put:
+      summary: Register or transfer a push device token
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  maxLength: 2048
+              required:
+              - token
+    delete:
+      summary: Unregister this device token
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  maxLength: 2048
+              required:
+              - token
+  /notifications:
+    get:
+      summary: List in-app notifications
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        kind:
+                          type: string
+                        payload:
+                          type: object
+                        createdAt:
+                          type: string
+                        seen:
+                          type: boolean
+                      required:
+                      - id
+                      - kind
+                      - payload
+                      - createdAt
+                      - seen
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  per_page:
+                    type: integer
+                  total:
+                    type: integer
+                required:
+                - data
+                - current_page
+                - last_page
+                - per_page
+                - total
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+  /areas:
+    get:
+      summary: List governorates with their areas
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      $ref: '#/components/schemas/Bilingual'
+                    areas:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            $ref: '#/components/schemas/Bilingual'
+                        required:
+                        - id
+                        - name
+                  required:
+                  - id
+                  - name
+                  - areas
+      security: []
+  /branches:
+    get:
+      summary: Search published branches and list active adverts
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  branches:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Branch'
+                  page:
+                    type: integer
+                  total:
+                    type: integer
+                  adverts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        branchId:
+                          type: integer
+                        type:
+                          type: string
+                          enum:
+                          - banner
+                          - most_searched
+                        slot:
+                          type: integer
+                        image:
+                          type: string
+                          nullable: true
+                      required:
+                      - branchId
+                      - type
+                      - slot
+                      - image
+                required:
+                - branches
+                - page
+                - total
+                - adverts
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: areaId
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: speciality
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+  /branches/{id}:
+    get:
+      summary: Read a published branch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Branch'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /branches/{id}/doctors/{doctorId}/times:
+    get:
+      summary: Read availability on one day
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  day:
+                    type: string
+                    format: date
+                    example: '2027-01-15'
+                  times:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        time:
+                          type: string
+                          pattern: ^\d{2}:\d{2}$
+                          example: 09:00
+                        available:
+                          type: boolean
+                      required:
+                      - time
+                      - available
+                required:
+                - day
+                - times
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: doctorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: day
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-01-15'
+  /branches/{id}/emergency:
+    post:
+      summary: Create or retrieve a pending emergency request
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  status:
+                    type: string
+                    example: new
+                required:
+                - id
+                - status
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict. Read message for the reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '200':
+          description: Returns the existing pending request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  status:
+                    type: string
+                    example: new
+                required:
+                - id
+                - status
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dependantId:
+                  type: integer
+                  nullable: true
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /appointments:
+    get:
+      summary: List my appointments
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Appointment'
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  per_page:
+                    type: integer
+                  total:
+                    type: integer
+                required:
+                - data
+                - current_page
+                - last_page
+                - per_page
+                - total
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid group
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: group
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - upcoming
+          - cancelled
+          - completed
+    post:
+      summary: Book an appointment
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingReceipt'
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict. Read message for the reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Booking'
+      description: Send the same key and payload when retrying. A filled or unavailable
+        time returns 409 slot_taken. A reused key with a different payload returns
+        409 idempotency_conflict.
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 200
+          example: b61ca4d6-55e1-42ab-911b-f0e8c758a193
+  /appointments/{id}:
+    get:
+      summary: Read my appointment
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /appointments/{id}/cancel:
+    post:
+      summary: Cancel an upcoming appointment
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict. Read message for the reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /medical-questions:
+    get:
+      summary: List medical questions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      $ref: '#/components/schemas/Bilingual'
+                  required:
+                  - id
+                  - name
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /medical-file:
+    get:
+      summary: Read my medical file or a dependant file
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  answers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        questionId:
+                          type: integer
+                        answer:
+                          type: boolean
+                      required:
+                      - questionId
+                      - answer
+                  reports:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                      required:
+                      - id
+                      - name
+                required:
+                - answers
+                - reports
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: dependantId
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+    put:
+      summary: Replace medical answers
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                answers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      questionId:
+                        type: integer
+                      answer:
+                        type: boolean
+                    required:
+                    - questionId
+                    - answer
+                dependantId:
+                  type: integer
+                  nullable: true
+              required:
+              - answers
+  /medical-reports:
+    post:
+      summary: Upload a private PDF or image up to 10 MiB
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                required:
+                - id
+                - name
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 200
+                report:
+                  type: string
+                  format: binary
+                dependantId:
+                  type: integer
+                  nullable: true
+              required:
+              - name
+              - report
+  /medical-reports/{id}:
+    get:
+      summary: Download a private report
+      responses:
+        '200':
+          description: File attachment
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    delete:
+      summary: Delete my private medical attachment
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /register/resend:
+    post:
+      summary: Resend the registration SMS code
+      responses:
+        '202':
+          description: Verification requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challenge:
+                    type: string
+                    minLength: 64
+                    maxLength: 64
+                  expiresIn:
+                    type: integer
+                    example: 600
+                  channel:
+                    type: string
+                    enum:
+                    - sms
+                    - email
+                    description: Where the code was sent. Show "We sent a code to your
+                      email" when it is email.
+                required:
+                - challenge
+                - expiresIn
+                - channel
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: sms_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                challenge:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+              required:
+              - challenge
+      description: Wait 30 seconds before resending. Replace the challenge with the
+        value in the response.
+  /account/restore:
+    post:
+      summary: Restore an account during the 30-day grace period
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict. Read message for the reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: patient@example.com
+                password:
+                  type: string
+                  format: password
+                  example: example-password
+              required:
+              - email
+              - password
+      description: Use the same credentials as login. Any appointments cancelled by
+        the deletion stay cancelled.
+  /password/forgot:
+    post:
+      summary: Request an email password reset
+      responses:
+        '204':
+          description: No content
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+              - email
+      description: Returns 204 for unknown email addresses as well. The email carries
+        an expiring reset token.
+  /password/reset:
+    post:
+      summary: Set a new password with the emailed token
+      responses:
+        '204':
+          description: No content
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                token:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                  maxLength: 72
+              required:
+              - email
+              - token
+              - password
+      description: The reset token expires after one hour and can be used once. All
+        previous API access tokens are revoked.
+  /me/password:
+    put:
+      summary: Change the current account password
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword:
+                  type: string
+                  format: password
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                  maxLength: 72
+              required:
+              - currentPassword
+              - password
+      description: The current device stays signed in. Other bearer tokens are revoked.
+  /me/email:
+    put:
+      summary: Replace the account email
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict. Read message for the reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                currentPassword:
+                  type: string
+                  format: password
+              required:
+              - email
+              - currentPassword
+  /me/email/verification:
+    post:
+      summary: Send the email verification link
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: After opening the emailed link, reload GET /me and check emailVerified.
+  /email/verify/{id}:
+    get:
+      summary: Confirm an email address using the signed link
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  emailVerified:
+                    type: boolean
+                required:
+                - emailVerified
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Expired or invalid link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: email
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: expires
+        in: query
+        required: true
+        schema:
+          type: integer
+      - name: signature
+        in: query
+        required: true
+        schema:
+          type: string
+  /me/phone/challenge:
+    post:
+      summary: Send a verification code to the new phone
+      responses:
+        '202':
+          description: Verification requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challenge:
+                    type: string
+                    minLength: 64
+                    maxLength: 64
+                  expiresIn:
+                    type: integer
+                    example: 600
+                  channel:
+                    type: string
+                    enum:
+                    - sms
+                    - email
+                    description: Where the code was sent. Show "We sent a code to your
+                      email" when it is email.
+                required:
+                - challenge
+                - expiresIn
+                - channel
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict. Read message for the reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: sms_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+                  example: '55555012'
+                currentPassword:
+                  type: string
+                  format: password
+              required:
+              - phone
+              - currentPassword
+  /me/phone/resend:
+    post:
+      summary: Resend the phone change code
+      responses:
+        '202':
+          description: Verification requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challenge:
+                    type: string
+                    minLength: 64
+                    maxLength: 64
+                  expiresIn:
+                    type: integer
+                    example: 600
+                  channel:
+                    type: string
+                    enum:
+                    - sms
+                    - email
+                    description: Where the code was sent. Show "We sent a code to your
+                      email" when it is email.
+                required:
+                - challenge
+                - expiresIn
+                - channel
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: sms_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                challenge:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+              required:
+              - challenge
+  /me/phone/verify:
+    post:
+      summary: Confirm the new phone number
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict. Read message for the reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Retry after the rate limit resets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                challenge:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+                code:
+                  type: string
+                  pattern: ^\d{6}$
+              required:
+              - challenge
+              - code
+      description: Refresh GET /me to read the new phone number.
+  /me/preferences:
+    put:
+      summary: Update notification, language, appearance and area preferences
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notificationsOn:
+                  type: boolean
+                locale:
+                  type: string
+                  enum:
+                  - ar
+                  - en
+                appearance:
+                  type: string
+                  enum:
+                  - system
+                  - light
+                  - dark
+                areaId:
+                  type: integer
+                  nullable: true
+  /dependants/{id}:
+    put:
+      summary: Edit a dependant
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        example: Sara
+                      middle:
+                        type: string
+                        example: Ali
+                      family:
+                        type: string
+                        example: Salem
+                    required:
+                    - first
+                    - middle
+                    - family
+                  gender:
+                    type: string
+                    enum:
+                    - female
+                    - male
+                  birthDate:
+                    type: string
+                    format: date
+                    example: '2027-01-15'
+                  civilId:
+                    type: string
+                    pattern: ^\d{12}$
+                    example: '295010100001'
+                  relationship:
+                    type: string
+                    enum:
+                    - parent
+                    - sibling
+                    - child
+                    - other
+                  id:
+                    type: integer
+                required:
+                - name
+                - gender
+                - birthDate
+                - civilId
+                - relationship
+                - id
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict. Read message for the reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed. Read message and optional errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: object
+                  properties:
+                    first:
+                      type: string
+                      example: Sara
+                    middle:
+                      type: string
+                      example: Ali
+                    family:
+                      type: string
+                      example: Salem
+                  required:
+                  - first
+                  - middle
+                  - family
+                gender:
+                  type: string
+                  enum:
+                  - female
+                  - male
+                birthDate:
+                  type: string
+                  format: date
+                  example: '2027-01-15'
+                civilId:
+                  type: string
+                  pattern: ^\d{12}$
+                  example: '295010100001'
+                relationship:
+                  type: string
+                  enum:
+                  - parent
+                  - sibling
+                  - child
+                  - other
+              required:
+              - name
+              - gender
+              - birthDate
+              - civilId
+              - relationship
+      description: Accounts can have separate records for the same civil ID. Editing
+        a record linked to multiple accounts is restricted to avoid overwriting another
+        account’s data.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /notifications/{id}/seen:
+    post:
+      summary: Mark an in-app notification as seen
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /app-settings:
+    get:
+      summary: Read contact information, information pages and deletion path
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contact:
+                    type: object
+                    properties:
+                      whatsapp:
+                        type: string
+                        nullable: true
+                      whatsappUrl:
+                        type: string
+                        nullable: true
+                    required:
+                    - whatsapp
+                    - whatsappUrl
+                  about:
+                    type: object
+                    properties:
+                      privacyPolicyUrl:
+                        type: string
+                        nullable: true
+                      termsUrl:
+                        type: string
+                        nullable: true
+                      helpUrl:
+                        type: string
+                        nullable: true
+                      cancellationPolicyUrl:
+                        type: string
+                        nullable: true
+                      aboutUrl:
+                        type: string
+                        nullable: true
+                    required:
+                    - privacyPolicyUrl
+                    - termsUrl
+                    - helpUrl
+                    - cancellationPolicyUrl
+                    - aboutUrl
+                  accountDeletionEndpoint:
+                    type: string
+                    example: /v1/me
+                required:
+                - contact
+                - about
+                - accountDeletionEndpoint
+      security: []
+  /map:
+    get:
+      summary: Read published map markers and Google Maps links
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    clinicName:
+                      $ref: '#/components/schemas/Bilingual'
+                    branchName:
+                      $ref: '#/components/schemas/Bilingual'
+                    areaId:
+                      type: integer
+                    mapsUrl:
+                      type: string
+                    coordinates:
+                      type: object
+                      properties:
+                        latitude:
+                          type: number
+                        longitude:
+                          type: number
+                      required:
+                      - latitude
+                      - longitude
+                      nullable: true
+                  required:
+                  - id
+                  - clinicName
+                  - branchName
+                  - areaId
+                  - mapsUrl
+                  - coordinates
+      security: []
+      description: Coordinates are present when the saved Maps URL includes them.
+        An abbreviated URL may supply a link with null coordinates.
+components:
+  securitySchemes:
+    PatientBearer:
+      type: http
+      scheme: bearer
+  schemas:
+    Bilingual:
+      type: object
+      properties:
+        ar:
+          type: string
+        en:
+          type: string
+      required:
+      - ar
+      - en
+    Person:
+      type: object
+      properties:
+        name:
+          type: object
+          properties:
+            first:
+              type: string
+              example: Sara
+            middle:
+              type: string
+              example: Ali
+            family:
+              type: string
+              example: Salem
+          required:
+          - first
+          - middle
+          - family
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+        birthDate:
+          type: string
+          format: date
+          example: '2027-01-15'
+        civilId:
+          type: string
+          pattern: ^\d{12}$
+          example: '295010100001'
+      required:
+      - name
+      - gender
+      - birthDate
+      - civilId
+    Profile:
+      type: object
+      properties:
+        name:
+          type: object
+          properties:
+            first:
+              type: string
+              example: Sara
+            middle:
+              type: string
+              example: Ali
+            family:
+              type: string
+              example: Salem
+          required:
+          - first
+          - middle
+          - family
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+        birthDate:
+          type: string
+          format: date
+          example: '2027-01-15'
+        civilId:
+          type: string
+          pattern: ^\d{12}$
+          example: '295010100001'
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        emailVerified:
+          type: boolean
+        phone:
+          type: string
+          example: '55555001'
+        notificationsOn:
+          type: boolean
+        locale:
+          type: string
+          enum:
+          - ar
+          - en
+        governorateId:
+          type: integer
+          nullable: true
+        areaId:
+          type: integer
+          nullable: true
+        appearance:
+          type: string
+          enum:
+          - system
+          - light
+          - dark
+      required:
+      - name
+      - gender
+      - birthDate
+      - civilId
+      - id
+      - email
+      - emailVerified
+      - phone
+      - notificationsOn
+      - locale
+      - governorateId
+      - areaId
+      - appearance
+    Token:
+      type: object
+      properties:
+        token:
+          type: string
+        patient:
+          $ref: '#/components/schemas/Profile'
+      required:
+      - token
+      - patient
+    Booking:
+      type: object
+      properties:
+        branchId:
+          type: integer
+          example: 1
+        doctorId:
+          type: integer
+          example: 1
+        day:
+          type: string
+          format: date
+          example: '2027-01-15'
+        time:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        specialityId:
+          type: integer
+          nullable: true
+        dependantId:
+          type: integer
+          nullable: true
+      required:
+      - branchId
+      - doctorId
+      - day
+      - time
+    BookingReceipt:
+      type: object
+      properties:
+        id:
+          type: integer
+        branchId:
+          type: integer
+        doctorId:
+          type: integer
+        day:
+          type: string
+          format: date
+          example: '2027-01-15'
+        time:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+      required:
+      - id
+      - branchId
+      - doctorId
+      - day
+      - time
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: integer
+        branchId:
+          type: integer
+        doctorId:
+          type: integer
+        specialityId:
+          type: integer
+          nullable: true
+        day:
+          type: string
+          format: date
+          example: '2027-01-15'
+        time:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        status:
+          type: string
+          enum:
+          - confirmed
+          - attended
+          - not_attended
+          - cancelled
+        updatedAt:
+          type: string
+        patient:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              $ref: '#/components/schemas/Bilingual'
+            civilId:
+              type: string
+            birthDate:
+              type: string
+              format: date
+              example: '2027-01-15'
+            gender:
+              type: string
+            phone:
+              type: string
+              nullable: true
+            medical:
+              type: array
+              items:
+                type: object
+                properties:
+                  question:
+                    $ref: '#/components/schemas/Bilingual'
+                  answer:
+                    type: boolean
+                required:
+                - question
+                - answer
+            reports:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                required:
+                - id
+                - name
+          required:
+          - id
+          - name
+          - civilId
+          - birthDate
+          - gender
+          - phone
+          - medical
+          - reports
+        cancellation:
+          type: object
+          properties:
+            by:
+              type: string
+              enum:
+              - clinic
+              - patient
+              - account_deleted
+            'on':
+              type: string
+              format: date
+              example: '2027-01-15'
+            reason:
+              type: string
+              nullable: true
+          required:
+          - by
+          - 'on'
+          - reason
+      required:
+      - id
+      - branchId
+      - doctorId
+      - specialityId
+      - day
+      - time
+      - status
+      - updatedAt
+      - patient
+    Branch:
+      type: object
+      properties:
+        id:
+          type: integer
+        clinicName:
+          $ref: '#/components/schemas/Bilingual'
+        profile:
+          type: object
+          properties:
+            name:
+              $ref: '#/components/schemas/Bilingual'
+            address:
+              $ref: '#/components/schemas/Bilingual'
+            governorateId:
+              type: integer
+            areaId:
+              type: integer
+            phone:
+              type: string
+            mapsUrl:
+              type: string
+            hours:
+              type: array
+              items:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    from:
+                      type: string
+                      pattern: ^\d{2}:\d{2}$
+                      example: 09:00
+                    to:
+                      type: string
+                      pattern: ^\d{2}:\d{2}$
+                      example: 09:00
+                  required:
+                  - from
+                  - to
+            departments:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    $ref: '#/components/schemas/Bilingual'
+                  services:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          $ref: '#/components/schemas/Bilingual'
+                      required:
+                      - id
+                      - name
+                required:
+                - id
+                - name
+                - services
+          required:
+          - name
+          - address
+          - governorateId
+          - areaId
+          - phone
+          - mapsUrl
+          - hours
+          - departments
+        logo:
+          type: string
+          nullable: true
+        photo:
+          type: string
+          nullable: true
+        insidePhotos:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              url:
+                type: string
+            required:
+            - id
+            - url
+        insuranceIds:
+          type: array
+          items:
+            type: integer
+        emergencyOn:
+          type: boolean
+        doctors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Doctor'
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Offer'
+      required:
+      - id
+      - clinicName
+      - profile
+      - logo
+      - photo
+      - insidePhotos
+      - insuranceIds
+      - emergencyOn
+      - doctors
+      - offers
+    Doctor:
+      type: object
+      properties:
+        id:
+          type: integer
+        branchId:
+          type: integer
+        name:
+          $ref: '#/components/schemas/Bilingual'
+        title:
+          $ref: '#/components/schemas/Bilingual'
+        about:
+          $ref: '#/components/schemas/Bilingual'
+        gender:
+          type: string
+        instagram:
+          type: string
+        photo:
+          type: string
+          nullable: true
+        specialities:
+          type: array
+          items:
+            type: integer
+        services:
+          type: array
+          items:
+            type: integer
+        certificates:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                $ref: '#/components/schemas/Bilingual'
+            required:
+            - id
+            - name
+        weekly:
+          type: array
+          items:
+            type: object
+            properties:
+              enabled:
+                type: boolean
+              times:
+                type: array
+                items:
+                  type: string
+                  pattern: ^\d{2}:\d{2}$
+                  example: 09:00
+            required:
+            - enabled
+            - times
+        exceptions:
+          type: array
+          items:
+            type: object
+      required:
+      - id
+      - branchId
+      - name
+      - title
+      - about
+      - gender
+      - instagram
+      - photo
+      - specialities
+      - services
+      - certificates
+      - weekly
+      - exceptions
+    Offer:
+      type: object
+      properties:
+        id:
+          type: integer
+        branchId:
+          type: integer
+        specialityId:
+          type: integer
+          nullable: true
+        text:
+          type: string
+          nullable: true
+        discount:
+          type: integer
+        serviceIds:
+          type: array
+          items:
+            type: integer
+        booked:
+          type: integer
+        paused:
+          type: string
+          nullable: true
+        from:
+          type: string
+          format: date
+          example: '2027-01-15'
+        to:
+          type: string
+          format: date
+          example: '2027-01-15'
+      required:
+      - id
+      - branchId
+      - specialityId
+      - text
+      - discount
+      - serviceIds
+      - booked
+      - paused
+      - from
+      - to
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: slot_taken
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+      - message

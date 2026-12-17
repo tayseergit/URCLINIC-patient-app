@@ -9,7 +9,7 @@ import 'app_icon.dart';
 
 /// Password input with show/hide eye (`.up-pw` + `.up-eye`).
 class AppPasswordField extends StatefulWidget {
-  const AppPasswordField({super.key, this.controller, this.hint});
+  const AppPasswordField({super.key, this.controller, this.hint, String? errorText,  void  onSubmitted});
 
   final TextEditingController? controller;
   final String? hint;

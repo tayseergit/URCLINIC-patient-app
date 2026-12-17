@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:urclinic_patient_app/features/auth/widgets/auth_switch_line.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/strings/app_strings.dart';
@@ -12,9 +13,10 @@ import '../../../core/widgets/app_field.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_inputs.dart';
 import '../../../data/models/patient.dart';
-import '../../../data/repositories/auth_repository.dart';
 import '../cubit/signup_cubit.dart';
+import '../domain/repositories/auth_repository.dart';
 import '../widgets/auth_widgets.dart';
+import 'otp_route_args.dart';
 import 'login_screen.dart';
 
 /// A3-Empty (no [provider]) and A4-Prefilled (after Apple / Google).
@@ -52,6 +54,7 @@ class _SignupViewState extends State<_SignupView> {
   late final _first = TextEditingController(text: widget.prefill?.firstName);
   final _second = TextEditingController();
   late final _last = TextEditingController(text: widget.prefill?.lastName);
+  final _civilId = TextEditingController();
   late final _email = TextEditingController(text: widget.prefill?.email);
   final _phone = TextEditingController();
   final _password = TextEditingController();
@@ -60,15 +63,43 @@ class _SignupViewState extends State<_SignupView> {
 
   @override
   void dispose() {
-    for (final c in [_first, _second, _last, _email, _phone, _password]) {
+    for (final c in [
+      _first,
+      _second,
+      _last,
+      _civilId,
+      _email,
+      _phone,
+      _password,
+    ]) {
       c.dispose();
     }
     super.dispose();
   }
 
   Future<void> _submit() async {
-    await context.read<SignupCubit>().submit();
-    if (mounted) context.push(AppRoutes.otp, extra: _phone.text);
+    final cubit = context.read<SignupCubit>();
+    await cubit.submit(
+      firstName: _first.text,
+      middleName: _second.text,
+      familyName: _last.text,
+      civilId: _civilId.text,
+      email: _email.text,
+      password: _password.text,
+      phone: _phone.text,
+    );
+
+    final state = cubit.state;
+    if (!mounted ||
+        state.status != SignupStatus.success ||
+        state.challenge == null) {
+      return;
+    }
+
+    context.push(
+      AppRoutes.otp,
+      extra: OtpRouteArgs(phone: _phone.text, challenge: state.challenge!),
+    );
   }
 
   void _openContent() => context.push(AppRoutes.content);
@@ -95,6 +126,16 @@ class _SignupViewState extends State<_SignupView> {
           _text(AppStrings.lastName, _last),
         ]),
         _group([
+          AppField(
+            label: AuthStrings.civilId,
+            required: true,
+            child: AppTextField(
+              controller: _civilId,
+              hint: AuthStrings.civilId,
+              keyboardType: TextInputType.number,
+              ltr: true,
+            ),
+          ),
           AppField(
             label: AppStrings.email,
             required: true,

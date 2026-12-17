@@ -1,21 +1,60 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/models/patient.dart';
-import '../../../data/repositories/auth_repository.dart';
+import '../../../core/error/failure.dart';
+import '../domain/repositories/auth_repository.dart';
+import 'login_state.dart';
 
-enum LoginStatus { idle, submitting, success }
+export 'login_state.dart';
 
-/// A2. No validation in the demo: any input signs in.
-class LoginCubit extends Cubit<LoginStatus> {
-  LoginCubit(this._auth) : super(LoginStatus.idle);
+class LoginCubit extends Cubit<LoginState> {
+  LoginCubit(this._auth) : super(const LoginState());
 
   final AuthRepository _auth;
 
-  Future<void> login({required String email, required String password}) async {
-    emit(LoginStatus.submitting);
-    await _auth.login(email: email, password: password);
-    emit(LoginStatus.success);
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  Future<void> login({required String email, required String password}) =>
+      _submit(email, password, _auth.login);
+
+  /// For accounts that are pending deletion.
+  Future<void> restoreAccount({
+    required String email,
+    required String password,
+  }) => _submit(email, password, _auth.restoreAccount);
+
+  Future<void> _submit(
+    String email,
+    String password,
+    Future<Object?> Function(String email, String password) request,
+  ) async {
+    if (state.isSubmitting) return;
+
+    final trimmedEmail = email.trim();
+    final emailIssue = _validateEmail(trimmedEmail);
+    final passwordMissing = password.isEmpty;
+
+    if (emailIssue != null || passwordMissing) {
+      emit(
+        LoginState(emailIssue: emailIssue, passwordMissing: passwordMissing),
+      );
+      return;
+    }
+
+    emit(const LoginState(status: LoginStatus.submitting));
+
+    try {
+      await request(trimmedEmail, password);
+      if (isClosed) return;
+      emit(const LoginState(status: LoginStatus.success));
+    } on Failure catch (failure) {
+      if (isClosed) return;
+      emit(LoginState(status: LoginStatus.failure, failure: failure));
+    }
   }
 
-  Future<UserProfile> socialLogin() => _auth.socialLogin();
+  EmailIssue? _validateEmail(String email) {
+    if (email.isEmpty) return EmailIssue.empty;
+    if (!_emailPattern.hasMatch(email)) return EmailIssue.invalid;
+    return null;
+  }
 }

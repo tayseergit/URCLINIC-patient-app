@@ -12,21 +12,26 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_surfaces.dart';
-import '../../../data/repositories/auth_repository.dart';
+import '../domain/entities/verification_challenge.dart';
+import '../domain/repositories/auth_repository.dart';
 import '../cubit/otp_cubit.dart';
 import '../widgets/auth_widgets.dart';
 
 /// A5-Waiting
 class OtpScreen extends StatelessWidget {
-  const OtpScreen({super.key, required this.phone});
+  const OtpScreen({super.key, required this.phone, required this.challenge});
 
   /// Number the code was sent to; only its last two digits are shown.
   final String phone;
+  final VerificationChallenge challenge;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (c) => OtpCubit(c.read<AuthRepository>()),
+      create: (c) => OtpCubit(
+        c.read<AuthRepository>(),
+        challenge: challenge,
+      ),
       child: _OtpView(phone: phone),
     );
   }

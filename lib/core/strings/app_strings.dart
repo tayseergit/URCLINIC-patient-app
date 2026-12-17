@@ -28,6 +28,17 @@ abstract final class AppStrings {
 
 /// Module A · الدخول وإنشاء الحساب
 abstract final class AuthStrings {
+  static const civilId = 'الرقم المدني';
+  static const emailRequired = 'يرجى إدخال البريد الإلكتروني';
+static const emailInvalid = 'يرجى إدخال بريد إلكتروني صحيح';
+static const passwordRequired = 'يرجى إدخال كلمة المرور';
+static const loggingIn = 'جارٍ تسجيل الدخول...';
+
+// Restore account
+static const restoreTitle = 'استعادة الحساب';
+static const restoreBody =
+    'هذا الحساب لديه طلب حذف قيد الانتظار. هل تريد استعادته؟';
+static const restore = 'استعادة الحساب';
   static const brand = 'URCLINIC';
   static const tagline = 'عيادتك بين ايدك';
 

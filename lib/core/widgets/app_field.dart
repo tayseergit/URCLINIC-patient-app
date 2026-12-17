@@ -60,7 +60,7 @@ class AppTextField extends StatelessWidget {
     this.maxLength,
     this.ltr = false,
     this.suffix,
-    this.onChanged,
+    this.onChanged, String? errorText, 
   });
 
   final TextEditingController? controller;
