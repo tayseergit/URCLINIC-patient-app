@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../strings/app_strings.dart';
+import '../strings/auth_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
@@ -9,10 +10,18 @@ import 'app_icon.dart';
 
 /// Password input with show/hide eye (`.up-pw` + `.up-eye`).
 class AppPasswordField extends StatefulWidget {
-  const AppPasswordField({super.key, this.controller, this.hint, String? errorText,  void  onSubmitted});
+  const AppPasswordField({
+    super.key,
+    this.controller,
+    this.hint,
+    this.errorText,
+    this.onSubmitted,
+  });
 
   final TextEditingController? controller;
   final String? hint;
+  final String? errorText;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   State<AppPasswordField> createState() => _AppPasswordFieldState();
@@ -23,15 +32,18 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
 
   @override
   Widget build(BuildContext context) {
+    final copy = AuthLocalizations.of(context);
     return TextField(
       controller: widget.controller,
       obscureText: _obscure,
+      onSubmitted: widget.onSubmitted,
       style: AppText.body,
       decoration: InputDecoration(
         hintText: widget.hint,
+        errorText: widget.errorText,
         suffixIcon: Semantics(
           button: true,
-          label: AppStrings.showPassword,
+          label: copy.showPassword,
           toggled: !_obscure,
           child: IconButton(
             onPressed: () => setState(() => _obscure = !_obscure),

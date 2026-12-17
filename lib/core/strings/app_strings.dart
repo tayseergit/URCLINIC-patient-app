@@ -26,59 +26,6 @@ abstract final class AppStrings {
   static const password = 'كلمة المرور';
 }
 
-/// Module A · الدخول وإنشاء الحساب
-abstract final class AuthStrings {
-  static const civilId = 'الرقم المدني';
-  static const emailRequired = 'يرجى إدخال البريد الإلكتروني';
-static const emailInvalid = 'يرجى إدخال بريد إلكتروني صحيح';
-static const passwordRequired = 'يرجى إدخال كلمة المرور';
-static const loggingIn = 'جارٍ تسجيل الدخول...';
-
-// Restore account
-static const restoreTitle = 'استعادة الحساب';
-static const restoreBody =
-    'هذا الحساب لديه طلب حذف قيد الانتظار. هل تريد استعادته؟';
-static const restore = 'استعادة الحساب';
-  static const brand = 'URCLINIC';
-  static const tagline = 'عيادتك بين ايدك';
-
-  // A2
-  static const forgotPassword = 'هل نسيت كلمة السر؟';
-  static const login = 'تسجيل الدخول';
-  static const appleLogin = 'الدخول بـ Apple';
-  static const googleLogin = 'الدخول بـ Google';
-  static const notMember = 'ليس عضواً؟';
-  static const createAccount = 'إنشاء حساب';
-
-  // A3 / A4
-  static const agreePrefix = 'أنا أوافق على ';
-  static const terms = 'الشروط والأحكام';
-  static const and = ' و ';
-  static const privacy = 'سياسة الخصوصية';
-  static const haveAccount = 'هل لديك حساب؟';
-  static const completeTitle = 'أكمل بياناتك';
-  static String completeSubtitle(String provider) =>
-      'دخلت بحساب $provider. كمّل الخانات الناقصة عشان ينسوى حسابك.';
-
-  // A5
-  static const otpTitle = 'رمز التحقق';
-  static const otpHeading = 'رمز التحقق لرقم الهاتف';
-  static const otpSentTo = 'أرسلنا رمز إلى رقمك المنتهي بـ ';
-  static const resendIn = 'إعادة الإرسال بعد ';
-  static const confirm = 'تأكيد';
-
-  // A6
-  static const enableNotifTitle = 'فعّل الإشعارات';
-  static const enableNotifBody = 'عشان توصلك مواعيدك والتذكيرات والعروض';
-  static const enableNotif = 'تفعيل الإشعارات';
-  static const later = 'لاحقاً';
-
-  // A7
-  static const forgotTitle = 'نسيت كلمة السر';
-  static const send = 'إرسال';
-  static const resetSent = 'توصلك رسالة لتغيير كلمة المرور.';
-}
-
 /// Module B · الرئيسية والعروض
 abstract final class HomeStrings {
   static String hello(String name) => 'أهلاً، $name';

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failure.dart';
+import '../domain/entities/account.dart';
 import '../domain/repositories/auth_repository.dart';
 import 'login_state.dart';
 
@@ -25,7 +26,7 @@ class LoginCubit extends Cubit<LoginState> {
   Future<void> _submit(
     String email,
     String password,
-    Future<Object?> Function(String email, String password) request,
+    Future<Account> Function(String email, String password) request,
   ) async {
     if (state.isSubmitting) return;
 
@@ -43,9 +44,9 @@ class LoginCubit extends Cubit<LoginState> {
     emit(const LoginState(status: LoginStatus.submitting));
 
     try {
-      await request(trimmedEmail, password);
+      final account = await request(trimmedEmail, password);
       if (isClosed) return;
-      emit(const LoginState(status: LoginStatus.success));
+      emit(LoginState(status: LoginStatus.success, account: account));
     } on Failure catch (failure) {
       if (isClosed) return;
       emit(LoginState(status: LoginStatus.failure, failure: failure));

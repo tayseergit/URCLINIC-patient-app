@@ -1,3 +1,5 @@
+enum Gender { male, female }
+
 class RegisterParams {
   const RegisterParams({
     required this.firstName,

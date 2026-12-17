@@ -60,7 +60,8 @@ class AppTextField extends StatelessWidget {
     this.maxLength,
     this.ltr = false,
     this.suffix,
-    this.onChanged, String? errorText, 
+    this.onChanged,
+    this.errorText,
   });
 
   final TextEditingController? controller;
@@ -75,6 +76,7 @@ class AppTextField extends StatelessWidget {
   final bool ltr;
   final Widget? suffix;
   final ValueChanged<String>? onChanged;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +97,7 @@ class AppTextField extends StatelessWidget {
       style: AppText.body,
       decoration: InputDecoration(
         hintText: hint,
+        errorText: errorText,
         suffixIcon: suffix,
         counterText: '',
       ),

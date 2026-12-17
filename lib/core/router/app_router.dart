@@ -6,11 +6,11 @@ import '../../data/mock/mock_data.dart';
 import '../../data/models/appointment.dart';
 import '../../data/models/booking.dart';
 import '../../data/models/home_feed.dart';
-import '../../data/models/patient.dart';
 import '../../features/appointments/view/appointment_details_screen.dart';
 import '../../features/appointments/view/appointments_screen.dart';
 import '../../features/auth/view/enable_notifications_screen.dart';
 import '../../features/auth/view/forgot_password_screen.dart';
+import '../../features/auth/view/auth_session_gate.dart';
 import '../../features/auth/view/otp_screen.dart';
 import '../../features/auth/view/otp_route_args.dart';
 import '../../features/auth/view/signup_screen.dart';
@@ -40,12 +40,9 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 /// Screen for each route.
 final _screens = <String, GoRouterWidgetBuilder>{
   // A · Auth
+  AppRoutes.authGate: (_, _) => const AuthSessionGate(),
   AppRoutes.login: (_, _) => const LoginScreen(),
   AppRoutes.signup: (_, _) => const SignupScreen(),
-  AppRoutes.completeProfile: (_, s) => SignupScreen(
-    provider: s.uri.queryParameters['provider'] ?? 'Apple',
-    prefill: s.extra as UserProfile?,
-  ),
   AppRoutes.otp: (_, s) {
     final args = s.extra as OtpRouteArgs;
     return OtpScreen(phone: args.phone, challenge: args.challenge);
@@ -186,7 +183,7 @@ GoRoute _tabRoute(String path) => GoRoute(path: path, builder: _screen);
 
 final appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
-  initialLocation: AppRoutes.login, // demo "start": A2-Login
+  initialLocation: AppRoutes.authGate,
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _TabShell(shell: shell),
@@ -205,9 +202,9 @@ final appRouter = GoRouter(
       ],
     ),
     for (final p in const [
+      AppRoutes.authGate,
       AppRoutes.login,
       AppRoutes.signup,
-      AppRoutes.completeProfile,
       AppRoutes.otp,
       AppRoutes.enableNotifications,
       AppRoutes.forgotPassword,

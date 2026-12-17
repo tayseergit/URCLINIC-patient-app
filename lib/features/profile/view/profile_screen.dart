@@ -13,6 +13,7 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/patient.dart';
 import '../../../data/repositories/profile_repository.dart';
+import '../../auth/cubit/auth_session_cubit.dart';
 import '../cubit/profile_cubits.dart';
 
 /// H1 profile tab. "تواصل معنا" has no action in the demo.
@@ -129,7 +130,10 @@ class ProfileScreen extends StatelessWidget {
                         icon: AppIcons.logout,
                         danger: true,
                         showChevron: false,
-                        onTap: () => context.go(AppRoutes.login),
+                        onTap: () async {
+                          await context.read<AuthSessionCubit>().logout();
+                          if (context.mounted) context.go(AppRoutes.login);
+                        },
                       ),
                     ],
                   ),

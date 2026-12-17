@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/locale/app_locale_cubit.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/widgets/app_button.dart';
@@ -16,11 +17,12 @@ Future<HomeFilter?> showHomeFilterSheet(
   required int Function(HomeFilter) countFor,
 }) {
   final key = GlobalKey<_HomeFilterBodyState>();
+  final text = context.read<AppLocaleCubit>().text;
   return showAppSheet<HomeFilter>(
     context,
-    title: HomeStrings.filter,
+    title: text('home.filter'),
     trailing: (_) => AppLink(
-      HomeStrings.clear,
+      text('home.clear'),
       fontSize: 15,
       onTap: () => key.currentState?.clear(),
     ),
@@ -63,6 +65,7 @@ class _HomeFilterBodyState extends State<_HomeFilterBody> {
 
   @override
   Widget build(BuildContext context) {
+    final text = context.read<AppLocaleCubit>().text;
     final allOn = _draft.insurers.length == widget.companies.length;
     return SingleChildScrollView(
       child: Column(
@@ -74,23 +77,23 @@ class _HomeFilterBodyState extends State<_HomeFilterBody> {
             spacing: AppSpacing.s8,
             children: [
               AppFilterOption(
-                title: HomeStrings.emergency,
-                subtitle: HomeStrings.emergencyHint,
+                title: text('home.emergency'),
+                subtitle: text('home.emergencyHint'),
                 checked: _draft.emergency,
                 onTap: () => setState(
                   () => _draft = _draft.copyWith(emergency: !_draft.emergency),
                 ),
               ),
               AppFilterOption(
-                title: HomeStrings.discounts,
+                title: text('home.discounts'),
                 checked: _draft.discounts,
                 onTap: () => setState(
                   () => _draft = _draft.copyWith(discounts: !_draft.discounts),
                 ),
               ),
               AppFilterOption(
-                title: HomeStrings.insurance,
-                subtitle: HomeStrings.insuranceHint,
+                title: text('home.insurance'),
+                subtitle: text('home.insuranceHint'),
                 checked: _draft.insurers.isNotEmpty,
                 expanded: _insuranceOpen,
                 onTap: () => setState(() => _insuranceOpen = !_insuranceOpen),
@@ -110,7 +113,7 @@ class _HomeFilterBodyState extends State<_HomeFilterBody> {
                   child: Column(
                     children: [
                       AppCheckRow(
-                        label: HomeStrings.all,
+                        label: text('home.all'),
                         boxFirst: false,
                         checked: allOn,
                         onChanged: (on) => setState(
@@ -132,7 +135,10 @@ class _HomeFilterBodyState extends State<_HomeFilterBody> {
             ],
           ),
           AppButton(
-            HomeStrings.showResults(widget.countFor(_draft)),
+            text('home.showResults').replaceAll(
+              '{count}',
+              widget.countFor(_draft).toString(),
+            ),
             onPressed: () => Navigator.pop(context, _draft),
           ),
         ],

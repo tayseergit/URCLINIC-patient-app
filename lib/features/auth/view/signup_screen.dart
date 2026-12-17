@@ -3,256 +3,218 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:urclinic_patient_app/features/auth/widgets/auth_switch_line.dart';
 
+import '../../../core/locale/app_locale_cubit.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_dimens.dart';
-import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_field.dart';
-import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_inputs.dart';
-import '../../../data/models/patient.dart';
 import '../cubit/signup_cubit.dart';
+import '../domain/entities/register_params.dart';
 import '../domain/repositories/auth_repository.dart';
 import '../widgets/auth_widgets.dart';
 import 'otp_route_args.dart';
-import 'login_screen.dart';
 
-/// A3-Empty (no [provider]) and A4-Prefilled (after Apple / Google).
+/// Patient account registration.
 class SignupScreen extends StatelessWidget {
-  const SignupScreen({super.key, this.provider, this.prefill});
-
-  /// "Apple" or "Google"; null = normal sign up (A3).
-  final String? provider;
-
-  /// Data shared by the provider (A4).
-  final UserProfile? prefill;
+  const SignupScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      // A4 arrives with the terms already accepted.
-      create: (c) =>
-          SignupCubit(c.read<AuthRepository>(), agreed: provider != null),
-      child: _SignupView(provider: provider, prefill: prefill),
+      create: (c) => SignupCubit(c.read<AuthRepository>()),
+      child: const _SignupView(),
     );
   }
 }
 
-class _SignupView extends StatefulWidget {
-  const _SignupView({this.provider, this.prefill});
-
-  final String? provider;
-  final UserProfile? prefill;
-
-  @override
-  State<_SignupView> createState() => _SignupViewState();
-}
-
-class _SignupViewState extends State<_SignupView> {
-  late final _first = TextEditingController(text: widget.prefill?.firstName);
-  final _second = TextEditingController();
-  late final _last = TextEditingController(text: widget.prefill?.lastName);
-  final _civilId = TextEditingController();
-  late final _email = TextEditingController(text: widget.prefill?.email);
-  final _phone = TextEditingController();
-  final _password = TextEditingController();
-
-  bool get _isSocial => widget.provider != null;
-
-  @override
-  void dispose() {
-    for (final c in [
-      _first,
-      _second,
-      _last,
-      _civilId,
-      _email,
-      _phone,
-      _password,
-    ]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final cubit = context.read<SignupCubit>();
-    await cubit.submit(
-      firstName: _first.text,
-      middleName: _second.text,
-      familyName: _last.text,
-      civilId: _civilId.text,
-      email: _email.text,
-      password: _password.text,
-      phone: _phone.text,
-    );
-
-    final state = cubit.state;
-    if (!mounted ||
-        state.status != SignupStatus.success ||
-        state.challenge == null) {
-      return;
-    }
-
-    context.push(
-      AppRoutes.otp,
-      extra: OtpRouteArgs(phone: _phone.text, challenge: state.challenge!),
-    );
-  }
-
-  void _openContent() => context.push(AppRoutes.content);
+class _SignupView extends StatelessWidget {
+  const _SignupView();
 
   @override
   Widget build(BuildContext context) {
-    final form = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.s24,
-      children: [
-        if (_isSocial) ...[
-          AppHeader(title: AuthStrings.completeTitle),
-          Transform.translate(
-            offset: const Offset(0, -AppSpacing.s12),
-            child: Text(
-              AuthStrings.completeSubtitle(widget.provider!),
-              style: AppText.caption.copyWith(fontSize: 13, height: 1.55),
-            ),
-          ),
-        ],
-        _group([
-          _text(AppStrings.firstName, _first),
-          _text(AppStrings.secondName, _second),
-          _text(AppStrings.lastName, _last),
-        ]),
-        _group([
-          AppField(
-            label: AuthStrings.civilId,
-            required: true,
-            child: AppTextField(
-              controller: _civilId,
-              hint: AuthStrings.civilId,
-              keyboardType: TextInputType.number,
-              ltr: true,
-            ),
-          ),
-          AppField(
-            label: AppStrings.email,
-            required: true,
-            child: AppTextField(
-              controller: _email,
-              hint: AppStrings.email,
-              keyboardType: TextInputType.emailAddress,
-              ltr: true,
-            ),
-          ),
-          AppField(
-            label: AppStrings.phone,
-            required: true,
-            child: AppPhoneField(controller: _phone),
-          ),
-        ]),
-        BlocBuilder<SignupCubit, SignupState>(
-          builder: (context, state) {
-            final cubit = context.read<SignupCubit>();
-            return _group([
-              AppField(
-                label: AppStrings.birthDate,
-                required: true,
-                child: AppDateField(
-                  value: state.birthDate,
-                  onChanged: cubit.setBirthDate,
-                ),
-              ),
-              AppField(
-                label: AppStrings.gender,
-                required: true,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppSegmented<Gender>(
-                    full: false,
-                    selected: state.gender,
-                    onChanged: cubit.setGender,
-                    options: const [
-                      (Gender.male, AppStrings.male),
-                      (Gender.female, AppStrings.female),
-                    ],
-                  ),
-                ),
-              ),
-            ]);
-          },
-        ),
-        // A4 has no password: the account uses Apple / Google.
-        if (!_isSocial)
-          AppField(
-            label: AppStrings.password,
-            required: true,
-            child: AppPasswordField(
-              controller: _password,
-              hint: AppStrings.password,
-            ),
-          ),
-        BlocBuilder<SignupCubit, SignupState>(
-          buildWhen: (a, b) => a.agreed != b.agreed,
-          builder: (context, state) => AgreeTermsCheckbox(
-            value: state.agreed,
-            onChanged: context.read<SignupCubit>().setAgreed,
-            onOpenTerms: _openContent,
-            onOpenPrivacy: _openContent,
-          ),
-        ),
-        AppButton(AuthStrings.createAccount, onPressed: _submit),
-        if (!_isSocial)
-          AuthSwitchLine(
-            prompt: AuthStrings.haveAccount,
-            action: AuthStrings.login,
-            onTap: () => context.go(AppRoutes.login),
-          ),
-      ],
-    );
+    final text = context.watch<AppLocaleCubit>().text;
+    final cubit = context.read<SignupCubit>();
 
-    return Scaffold(
-      body: _isSocial
-          ? SafeArea(
-              child: SingleChildScrollView(
+    return BlocListener<SignupCubit, SignupState>(
+      listenWhen: (a, b) => a.status != b.status,
+      listener: (context, state) {
+        final failure = state.failure;
+        final challenge = state.challenge;
+
+        if (state.status == SignupStatus.failure && failure != null) {
+          final key = failure.code == 'validation'
+              ? 'errors.validation'
+              : failure.localizationKey;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(text(key))));
+        } else if (state.status == SignupStatus.success && challenge != null) {
+          context.push(
+            AppRoutes.otp,
+            extra: OtpRouteArgs(
+              phone: cubit.phone.text.trim(),
+              challenge: challenge,
+            ),
+          );
+        }
+      },
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              AuthHeader(tagline: text('auth.signup.tagline')),
+              Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.s16,
-                  AppSpacing.s16,
+                  AppSpacing.s24,
                   AppSpacing.s16,
                   32,
                 ),
-                child: form,
-              ),
-            )
-          : SingleChildScrollView(
-              child: Column(
-                children: [
-                  const AuthHeader(),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.s16,
-                      AppSpacing.s24,
-                      AppSpacing.s16,
-                      32,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.s24,
+                  children: [
+                    _Group([
+                      _NameField(
+                        text('auth.signup.firstName'),
+                        cubit.firstName,
+                      ),
+                      _NameField(
+                        text('auth.signup.middleName'),
+                        cubit.middleName,
+                      ),
+                      _NameField(
+                        text('auth.signup.familyName'),
+                        cubit.familyName,
+                      ),
+                    ]),
+                    _Group([
+                      AppField(
+                        label: text('auth.signup.civilId'),
+                        required: true,
+                        child: AppTextField(
+                          controller: cubit.civilId,
+                          hint: text('auth.signup.civilId'),
+                          keyboardType: TextInputType.number,
+                          ltr: true,
+                        ),
+                      ),
+                      AppField(
+                        label: text('auth.signup.email'),
+                        required: true,
+                        child: AppTextField(
+                          controller: cubit.email,
+                          hint: text('auth.signup.email'),
+                          keyboardType: TextInputType.emailAddress,
+                          ltr: true,
+                        ),
+                      ),
+                      AppField(
+                        label: text('auth.signup.phone'),
+                        required: true,
+                        child: AppPhoneField(controller: cubit.phone),
+                      ),
+                    ]),
+                    BlocBuilder<SignupCubit, SignupState>(
+                      builder: (context, state) => _Group([
+                        AppField(
+                          label: text('auth.signup.birthDate'),
+                          required: true,
+                          child: AppDateField(
+                            value: state.birthDate,
+                            placeholder: text('auth.signup.pickDate'),
+                            onChanged: cubit.setBirthDate,
+                          ),
+                        ),
+                        AppField(
+                          label: text('auth.signup.gender'),
+                          required: true,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: AppSegmented<Gender>(
+                              full: false,
+                              selected: state.gender,
+                              onChanged: cubit.setGender,
+                              options: [
+                                (Gender.male, text('auth.signup.male')),
+                                (Gender.female, text('auth.signup.female')),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ]),
                     ),
-                    child: form,
-                  ),
-                ],
+                    AppField(
+                      label: text('auth.signup.password'),
+                      required: true,
+                      child: AppPasswordField(
+                        controller: cubit.password,
+                        hint: text('auth.signup.password'),
+                      ),
+                    ),
+                    BlocBuilder<SignupCubit, SignupState>(
+                      buildWhen: (a, b) => a.agreed != b.agreed,
+                      builder: (context, state) => AgreeTermsCheckbox(
+                        value: state.agreed,
+                        onChanged: cubit.setAgreed,
+                        onOpenTerms: () => context.push(AppRoutes.content),
+                        onOpenPrivacy: () => context.push(AppRoutes.content),
+                        agreePrefix: text('auth.signup.agreePrefix'),
+                        termsText: text('auth.signup.terms'),
+                        andText: text('auth.signup.and'),
+                        privacyText: text('auth.signup.privacy'),
+                      ),
+                    ),
+                    BlocBuilder<SignupCubit, SignupState>(
+                      builder: (context, state) => AppButton(
+                        state.isSubmitting
+                            ? text('auth.signup.creatingAccount')
+                            : text('auth.signup.createAccount'),
+                        onPressed: cubit.submit,
+                        disabled: state.isSubmitting,
+                      ),
+                    ),
+                    AuthSwitchLine(
+                      prompt: text('auth.signup.haveAccount'),
+                      action: text('auth.signup.login'),
+                      onTap: () => context.go(AppRoutes.login),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
+          ),
+        ),
+      ),
     );
   }
+}
 
-  Widget _group(List<Widget> children) => Column(
+class _Group extends StatelessWidget {
+  const _Group(this.children);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: AppSpacing.s12,
     children: children,
   );
+}
 
-  Widget _text(String label, TextEditingController c) => AppField(
+class _NameField extends StatelessWidget {
+  const _NameField(this.label, this.controller);
+
+  final String label;
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) => AppField(
     label: label,
     required: true,
-    child: AppTextField(controller: c, hint: label),
+    child: AppTextField(controller: controller, hint: label),
   );
 }

@@ -1,12 +1,16 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'core/network/api_client.dart';
-import 'core/storage/token_storage.dart';
+import 'core/locale/app_locale_cubit.dart';
 import 'core/router/app_router.dart';
-import 'core/strings/app_strings.dart';
+import 'core/router/app_routes.dart';
+import 'core/storage/token_storage.dart';
+import 'core/network/api_client.dart';
+import 'core/storage/locale_storage.dart';
 import 'core/theme/app_theme.dart';
 
 import 'data/repositories/appointment_repository.dart';
@@ -16,10 +20,13 @@ import 'data/repositories/profile_repository.dart';
 
 import 'features/auth/data/datasources/auth_remote_datasource.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
+import 'features/auth/cubit/auth_session_cubit.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 
 class UrclinicPatientApp extends StatelessWidget {
-  const UrclinicPatientApp({super.key});
+  const UrclinicPatientApp({super.key, required this.localeCubit});
+
+  final AppLocaleCubit localeCubit;
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +36,13 @@ class UrclinicPatientApp extends StatelessWidget {
         RepositoryProvider<TokenStorage>(
           create: (_) => TokenStorage(),
         ),
+        RepositoryProvider<LocaleStorage>(
+          create: (_) => LocaleStorage(),
+        ),
         RepositoryProvider<ApiClient>(
           create: (context) => ApiClient(
             context.read<TokenStorage>(),
+            context.read<LocaleStorage>(),
           ),
         ),
         RepositoryProvider<AuthRemoteDataSource>(
@@ -60,29 +71,53 @@ class UrclinicPatientApp extends StatelessWidget {
           create: (_) => MockProfileRepository(),
         ),
       ],
-      child: _app(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<AppLocaleCubit>.value(value: localeCubit),
+          BlocProvider<AuthSessionCubit>(
+            create: (context) {
+              final session = AuthSessionCubit(
+                context.read<AuthRepository>(),
+              );
+              context.read<ApiClient>().onSessionExpired = session.expire;
+              unawaited(session.restoreSession());
+              return session;
+            },
+          ),
+        ],
+        child: const _LocalizedApp(),
+      ),
     );
   }
+}
 
-  Widget _app() {
-    return MaterialApp.router(
-      title: AppStrings.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      routerConfig: appRouter,
+class _LocalizedApp extends StatelessWidget {
+  const _LocalizedApp();
 
-      // Arabic is the current default language.
-      // English is also supported.
-      locale: const Locale('ar'),
-      supportedLocales: const [
-        Locale('ar'),
-        Locale('en'),
-      ],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AppLocaleCubit, Locale>(
+      builder: (context, locale) => MaterialApp.router(
+        title: context.read<AppLocaleCubit>().text('common.appName'),
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        routerConfig: appRouter,
+        locale: locale,
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (context, child) =>
+            BlocListener<AuthSessionCubit, AuthSessionState>(
+              listenWhen: (previous, current) =>
+                  previous.status == AuthSessionStatus.authenticated &&
+                  current.status == AuthSessionStatus.unauthenticated,
+              listener: (context, state) => appRouter.go(AppRoutes.login),
+              child: child ?? const SizedBox.shrink(),
+            ),
+      ),
     );
   }
 }

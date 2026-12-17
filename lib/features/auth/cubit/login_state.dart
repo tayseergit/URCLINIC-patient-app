@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/error/failure.dart';
+import '../domain/entities/account.dart';
 
 enum LoginStatus { idle, submitting, success, failure }
 
@@ -12,6 +13,7 @@ class LoginState extends Equatable {
     this.emailIssue,
     this.passwordMissing = false,
     this.failure,
+    this.account,
   });
 
   final LoginStatus status;
@@ -22,9 +24,16 @@ class LoginState extends Equatable {
 
   /// Set only when [status] is [LoginStatus.failure].
   final Failure? failure;
+  final Account? account;
 
   bool get isSubmitting => status == LoginStatus.submitting;
 
   @override
-  List<Object?> get props => [status, emailIssue, passwordMissing, failure];
+  List<Object?> get props => [
+    status,
+    emailIssue,
+    passwordMissing,
+    failure,
+    account,
+  ];
 }

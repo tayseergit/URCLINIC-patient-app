@@ -1,21 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../data/models/clinic.dart';
 import '../../../data/models/home_feed.dart';
 import '../../../data/repositories/clinic_repository.dart';
 
 /// B2 sort options.
-enum HomeSort {
-  az(HomeStrings.sortAz),
-  za(HomeStrings.sortZa),
-  nearest(HomeStrings.sortNearest),
-  discounts(HomeStrings.sortDiscounts);
-
-  const HomeSort(this.label);
-  final String label;
-}
+enum HomeSort { az, za, nearest, discounts }
 
 /// B3 filter selection.
 class HomeFilter extends Equatable {

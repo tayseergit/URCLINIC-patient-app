@@ -1,19 +1,15 @@
-
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failure.dart';
-import '../../../data/models/patient.dart';
 import '../domain/entities/register_params.dart';
 import '../domain/entities/verification_challenge.dart';
 import '../domain/repositories/auth_repository.dart';
+import 'signup_validator.dart';
 
-enum SignupStatus {
-  initial,
-  submitting,
-  success,
-  failure,
-}
+enum SignupStatus { initial, submitting, success, failure }
 
 class SignupState extends Equatable {
   const SignupState({
@@ -21,6 +17,7 @@ class SignupState extends Equatable {
     this.gender,
     this.agreed = false,
     this.status = SignupStatus.initial,
+    this.errors = const {},
     this.challenge,
     this.failure,
   });
@@ -28,8 +25,8 @@ class SignupState extends Equatable {
   final DateTime? birthDate;
   final Gender? gender;
   final bool agreed;
-
   final SignupStatus status;
+  final Map<SignupField, String> errors;
   final VerificationChallenge? challenge;
   final Failure? failure;
 
@@ -40,119 +37,135 @@ class SignupState extends Equatable {
     Gender? gender,
     bool? agreed,
     SignupStatus? status,
+    Map<SignupField, String>? errors,
     VerificationChallenge? challenge,
     Failure? failure,
     bool clearFailure = false,
+    bool clearChallenge = false,
   }) {
     return SignupState(
       birthDate: birthDate ?? this.birthDate,
       gender: gender ?? this.gender,
       agreed: agreed ?? this.agreed,
       status: status ?? this.status,
-      challenge: challenge ?? this.challenge,
+      errors: errors ?? this.errors,
+      challenge: clearChallenge ? null : challenge ?? this.challenge,
       failure: clearFailure ? null : failure ?? this.failure,
     );
   }
 
   @override
   List<Object?> get props => [
-        birthDate,
-        gender,
-        agreed,
-        status,
-        challenge,
-        failure,
-      ];
+    birthDate,
+    gender,
+    agreed,
+    status,
+    errors,
+    challenge,
+    failure,
+  ];
 }
 
 class SignupCubit extends Cubit<SignupState> {
-  SignupCubit(
-    this._auth, {
-    bool agreed = false,
-  }) : super(SignupState(agreed: agreed));
+  SignupCubit(this._auth, {bool agreed = false})
+    : super(SignupState(agreed: agreed));
 
   final AuthRepository _auth;
 
-  void setBirthDate(DateTime date) {
-    emit(state.copyWith(birthDate: date));
-  }
+  final firstName = TextEditingController();
+  final middleName = TextEditingController();
+  final familyName = TextEditingController();
+  final civilId = TextEditingController();
+  final email = TextEditingController();
+  final phone = TextEditingController();
+  final password = TextEditingController();
 
-  void setGender(Gender gender) {
-    emit(state.copyWith(gender: gender));
-  }
+  void setBirthDate(DateTime date) => emit(
+    state.copyWith(birthDate: date, errors: _without(SignupField.birthDate)),
+  );
 
-  void setAgreed(bool value) {
-    emit(state.copyWith(agreed: value));
-  }
+  void setGender(Gender gender) => emit(
+    state.copyWith(gender: gender, errors: _without(SignupField.gender)),
+  );
 
-  Future<void> submit({
-    required String firstName,
-    required String middleName,
-    required String familyName,
-    required String civilId,
-    required String email,
-    required String password,
-    required String phone,
-  }) async {
+  void setAgreed(bool value) => emit(
+    state.copyWith(agreed: value, errors: _without(SignupField.terms)),
+  );
+
+  Future<void> submit() async {
     if (state.isSubmitting) return;
 
-    if (state.birthDate == null ||
-        state.gender == null ||
-        !state.agreed) {
-      return;
-    }
-
-    final params = RegisterParams(
-      firstName: firstName.trim(),
-      middleName: middleName.trim(),
-      familyName: familyName.trim(),
-      gender: state.gender == Gender.male ? 'male' : 'female',
-      birthDate: state.birthDate!,
-      civilId: civilId.trim(),
-      email: email.trim(),
-      password: password,
-      phone: phone.trim(),
-      acceptTerms: state.agreed,
+    final errors = _validate();
+    emit(
+      state.copyWith(
+        status: SignupStatus.initial,
+        errors: errors,
+        clearFailure: true,
+        clearChallenge: true,
+      ),
     );
+    if (errors.isNotEmpty) return;
 
-    if (params.firstName.isEmpty ||
-        params.middleName.isEmpty ||
-        params.familyName.isEmpty ||
-        !RegExp(r'^\d{12}$').hasMatch(params.civilId) ||
-        params.email.isEmpty ||
-        params.password.isEmpty ||
-        params.phone.isEmpty) {
-      return;
-    }
-
-    emit(state.copyWith(
-      status: SignupStatus.submitting,
-      clearFailure: true,
-    ));
+    emit(state.copyWith(status: SignupStatus.submitting));
 
     try {
-      final challenge = await _auth.register(params);
-
+      final challenge = await _auth.register(_buildParams());
       if (isClosed) return;
-
-      emit(state.copyWith(
-        status: SignupStatus.success,
-        challenge: challenge,
-      ));
+      emit(state.copyWith(status: SignupStatus.success, challenge: challenge));
     } on Failure catch (failure) {
-      if (isClosed) return;
-
-      emit(state.copyWith(
-        status: SignupStatus.failure,
-        failure: failure,
-      ));
-    } catch (_) {
-      if (isClosed) return;
-
-      emit(state.copyWith(
-        status: SignupStatus.failure,
-        failure: const Failure(code: 'unknown'),
-      ));
+      _fail(failure);
+    } catch (error, stackTrace) {
+      _fail(const Failure(code: 'unknown'));
     }
+  }
+
+  Map<SignupField, String> _validate() => SignupValidator.validate(
+    firstName: firstName.text,
+    middleName: middleName.text,
+    familyName: familyName.text,
+    civilId: civilId.text,
+    email: email.text,
+    phone: phone.text,
+    password: password.text,
+    birthDate: state.birthDate,
+    hasGender: state.gender != null,
+    agreed: state.agreed,
+  );
+
+  Map<SignupField, String> _without(SignupField field) =>
+      Map.of(state.errors)..remove(field);
+
+  RegisterParams _buildParams() => RegisterParams(
+    firstName: firstName.text.trim(),
+    middleName: middleName.text.trim(),
+    familyName: familyName.text.trim(),
+    gender: state.gender == Gender.male ? 'male' : 'female',
+    birthDate: state.birthDate!,
+    civilId: civilId.text.trim(),
+    email: email.text.trim(),
+    password: password.text,
+    phone: phone.text.trim(),
+    acceptTerms: state.agreed,
+  );
+
+  void _fail(Failure failure) {
+    if (isClosed) return;
+    emit(state.copyWith(status: SignupStatus.failure, failure: failure));
+  }
+
+  @override
+  Future<void> close() {
+    for (final controller in [
+      firstName,
+      middleName,
+      familyName,
+      civilId,
+      email,
+      phone,
+      password,
+    ]) {
+      controller.dispose();
+    }
+    return super.close();
   }
 }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/strings/auth_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -14,12 +14,14 @@ import '../../../core/widgets/app_icon.dart';
 
 /// Blue brand header (`.up-auth`): "URCLINIC" + tagline, optional back.
 class AuthHeader extends StatelessWidget {
-  const AuthHeader({super.key, this.onBack});
+  const AuthHeader({super.key, this.onBack, this.tagline});
 
   final VoidCallback? onBack;
+  final String? tagline;
 
   @override
   Widget build(BuildContext context) {
+    final copy = AuthLocalizations.of(context);
     final top = MediaQuery.paddingOf(context).top;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -43,7 +45,7 @@ class AuthHeader extends StatelessWidget {
               spacing: AppSpacing.s6,
               children: [
                 Text(
-                  AuthStrings.brand,
+                  copy.brand,
                   textDirection: TextDirection.ltr,
                   style: AppText.title.copyWith(
                     fontSize: 28,
@@ -53,7 +55,7 @@ class AuthHeader extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  AuthStrings.tagline,
+                  tagline ?? copy.tagline,
                   style: AppText.body.copyWith(color: AppColors.onColor),
                 ),
               ],
@@ -65,7 +67,7 @@ class AuthHeader extends StatelessWidget {
               top: top + AppSpacing.s16,
               child: AppIconButton(
                 icon: AppIcons.back,
-                semanticLabel: AppStrings.back,
+                semanticLabel: copy.back,
                 onTap: onBack,
               ),
             ),
@@ -79,14 +81,14 @@ class AuthHeader extends StatelessWidget {
 class SocialButton extends StatelessWidget {
   const SocialButton.apple({super.key, this.onTap})
     : _svg = _apple,
-      _label = AuthStrings.appleLogin;
+      _isApple = true;
   const SocialButton.google({super.key, this.onTap})
     : _svg = _google,
-      _label = AuthStrings.googleLogin;
+      _isApple = false;
 
   final VoidCallback? onTap;
   final String _svg;
-  final String _label;
+  final bool _isApple;
 
   static const _apple =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path '
@@ -109,9 +111,11 @@ class SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final copy = AuthLocalizations.of(context);
+    final label = _isApple ? copy.appleLogin : copy.googleLogin;
     return Semantics(
       button: true,
-      label: _label,
+      label: label,
       child: Material(
         color: AppColors.card,
         shape: const CircleBorder(
@@ -138,12 +142,20 @@ class AgreeTermsCheckbox extends StatefulWidget {
     required this.onChanged,
     required this.onOpenTerms,
     required this.onOpenPrivacy,
+    this.agreePrefix,
+    this.termsText,
+    this.andText,
+    this.privacyText,
   });
 
   final bool value;
   final ValueChanged<bool> onChanged;
   final VoidCallback onOpenTerms;
   final VoidCallback onOpenPrivacy;
+  final String? agreePrefix;
+  final String? termsText;
+  final String? andText;
+  final String? privacyText;
 
   @override
   State<AgreeTermsCheckbox> createState() => _AgreeTermsCheckboxState();
@@ -162,6 +174,7 @@ class _AgreeTermsCheckboxState extends State<AgreeTermsCheckbox> {
 
   @override
   Widget build(BuildContext context) {
+    final copy = AuthLocalizations.of(context);
     final link = AppText.body.copyWith(
       fontSize: 13.5,
       color: AppColors.blueInk,
@@ -173,11 +186,11 @@ class _AgreeTermsCheckboxState extends State<AgreeTermsCheckbox> {
       label: Text.rich(
         TextSpan(
           children: [
-            const TextSpan(text: AuthStrings.agreePrefix),
-            TextSpan(text: AuthStrings.terms, style: link, recognizer: _terms),
-            const TextSpan(text: AuthStrings.and),
+            TextSpan(text: widget.agreePrefix ?? copy.agreePrefix),
+            TextSpan(text: widget.termsText ?? copy.terms, style: link, recognizer: _terms),
+            TextSpan(text: widget.andText ?? copy.and),
             TextSpan(
-              text: AuthStrings.privacy,
+              text: widget.privacyText ?? copy.privacy,
               style: link,
               recognizer: _privacy,
             ),
@@ -188,9 +201,9 @@ class _AgreeTermsCheckboxState extends State<AgreeTermsCheckbox> {
   }
 }
 
-/// Four OTP boxes (`.up-otp`), LTR, digits shown in Arabic-Indic.
+/// Six OTP boxes (`.up-otp`), LTR.
 class OtpInput extends StatefulWidget {
-  const OtpInput({super.key, required this.onChanged, this.length = 4});
+  const OtpInput({super.key, required this.onChanged, this.length = 6});
 
   final ValueChanged<String> onChanged;
   final int length;
@@ -219,6 +232,10 @@ class _OtpInputState extends State<OtpInput> {
   @override
   Widget build(BuildContext context) {
     final code = _controller.text;
+    final boxWidth = widget.length >= 6 ? 42.0 : 52.0;
+    final gap = widget.length >= 6 ? AppSpacing.s6 : AppSpacing.s10;
+    final showArabicDigits =
+        Localizations.localeOf(context).languageCode == 'ar';
     return GestureDetector(
       onTap: _focus.requestFocus,
       child: Stack(
@@ -248,12 +265,17 @@ class _OtpInputState extends State<OtpInput> {
             textDirection: TextDirection.ltr,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: AppSpacing.s10,
+              spacing: gap,
               children: [
                 for (var i = 0; i < widget.length; i++)
                   _box(
-                    i < code.length ? code[i].arDigits : '',
+                    i < code.length
+                        ? showArabicDigits
+                              ? code[i].arDigits
+                              : code[i]
+                        : '',
                     active: _focus.hasFocus && i == code.length,
+                    width: boxWidth,
                   ),
               ],
             ),
@@ -263,9 +285,13 @@ class _OtpInputState extends State<OtpInput> {
     );
   }
 
-  Widget _box(String digit, {required bool active}) {
+  Widget _box(
+    String digit, {
+    required bool active,
+    required double width,
+  }) {
     return Container(
-      width: 52,
+      width: width,
       height: 60,
       alignment: Alignment.center,
       decoration: BoxDecoration(

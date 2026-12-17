@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/strings/app_strings.dart';
+import '../../../core/locale/app_locale_cubit.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -20,6 +21,7 @@ class NextAppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = context.read<AppLocaleCubit>().text;
     final a = appointment;
     final r = BorderRadius.circular(AppRadius.xl);
     final who = AppText.body.copyWith(color: AppColors.inkSoft);
@@ -39,7 +41,7 @@ class NextAppointmentCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      HomeStrings.nextAppointment,
+                      text('home.nextAppointment'),
                       style: AppText.body.copyWith(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -93,6 +95,7 @@ class HomeBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = context.read<AppLocaleCubit>().text;
     final ph = banner.text == null;
     final r = BorderRadius.circular(AppRadius.lg);
     return Semantics(
@@ -121,7 +124,7 @@ class HomeBannerCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const AppTag(HomeStrings.ad, tone: AppTagTone.ad),
+                        AppTag(text('home.ad'), tone: AppTagTone.ad),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -234,6 +237,7 @@ class AskButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = context.read<AppLocaleCubit>().text;
     return Material(
       color: AppColors.blueDeep,
       shape: const StadiumBorder(),
@@ -249,7 +253,7 @@ class AskButton extends StatelessWidget {
             children: [
               const AppIcon(AppIcons.chat, size: 18, color: AppColors.onColor),
               Text(
-                HomeStrings.ask,
+                text('home.ask'),
                 style: AppText.body.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppColors.onColor,

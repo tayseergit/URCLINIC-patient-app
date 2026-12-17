@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
+import '../../../core/locale/app_locale_cubit.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -44,6 +44,7 @@ class _HomeView extends StatelessWidget {
     return Scaffold(
       body: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
+          final text = context.read<AppLocaleCubit>().text;
           final feed = state.feed;
           if (feed == null) return const SizedBox.shrink();
           return Stack(
@@ -66,7 +67,7 @@ class _HomeView extends StatelessWidget {
                           feed.hasUnreadNotifications,
                         ),
                         AppSearchBox(
-                          placeholder: HomeStrings.searchHint,
+                          placeholder: text('home.searchHint'),
                           onTap: () => context.push(AppRoutes.search),
                         ),
                         if (feed.nextAppointment != null)
@@ -85,8 +86,8 @@ class _HomeView extends StatelessWidget {
                   const SizedBox(height: AppSpacing.s24),
                   _padded(
                     AppSectionHeader(
-                      HomeStrings.offers,
-                      action: HomeStrings.seeAll,
+                      text('home.offers'),
+                      action: text('home.seeAll'),
                       onAction: () => context.push(AppRoutes.offers),
                     ),
                   ),
@@ -104,7 +105,7 @@ class _HomeView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.s24),
-                  _padded(Text(HomeStrings.mostSearched, style: AppText.h2)),
+                  _padded(Text(text('home.mostSearched'), style: AppText.h2)),
                   const SizedBox(height: AppSpacing.s10),
                   _hScroll(
                     stretch: false,
@@ -185,6 +186,7 @@ class _HomeView extends StatelessWidget {
     String name,
     bool unread,
   ) {
+    final text = context.read<AppLocaleCubit>().text;
     return Row(
       spacing: AppSpacing.s10,
       children: [
@@ -197,7 +199,7 @@ class _HomeView extends StatelessWidget {
                 style: AppText.body.copyWith(color: AppColors.muted),
               ),
               Text(
-                HomeStrings.hello(name),
+                text('home.hello').replaceAll('{name}', name),
                 style: AppText.title.copyWith(fontSize: 28, height: 1.25),
               ),
             ],
@@ -205,7 +207,7 @@ class _HomeView extends StatelessWidget {
         ),
         AppIconButton(
           icon: AppIcons.map,
-          semanticLabel: HomeStrings.map,
+          semanticLabel: text('home.map'),
           size: 46,
           background: AppColors.card,
           color: AppColors.navy,
@@ -214,8 +216,8 @@ class _HomeView extends StatelessWidget {
         AppIconButton(
           icon: AppIcons.bellHome,
           semanticLabel: unread
-              ? HomeStrings.notificationsNew
-              : HomeStrings.notifications,
+              ? text('home.notificationsNew')
+              : text('home.notifications'),
           size: 46,
           background: AppColors.card,
           color: AppColors.navy,
@@ -228,13 +230,14 @@ class _HomeView extends StatelessWidget {
 
   Widget _clinicsHeader(BuildContext context, HomeState state) {
     final cubit = context.read<HomeCubit>();
+    final text = context.read<AppLocaleCubit>().text;
     final active = state.filter.activeCount;
     return Row(
       spacing: AppSpacing.s8,
       children: [
-        Expanded(child: Text(HomeStrings.clinics, style: AppText.h2)),
+        Expanded(child: Text(text('home.clinics'), style: AppText.h2)),
         AppChip(
-          filterLabel(active),
+          '${text('home.filter')}${active > 0 ? ' ($active)' : ''}',
           leading: AppIcons.filter,
           alert: active > 0,
           onTap: () async {
@@ -249,13 +252,18 @@ class _HomeView extends StatelessWidget {
         ),
         Builder(
           builder: (anchor) => AppChip(
-            HomeStrings.sortBy,
+            text('home.sortBy'),
             trailing: AppIcons.chevronDown,
             onTap: () async {
               final s = await showAppMenu<HomeSort>(
                 anchor,
                 selected: state.sort,
-                items: [for (final s in HomeSort.values) (s, s.label)],
+                items: [
+                  (HomeSort.az, text('home.sortAz')),
+                  (HomeSort.za, text('home.sortZa')),
+                  (HomeSort.nearest, text('home.sortNearest')),
+                  (HomeSort.discounts, text('home.sortDiscounts')),
+                ],
               );
               if (s != null) cubit.setSort(s);
             },

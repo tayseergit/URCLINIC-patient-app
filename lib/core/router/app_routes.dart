@@ -1,9 +1,9 @@
 /// Route paths. See docs/NAVIGATION.md for the demo screen behind each one.
 abstract final class AppRoutes {
   // A · Auth
+  static const authGate = '/auth-check';
   static const login = '/login';
   static const signup = '/signup';
-  static const completeProfile = '/complete-profile';
   static const otp = '/otp';
   static const enableNotifications = '/enable-notifications';
   static const forgotPassword = '/forgot-password';

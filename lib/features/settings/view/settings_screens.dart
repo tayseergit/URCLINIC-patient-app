@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/locale/app_locale_cubit.dart';
 import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -56,8 +57,7 @@ Future<void> showDeleteAccountDialog(BuildContext context) async {
   if (context.mounted) context.go(AppRoutes.pendingDeletion);
 }
 
-/// I1-Settings / I1-NotifOff. "English" has no action yet (English is out
-/// of scope for now).
+/// I1-Settings / I1-NotifOff.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, this.notificationsOn = true});
 
@@ -90,21 +90,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.s8),
-            const AppList(
-              children: [
-                AppListItem(
-                  title: SettingsStrings.arabic,
-                  leading: KuwaitFlag(),
-                  trailing: AppRadio(selected: true),
-                  showChevron: false,
-                ),
-                AppListItem(
-                  title: SettingsStrings.english,
-                  leading: UkFlag(),
-                  trailing: AppRadio(selected: false),
-                  showChevron: false,
-                ),
-              ],
+            BlocBuilder<AppLocaleCubit, Locale>(
+              builder: (context, locale) => AppList(
+                children: [
+                  AppListItem(
+                    title: SettingsStrings.arabic,
+                    leading: const KuwaitFlag(),
+                    trailing: AppRadio(
+                      selected: locale.languageCode == 'ar',
+                    ),
+                    showChevron: false,
+                    onTap: () => context
+                        .read<AppLocaleCubit>()
+                        .setLanguage('ar'),
+                  ),
+                  AppListItem(
+                    title: SettingsStrings.english,
+                    leading: const UkFlag(),
+                    trailing: AppRadio(
+                      selected: locale.languageCode == 'en',
+                    ),
+                    showChevron: false,
+                    onTap: () => context
+                        .read<AppLocaleCubit>()
+                        .setLanguage('en'),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.s24),
             AppList(
