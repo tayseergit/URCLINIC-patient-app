@@ -153,25 +153,37 @@ class HomeCubit extends Cubit<HomeState> {
 
     emit(
       state.copyWith(
-        feed: current.withRemote(
-          banners: [
-            for (final a in remote.adverts)
-              if (a.type == 'banner')
-                HomeBanner(
-                  clinicId: '${a.branchId}',
-                  clinicLabel: '',
-                  imageUrl: a.imageUrl,
-                ),
-          ],
-          offers: remote.offers,
-          mostSearched: remote.mostSearched,
-          clinics: remote.clinics,
-        ),
+        feed: _withRemote(current, remote),
         insuranceCompanies: insurers,
         status: HomeStatus.ready,
       ),
     );
   }
+
+  /// Language switch: shows the server texts already loaded in [lang].
+  /// No request is made; nothing happens before the first load finishes.
+  void relocalize(String lang) {
+    final feed = state.feed;
+    final remote = _adverts.localized(lang);
+    if (feed == null || remote == null) return;
+    emit(state.copyWith(feed: _withRemote(feed, remote)));
+  }
+
+  HomeFeed _withRemote(HomeFeed current, HomeRemote remote) =>
+      current.withRemote(
+        banners: [
+          for (final a in remote.adverts)
+            if (a.type == 'banner')
+              HomeBanner(
+                clinicId: '${a.branchId}',
+                clinicLabel: '',
+                imageUrl: a.imageUrl,
+              ),
+        ],
+        offers: remote.offers,
+        mostSearched: remote.mostSearched,
+        clinics: remote.clinics,
+      );
 
   int countFor(HomeFilter f) =>
       state.feed?.clinics.where(f.matches).length ?? 0;

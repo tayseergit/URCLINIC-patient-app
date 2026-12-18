@@ -140,7 +140,9 @@ class AppDateField extends StatelessWidget {
     return AppSelectField(
       placeholder: placeholder ?? context.l10n.commonPickDate,
       errorText: errorText,
-      value: value == null ? null : ArDate.date(value!),
+      value: value == null
+          ? null
+          : ArDate.date(value!, lang: context.languageCode),
       onTap: () async {
         final picked = await showDatePicker(
           context: context,
@@ -162,6 +164,7 @@ class AppAlert extends StatelessWidget {
     required this.icon,
     this.info = false,
     this.showIcon = true,
+    this.danger = false,
   });
 
   final String text;
@@ -169,16 +172,27 @@ class AppAlert extends StatelessWidget {
   final bool info;
   final bool showIcon;
 
+  /// Red variant, used for server errors.
+  final bool danger;
+
   @override
   Widget build(BuildContext context) {
-    final fg = info ? AppColors.navy : AppColors.amber;
+    final fg = danger
+        ? AppColors.redInk
+        : info
+            ? AppColors.navy
+            : AppColors.amber;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.s14,
         vertical: AppSpacing.s12,
       ),
       decoration: BoxDecoration(
-        color: info ? AppColors.blueSoft : AppColors.amberSoft,
+        color: danger
+            ? AppColors.redSoft
+            : info
+                ? AppColors.blueSoft
+                : AppColors.amberSoft,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(

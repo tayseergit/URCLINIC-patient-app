@@ -41,14 +41,13 @@ class HomeScreen extends StatelessWidget {
           create: (c) => AppointmentsCubit(c.read<AppointmentRepository>()),
         ),
       ],
-      // Server texts come back in the language sent with the request, so
-      // refetch when the app language changes (the tab stays alive).
+      // The server sends both languages: switch the shown texts without a
+      // new request when the app language changes (the tab stays alive).
       child: BlocListener<AppLocaleCubit, Locale>(
         listenWhen: (a, b) => a.languageCode != b.languageCode,
-        listener: (context, _) {
-          context.read<HomeCubit>().load();
-          final appointments = context.read<AppointmentsCubit>();
-          appointments.selectTab(appointments.state.tab);
+        listener: (context, locale) {
+          context.read<HomeCubit>().relocalize(locale.languageCode);
+          context.read<AppointmentsCubit>().relocalize(locale.languageCode);
         },
         child: const _HomeView(),
       ),

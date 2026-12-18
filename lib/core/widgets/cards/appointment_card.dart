@@ -118,7 +118,7 @@ class AppointmentCard extends StatelessWidget {
           ],
         ),
         Text(
-          ArDate.fullDateTime(a.dateTime),
+          ArDate.fullDateTime(a.dateTime, lang: context.languageCode),
           style: AppText.h2.copyWith(fontWeight: FontWeight.w600),
         ),
         Column(

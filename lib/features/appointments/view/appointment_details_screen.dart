@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/ar_date.dart';
-import '../../../core/utils/arabic_digits.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_surfaces.dart';
@@ -54,11 +53,14 @@ class AppointmentDetailsScreen extends StatelessWidget {
                     child: AppKeyValue([
                       (
                         context.l10n.commonAppointmentNo,
-                        '#${a.number.arDigits}',
+                        '#${context.digits(a.number)}',
                       ),
                       (
                         context.l10n.appointmentsDateTime,
-                        ArDate.fullDateTime(a.dateTime),
+                        ArDate.fullDateTime(
+                          a.dateTime,
+                          lang: context.languageCode,
+                        ),
                       ),
                       if (a.specialty != null)
                         (context.l10n.commonSpecialty, a.specialty!),

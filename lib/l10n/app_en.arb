@@ -1,12 +1,16 @@
 {
   "@@locale": "en",
   "commonAppName": "URCLINIC",
+  "commonTabHome": "Home",
+  "commonTabAppointments": "Appointments",
+  "commonTabProfile": "Profile",
   "commonBack": "Back",
   "commonShowPassword": "Show password",
   "commonPickDate": "Choose a date",
   "commonMale": "Male",
   "commonFemale": "Female",
   "commonFirstName": "First name",
+  "commonSecondName": "Middle name",
   "commonLastName": "Family name",
   "commonEmail": "Email",
   "commonPhone": "Phone number",
@@ -75,13 +79,13 @@
   },
   "authSignupAnd": " and ",
   "authSignupHaveAccount": "Already have an account?",
-  "errorsInvalidCode": "Incorrect code",
-  "errorsAccountExists": "An account already exists with these details",
   "errorsNetwork": "Could not reach the server. Check your internet connection",
   "errorsInvalidCredentials": "Incorrect email or password",
   "errorsDeletionPending": "This account is pending deletion",
   "errorsSmsUnavailable": "The verification code cannot be sent right now",
   "errorsTooManyRequests": "Too many attempts. Please wait a moment",
+  "errorsInvalidCode": "Incorrect code",
+  "errorsAccountExists": "An account already exists with these details",
   "errorsUnknown": "Something went wrong. Please try again",
   "commonOffers": "Offers",
   "homeMostSearched": "Most searched",
@@ -121,5 +125,304 @@
   "commonFilter": "Filter",
   "homeAd": "Ad",
   "homeClear": "Clear",
-  "commonMap": "Map"
+  "commonMap": "Map",
+  "offersTitle": "All offers",
+  "offersFilterTitle": "Filter offers",
+  "commonClinic": "Clinic",
+  "commonSpecialties": "Specialties",
+  "commonServices": "Services",
+  "commonClinicHint": "Enter the clinic name",
+  "commonSpecialtyHint": "Enter the specialty name",
+  "commonServiceHint": "Enter the service name",
+  "offersSortSoonest": "Ending soon",
+  "offersSortHighest": "Highest discount",
+  "offersSortLowest": "Lowest discount",
+  "clinicPhotos": "Photos of the clinic",
+  "clinicLogo": "Clinic logo",
+  "clinicCall": "Call",
+  "commonAddress": "Address",
+  "clinicHours": "Hours",
+  "commonInsurance2": "Insurance",
+  "clinicEmergencyHint": "Book now and head to the clinic",
+  "clinicBookNow": "Book now",
+  "clinicDepartments": "Departments",
+  "clinicChooseDoctor": "Choose a doctor",
+  "clinicHoursTitle": "Working hours",
+  "clinicClosed": "Closed",
+  "clinicGoogleMaps": "Google Maps location",
+  "clinicInsurersTitle": "Accepted insurance companies",
+  "clinicCoverageNote": "Coverage varies by policy. Check with the clinic before your appointment.",
+  "pickerAddReport": "Add a medical report",
+  "pickerAddFiles": "Add medical files",
+  "pickerPhotos": "Photo album",
+  "pickerFiles": "Files",
+  "pickerCamera": "Camera",
+  "pickerFormats": "PDF, JPG or PNG",
+  "pickerRemoveFile": "Remove file",
+  "pickerPermissionTitle": "“URCLINIC” would like to access the camera and photos",
+  "pickerPermissionBody": "To upload your documents and medical reports.",
+  "pickerDeny": "Don’t allow",
+  "pickerAllow": "Allow",
+  "pickerDenied": "Permission denied. You can change it from your phone settings.",
+  "bookingBookNow": "Book now",
+  "bookingAboutDoctor": "About the doctor",
+  "bookingDoctorDetails": "Doctor details",
+  "bookingInstagram": "Instagram",
+  "bookingAboutMe": "About me",
+  "commonSpecialty": "Specialty",
+  "bookingQualification": "Qualification",
+  "bookingBookAppointmentNow": "Book an appointment now",
+  "bookingFormTitle": "Booking form",
+  "bookingMorning": "AM",
+  "bookingEvening": "PM",
+  "bookingBooked": "Booked",
+  "bookingBookingFor": "Booking for",
+  "bookingMe": "Me",
+  "bookingDependant": "Dependent patient",
+  "bookingAddPatient": "Add a new patient",
+  "bookingAddHistory": "Add medical history",
+  "bookingReportOptional": "Medical report (optional)",
+  "bookingNext": "Next",
+  "bookingSummaryTitle": "Appointment summary",
+  "bookingDate": "Date",
+  "commonTime": "Time",
+  "bookingDepartment": "Department",
+  "commonDoctor": "Doctor",
+  "bookingArea": "Area",
+  "commonPatient": "Patient",
+  "commonAppointmentNo": "Appointment number",
+  "bookingConfirm": "Confirm booking",
+  "bookingSuccess": "Appointment booked successfully",
+  "bookingGoToAppointments": "Go to appointments",
+  "emergencySheetTitle": "Emergency booking",
+  "emergencyBookingFor": "Booking for",
+  "emergencyBook": "Book",
+  "emergencySummaryTitle": "Emergency booking summary",
+  "emergencyType": "Type",
+  "emergencyNow": "Now",
+  "emergencyTitle": "Emergency booking",
+  "emergencySuccess": "Emergency booking confirmed",
+  "emergencyNumber": "Booking number",
+  "emergencyBookedAt": "Booking time",
+  "emergencyClinicName": "Clinic name",
+  "emergencyStatus": "Status",
+  "commonGoToClinic": "Head to the clinic",
+  "emergencyLocation": "Location",
+  "emergencyCallClinic": "Call the clinic",
+  "searchEmptyTitle": "Type the name of a doctor, clinic, specialty or service",
+  "searchEmptyHint": "Or choose from “Filter”",
+  "searchDoctor": "Doctor",
+  "searchClinic": "Clinic",
+  "searchSpecialty": "Specialty",
+  "searchService": "Service",
+  "searchInsuranceHint": "Enter the insurance company name",
+  "searchFemale": "Female doctor",
+  "mapLocateMe": "Locate me",
+  "mapYou": "You are here",
+  "commonMyAppointments": "My appointments",
+  "appointmentsUpcoming": "Upcoming",
+  "appointmentsCompleted": "Completed",
+  "appointmentsCancelled": "Cancelled",
+  "appointmentsConfirmCancel": "Are you sure you want to cancel the appointment?",
+  "appointmentsCancelAppointment": "Cancel appointment",
+  "appointmentsCancelledToast": "Appointment cancelled",
+  "appointmentsDetails": "Appointment details",
+  "appointmentsDateTime": "Date and time",
+  "appointmentsStatus": "Appointment status",
+  "commonConfirmed": "Confirmed",
+  "commonCancelledTag": "Cancelled",
+  "commonByClinic": "Cancelled by the clinic",
+  "commonByYou": "Cancelled by you",
+  "commonByDeletion": "Cancelled due to account deletion",
+  "notificationsReadAll": "Mark all as read",
+  "profileEditProfile": "Edit profile",
+  "profileMedical": "Medical profile",
+  "profileOtherPatient": "Another patient",
+  "profileMyAppointmentsHint": "View your appointment details",
+  "profileNotifications": "Notifications",
+  "commonSettings": "Settings",
+  "commonAbout": "About the app",
+  "commonContactUs": "Contact us",
+  "profileLogout": "Log out",
+  "profileUpdate": "Update",
+  "profileMedicalNote": "Your medical profile is only visible to the clinic you book with.",
+  "profileYes": "Yes",
+  "profileNo": "No",
+  "profileDocuments": "Medical documents (optional)",
+  "profileManagePatients": "Manage patients",
+  "profileAddPatient": "Add patient",
+  "profilePatientData": "Patient details",
+  "profileRelation": "Relationship",
+  "profileChoose": "Choose",
+  "profileContact": "Contact details (optional)",
+  "profileMedicalFiles": "Medical files (optional)",
+  "profileSave": "Save",
+  "settingsLanguage": "Language",
+  "settingsArabic": "العربية",
+  "settingsEnglish": "English",
+  "settingsChangePassword": "Change password",
+  "settingsNewPassword": "New password",
+  "settingsDeleteAccount": "Delete account",
+  "settingsDeleteBody": "Your account will be permanently deleted after 30 days, and you can restore it before then. Your upcoming appointments will be cancelled.",
+  "settingsConfirmDelete": "Confirm deletion request",
+  "settingsDeletingBody": "You requested to delete your account. Within 30 days of the request you can restore it, but cancelled appointments will not be restored. After that the deletion is permanent and nothing can be recovered.",
+  "settingsRestore": "Restore account",
+  "settingsLogout": "Log out",
+  "settingsHelp": "Help and support",
+  "settingsCancellation": "Cancellation policy",
+  "settingsDataDeletion": "Request data deletion",
+  "settingsAboutUs": "About us",
+  "widgetKuwaitCode": "+965",
+  "widgetSearch": "Search",
+  "widgetClose": "Close",
+  "widgetEmergency": "Emergency",
+  "widgetAttended": "Attended",
+  "widgetNoShow": "No-show",
+  "widgetArrived": "Arrived",
+  "widgetNotArrived": "Not arrived",
+  "widgetCancel": "Cancel",
+  "widgetDiscount": "off",
+  "offersSortLabel": "Sort: {sort}",
+  "@offersSortLabel": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "commonRemove": "Remove {label}",
+  "@commonRemove": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicSeeAllCount": "See all ({count})",
+  "@clinicSeeAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicServicesList": "Services: {services}",
+  "@clinicServicesList": {
+    "placeholders": {
+      "services": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicInsurerLogo": "{name} logo",
+  "@clinicInsurerLogo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingConfirmedFor": "{name}, your booking is confirmed",
+  "@bookingConfirmedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyGoNowTo": "Head to {clinic} now",
+  "@emergencyGoNowTo": {
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "commonApptHash": "Appointment #{number}",
+  "@commonApptHash": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeletingIn": "Your account will be deleted in {days} days",
+  "@settingsDeletingIn": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetFilterCount": "Filter ({count})",
+  "@widgetFilterCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetBookingLabel": "Booking #{number}",
+  "@widgetBookingLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetPatientLine": "Patient: {name}",
+  "@widgetPatientLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetReasonLine": "Reason: {reason}",
+  "@widgetReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetUntil": "Until {date}",
+  "@widgetUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetRange": "From {from} to {to} · Book from the app",
+  "@widgetRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetPercent": "{number}%",
+  "@widgetPercent": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUnread": "{count, plural, =1{1 unread notification} other{{countText} unread notifications}}",
+  "@profileUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsRetry": "Try again"
 }

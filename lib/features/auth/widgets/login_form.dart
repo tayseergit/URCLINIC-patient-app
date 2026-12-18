@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:urclinic_patient_app/core/error/failure.dart';
 import 'package:urclinic_patient_app/core/router/app_routes.dart';
-import 'package:urclinic_patient_app/core/theme/app_colors.dart';
+import 'package:urclinic_patient_app/core/widgets/app_icon.dart';
 import 'package:urclinic_patient_app/core/theme/app_dimens.dart';
 import 'package:urclinic_patient_app/core/widgets/app_button.dart';
 import 'package:urclinic_patient_app/core/widgets/app_field.dart';
@@ -53,9 +53,6 @@ class _LoginFormState extends State<LoginForm> {
         final failure = state.failure!;
         if (failure.code == 'deletion_pending') {
           _confirmRestore();
-        } else if (failure.fieldErrors['email'] == null &&
-            failure.fieldErrors['password'] == null) {
-          _showError(failure);
         }
       case LoginStatus.idle:
       case LoginStatus.submitting:
@@ -63,16 +60,16 @@ class _LoginFormState extends State<LoginForm> {
     }
   }
 
-  void _showError(Failure failure) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(failure.message(context.l10n)),
-          backgroundColor: AppColors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+  /// Server error that isn't tied to a field (e.g. wrong email or password).
+  Failure? _bannerFailure(LoginState state) {
+    final failure = state.failure;
+    if (state.status != LoginStatus.failure || failure == null) return null;
+    if (failure.code == 'deletion_pending') return null;
+    if (failure.fieldErrors['email'] != null ||
+        failure.fieldErrors['password'] != null) {
+      return null;
+    }
+    return failure;
   }
 
   Future<void> _confirmRestore() async {
@@ -121,6 +118,13 @@ class _LoginFormState extends State<LoginForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.s14,
         children: [
+          if (_bannerFailure(state) case final failure?)
+            AppAlert(
+              danger: true,
+              showIcon: false,
+              icon: AppIcons.info,
+              text: failure.message(copy),
+            ),
           AppField(
             label: copy.authEmail,
             required: true,

@@ -38,7 +38,10 @@ void main() {
     final c = PatientFormCubit(MockProfileRepository(), dependantId: 'dep1');
     await settle();
     final d = c.state.dependant!;
-    expect([d.firstName, d.secondName, d.lastName], ['مريض', 'تابع', 'تجريبي ١']);
+    expect(
+      [d.firstName, d.secondName, d.lastName],
+      ['مريض', 'تابع', 'تجريبي ١'],
+    );
     expect(c.state.relation, 'أبناء');
     expect(c.state.gender, Gender.male);
     expect(c.state.birthDate, DateTime(2018, 3, 14));

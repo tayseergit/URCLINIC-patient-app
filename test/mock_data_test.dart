@@ -22,7 +22,10 @@ void main() {
   test('offers and profile dates match the demo', () {
     expect(ArDate.dayMonth(MockData.homeOffers.first.endDate), '١٠ ديسمبر');
     expect(ArDate.date(MockData.user.birthDate), '٢٢ يناير ١٩٩٤');
-    expect(ArDate.weekdayDayMonth(MockData.bookingSelectedDay), 'الأحد ٦ ديسمبر');
+    expect(
+      ArDate.weekdayDayMonth(MockData.bookingSelectedDay),
+      'الأحد ٦ ديسمبر',
+    );
     expect(ArDate.clock(MockData.eveningSlots[3].time), '٥:٣٠');
   });
 

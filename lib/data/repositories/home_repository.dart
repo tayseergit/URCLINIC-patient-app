@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../models/advert.dart';
 import '../models/clinic.dart';
 import '../models/offer.dart';
+import '../utils/server_text.dart';
 
 /// Everything the home screen shows, from a single GET /branches.
 typedef HomeRemote = ({
@@ -15,9 +16,15 @@ typedef HomeRemote = ({
 /// Home screen data from GET /branches: adverts, offers, clinics and the
 /// "الأكثر بحثاً" strip (adverts of type `most_searched`).
 class HomeRepository {
-  const HomeRepository(this._dio);
+  HomeRepository(this._dio);
 
   final Dio _dio;
+
+  // The server sends every text in both languages ({ar, en}). The response is
+  // kept so a language switch re-maps it without a new request.
+  Map<String, dynamic>? _data;
+  List<Advert> _adverts = const [];
+  List<Map<String, dynamic>> _strip = const [];
 
   Future<HomeRemote> fetchHome() async {
     // Assumes the Dio baseUrl already ends with /v1.
@@ -38,21 +45,34 @@ class HomeRepository {
             .toList()
           ..sort((a, b) => a.slot.compareTo(b.slot));
 
+    _strip = await _stripBranches(adverts, data);
+    _data = data;
+    _adverts = adverts;
+    return _build(lang);
+  }
+
+  /// The last response in [lang], with no request. Null before the first load.
+  HomeRemote? localized(String lang) => _data == null ? null : _build(lang);
+
+  HomeRemote _build(String lang) {
+    final data = _data ?? const <String, dynamic>{};
+    final adverts = _adverts;
+
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final offers = <Offer>[];
     final clinics = <Clinic>[];
 
     for (final branch in data['branches'] as List? ?? const []) {
-      final clinic = branch['clinicName']?[lang] as String? ?? '';
-      final name = branch['profile']?['name']?[lang] as String? ?? '';
+      final clinic = serverText(branch['clinicName'], lang);
+      final name = serverText(branch['profile']?['name'], lang);
       String? offerLine; // First active offer, shown under the clinic.
 
       // Service id -> name, from this branch's departments.
       final serviceNames = <int, String>{
         for (final d in branch['profile']?['departments'] as List? ?? const [])
           for (final s in d['services'] as List? ?? const [])
-            s['id'] as int: s['name']?[lang] as String? ?? '',
+            s['id'] as int: serverText(s['name'], lang),
       };
 
       for (final o in branch['offers'] as List? ?? const []) {
@@ -91,7 +111,9 @@ class HomeRepository {
           id: '${branch['id']}',
           name: clinic,
           branch: name.isEmpty ? null : name,
-          address: branch['profile']?['address']?[lang] as String?,
+          address: _nullIfEmpty(
+            serverText(branch['profile']?['address'], lang),
+          ),
           offerLine: offerLine,
           emergency: branch['emergencyOn'] == true,
           acceptsInsurance:
@@ -101,7 +123,7 @@ class HomeRepository {
       );
     }
 
-    final mostSearched = await _mostSearched(adverts, data, lang);
+    final mostSearched = [for (final b in _strip) _toStripClinic(b, lang)];
 
     return (
       adverts: adverts,
@@ -111,12 +133,13 @@ class HomeRepository {
     );
   }
 
+  static String? _nullIfEmpty(String v) => v.isEmpty ? null : v;
+
   /// Adverts only carry branchId: names come from the same response, or from
   /// GET /branches/{id} when the branch is not on the first page.
-  Future<List<Clinic>> _mostSearched(
+  Future<List<Map<String, dynamic>>> _stripBranches(
     List<Advert> adverts,
     Map<String, dynamic> data,
-    String lang,
   ) async {
     final byId = {
       for (final b
@@ -124,13 +147,12 @@ class HomeRepository {
               .cast<Map<String, dynamic>>())
         b['id'] as int: b,
     };
-    final clinics = await Future.wait(
-      adverts.where((a) => a.type == 'most_searched').map((a) async {
-        final branch = byId[a.branchId] ?? await _fetchBranch(a.branchId);
-        return branch == null ? null : _toStripClinic(branch, lang);
-      }),
+    final branches = await Future.wait(
+      adverts
+          .where((a) => a.type == 'most_searched')
+          .map((a) async => byId[a.branchId] ?? await _fetchBranch(a.branchId)),
     );
-    return clinics.nonNulls.toList();
+    return branches.nonNulls.toList();
   }
 
   Future<Map<String, dynamic>?> _fetchBranch(int id) async {
@@ -143,10 +165,10 @@ class HomeRepository {
   }
 
   Clinic _toStripClinic(Map<String, dynamic> b, String lang) {
-    final name = b['profile']?['name']?[lang] as String? ?? '';
+    final name = serverText(b['profile']?['name'], lang);
     return Clinic(
       id: '${b['id']}',
-      name: b['clinicName']?[lang] as String? ?? '',
+      name: serverText(b['clinicName'], lang),
       branch: name.isEmpty ? null : name,
       emergency: b['emergencyOn'] == true,
       acceptsInsurance: (b['insuranceIds'] as List? ?? const []).isNotEmpty,

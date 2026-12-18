@@ -3,6 +3,10 @@ import '../models/appointment.dart';
 
 abstract interface class AppointmentRepository {
   Future<List<Appointment>> list(AppointmentsTab tab);
+
+  /// The last loaded list of [tab] in [lang], with no request. Null when
+  /// nothing is loaded yet or the data has only one language (mock).
+  List<Appointment>? localized(AppointmentsTab tab, String lang);
   Future<Appointment> byNumber(int number);
   Future<void> cancel(int number);
 
@@ -18,6 +22,9 @@ abstract interface class AppointmentRepository {
 class MockAppointmentRepository implements AppointmentRepository {
   final _upcoming = [...MockData.upcoming];
   final _cancelled = [...MockData.cancelled];
+
+  @override
+  List<Appointment>? localized(AppointmentsTab tab, String lang) => null;
 
   @override
   Future<List<Appointment>> list(AppointmentsTab tab) async => switch (tab) {

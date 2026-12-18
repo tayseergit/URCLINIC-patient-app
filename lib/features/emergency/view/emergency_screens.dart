@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/ar_date.dart';
-import '../../../core/utils/arabic_digits.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
@@ -143,12 +142,15 @@ class EmergencySuccessScreen extends StatelessWidget {
               child: AppKeyValue([
                 (
                   context.l10n.emergencyNumber,
-                  '#${appointment.number.arDigits}',
+                  '#${context.digits(appointment.number)}',
                 ),
                 (context.l10n.emergencyType, _emergencyTag(context)),
                 (
                   context.l10n.emergencyBookedAt,
-                  ArDate.fullDateTime(appointment.dateTime),
+                  ArDate.fullDateTime(
+                    appointment.dateTime,
+                    lang: context.languageCode,
+                  ),
                 ),
                 (context.l10n.commonPatient, _patientName(draft)),
                 (context.l10n.emergencyClinicName, draft.clinic.label),

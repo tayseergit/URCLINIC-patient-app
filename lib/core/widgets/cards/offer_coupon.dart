@@ -39,14 +39,19 @@ class OfferCoupon extends StatelessWidget {
   static const _stub = 68.0;
 
   List<String> _lines(BuildContext context) {
-    final until = context.l10n.widgetUntil(ArDate.dayMonth(offer.endDate));
+    final until = context.l10n.widgetUntil(
+      ArDate.dayMonth(offer.endDate, lang: context.languageCode),
+    );
     return switch (dateStyle) {
       OfferDateStyle.until => [offer.clinicLabel, until],
       OfferDateStyle.clinicAndUntil => ['${offer.clinicLabel} · $until'],
       OfferDateStyle.range => [
         context.l10n.widgetRange(
-          ArDate.dayMonth(offer.startDate ?? offer.endDate),
-          ArDate.dayMonth(offer.endDate),
+          ArDate.dayMonth(
+            offer.startDate ?? offer.endDate,
+            lang: context.languageCode,
+          ),
+          ArDate.dayMonth(offer.endDate, lang: context.languageCode),
         ),
       ],
     };

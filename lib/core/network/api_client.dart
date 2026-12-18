@@ -17,8 +17,9 @@ class ApiClient {
         },
         onError: (error, handler) async {
           // A 401 on a request without a token is just wrong credentials.
-          final hadToken =
-              error.requestOptions.headers.containsKey('Authorization');
+          final hadToken = error.requestOptions.headers.containsKey(
+            'Authorization',
+          );
           if (error.response?.statusCode == 401 && hadToken) {
             await _tokens.clear();
             onSessionExpired?.call();

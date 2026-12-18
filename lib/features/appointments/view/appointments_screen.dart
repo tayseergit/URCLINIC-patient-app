@@ -31,10 +31,8 @@ class AppointmentsScreen extends StatelessWidget {
           AppointmentsCubit(c.read<AppointmentRepository>(), tab: tab),
       child: BlocListener<AppLocaleCubit, Locale>(
         listenWhen: (a, b) => a.languageCode != b.languageCode,
-        listener: (context, _) {
-          final cubit = context.read<AppointmentsCubit>();
-          cubit.selectTab(cubit.state.tab);
-        },
+        listener: (context, locale) =>
+            context.read<AppointmentsCubit>().relocalize(locale.languageCode),
         child: const _AppointmentsView(),
       ),
     );

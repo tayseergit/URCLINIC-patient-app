@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
-import '../utils/arabic_digits.dart';
 import 'app_controls.dart';
 import 'app_icon.dart';
 import '../l10n/l10n.dart';
@@ -327,7 +326,7 @@ class AppAccordion extends StatelessWidget {
                       ),
                       alignment: Alignment.center,
                       child: Text(
-                        count.arDigits,
+                        context.digits(count),
                         style: AppText.caption.copyWith(
                           color: AppColors.onColor,
                           fontWeight: FontWeight.w600,

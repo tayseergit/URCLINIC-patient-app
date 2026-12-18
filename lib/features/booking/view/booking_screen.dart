@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/ar_date.dart';
-import '../../../core/utils/arabic_digits.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_field.dart';
@@ -92,7 +91,10 @@ class _BookingView extends StatelessWidget {
                     AppHeader(title: context.l10n.bookingFormTitle),
                     const SizedBox(height: AppSpacing.s24),
                     Text(
-                      ArDate.weekdayDayMonth(s.selectedDay!),
+                      ArDate.weekdayDayMonth(
+                        s.selectedDay!,
+                        lang: context.languageCode,
+                      ),
                       style: AppText.h2,
                     ),
                     const SizedBox(height: AppSpacing.s10),
@@ -199,12 +201,12 @@ class _DayStrip extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         spacing: AppSpacing.s8,
-        children: [for (final d in days) _day(d, d == selected)],
+        children: [for (final d in days) _day(context, d, d == selected)],
       ),
     );
   }
 
-  Widget _day(DateTime d, bool on) {
+  Widget _day(BuildContext context, DateTime d, bool on) {
     final r = BorderRadius.circular(AppRadius.md);
     return Semantics(
       selected: on,
@@ -223,7 +225,7 @@ class _DayStrip extends StatelessWidget {
               spacing: AppSpacing.s2,
               children: [
                 Text(
-                  ArDate.weekday(d),
+                  ArDate.weekday(d, lang: context.languageCode),
                   style: AppText.caption.copyWith(
                     fontSize: 11.5,
                     height: 1.3,
@@ -231,7 +233,7 @@ class _DayStrip extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  d.day.arDigits,
+                  context.digits(d.day),
                   style: AppText.title.copyWith(
                     fontSize: 20,
                     height: 1.2,
@@ -304,7 +306,7 @@ class _SlotGrid extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  ArDate.clock(s.time),
+                  ArDate.clock(s.time, lang: context.languageCode),
                   style: AppText.body.copyWith(
                     fontSize: s.booked ? 12.5 : 14,
                     fontWeight: FontWeight.w600,

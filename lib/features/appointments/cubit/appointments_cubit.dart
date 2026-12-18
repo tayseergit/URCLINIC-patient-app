@@ -60,6 +60,21 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
     }
   }
 
+  /// Language switch: shows the list already loaded in [lang], with no
+  /// request. Nothing happens while the list is still loading.
+  void relocalize(String lang) {
+    if (state.status != AppointmentsStatus.ready) return;
+    final items = _repo.localized(state.tab, lang);
+    if (items == null) return;
+    emit(
+      AppointmentsState(
+        tab: state.tab,
+        items: items,
+        status: AppointmentsStatus.ready,
+      ),
+    );
+  }
+
   /// Returns true when the appointment was cancelled.
   Future<bool> cancel(int number) async {
     try {

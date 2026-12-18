@@ -19,7 +19,7 @@ void main() {
   });
 
   test('English messages use the same placeholders as Arabic', () {
-    final holder = RegExp(r'\{(\w+)');
+    final holder = RegExp(r'\{([a-zA-Z]\w*)');
     for (final k in _keys(en)) {
       expect(
         holder.allMatches(en[k] as String).map((m) => m[1]).toSet(),
@@ -27,5 +27,9 @@ void main() {
         reason: k,
       );
     }
+  });
+
+  test('every Arabic key has an English translation', () {
+    expect(_keys(ar).difference(_keys(en)), isEmpty);
   });
 }

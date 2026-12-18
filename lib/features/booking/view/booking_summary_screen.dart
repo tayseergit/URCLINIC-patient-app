@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/ar_date.dart';
-import '../../../core/utils/arabic_digits.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
@@ -66,8 +65,14 @@ class BookingSummaryScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.s16),
             AppCard(
               child: AppKeyValue([
-                (context.l10n.bookingDate, ArDate.fullDate(draft.dateTime)),
-                (context.l10n.commonTime, ArDate.time(draft.dateTime)),
+                (
+                  context.l10n.bookingDate,
+                  ArDate.fullDate(draft.dateTime, lang: context.languageCode),
+                ),
+                (
+                  context.l10n.commonTime,
+                  ArDate.time(draft.dateTime, lang: context.languageCode),
+                ),
                 (context.l10n.bookingDepartment, draft.department),
                 (context.l10n.commonDoctor, draft.doctor.name),
                 (context.l10n.commonClinic, draft.clinic.label),
@@ -140,10 +145,19 @@ class BookingSuccessScreen extends StatelessWidget {
                 (context.l10n.commonClinic, draft.clinic.label),
                 (context.l10n.commonDoctor, draft.doctor.name),
                 (context.l10n.commonSpecialty, draft.department),
-                (context.l10n.bookingDate, ArDate.fullDate(draft.dateTime)),
-                (context.l10n.commonTime, ArDate.time(draft.dateTime)),
+                (
+                  context.l10n.bookingDate,
+                  ArDate.fullDate(draft.dateTime, lang: context.languageCode),
+                ),
+                (
+                  context.l10n.commonTime,
+                  ArDate.time(draft.dateTime, lang: context.languageCode),
+                ),
                 (context.l10n.commonAddress, draft.clinic.address ?? ''),
-                (context.l10n.commonAppointmentNo, '#${number.arDigits}'),
+                (
+                  context.l10n.commonAppointmentNo,
+                  '#${context.digits(number)}',
+                ),
               ]),
             ),
           ],

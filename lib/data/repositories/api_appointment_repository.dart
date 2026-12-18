@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../models/appointment.dart';
+import '../utils/server_text.dart';
 import 'appointment_repository.dart';
 
 /// Appointments from the API. The API returns only branchId / doctorId,
@@ -14,6 +15,11 @@ class ApiAppointmentRepository implements AppointmentRepository {
   final _mock = MockAppointmentRepository();
   final _branches = <int, Future<Map<String, dynamic>?>>{};
 
+  // Loaded data kept in both languages so a language switch re-maps it
+  // without a new request.
+  final _resolved = <int, Map<String, dynamic>?>{};
+  final _rawByTab = <AppointmentsTab, List<Map<String, dynamic>>>{};
+
   String _lang(Response<dynamic> r) =>
       r.requestOptions.headers['X-Locale'] == 'en' ? 'en' : 'ar';
 
@@ -21,6 +27,7 @@ class ApiAppointmentRepository implements AppointmentRepository {
       _branches.putIfAbsent(id, () async {
         try {
           final r = await _dio.get<Map<String, dynamic>>('/branches/$id');
+          _resolved[id] = r.data;
           return r.data;
         } on DioException {
           _branches.remove(id); // Retry next time.
@@ -49,6 +56,20 @@ class ApiAppointmentRepository implements AppointmentRepository {
     } while (page <= last && page <= 10);
 
     final items = await Future.wait(raw.map((a) => _map(a, lang)));
+    _rawByTab[tab] = raw;
+    return _sorted(items, tab);
+  }
+
+  @override
+  List<Appointment>? localized(AppointmentsTab tab, String lang) {
+    final raw = _rawByTab[tab];
+    if (raw == null) return null;
+    return _sorted([
+      for (final a in raw) _build(a, _resolved[a['branchId'] as int], lang),
+    ], tab);
+  }
+
+  List<Appointment> _sorted(List<Appointment> items, AppointmentsTab tab) {
     items.sort(
       (a, b) => tab == AppointmentsTab.upcoming
           ? a.dateTime.compareTo(b.dateTime)
@@ -74,11 +95,19 @@ class ApiAppointmentRepository implements AppointmentRepository {
   @override
   Future<Appointment> bookEmergency() => _mock.bookEmergency();
 
-  Future<Appointment> _map(Map<String, dynamic> a, String lang) async {
-    final branch = await _branch(a['branchId'] as int);
+  static String? _nullIfEmpty(String v) => v.isEmpty ? null : v;
+
+  Future<Appointment> _map(Map<String, dynamic> a, String lang) async =>
+      _build(a, await _branch(a['branchId'] as int), lang);
+
+  Appointment _build(
+    Map<String, dynamic> a,
+    Map<String, dynamic>? branch,
+    String lang,
+  ) {
     final profile = branch?['profile'] as Map?;
-    final clinic = branch?['clinicName']?[lang] as String? ?? '';
-    final branchName = profile?['name']?[lang] as String? ?? '';
+    final clinic = serverText(branch?['clinicName'], lang);
+    final branchName = serverText(profile?['name'], lang);
 
     final doctor = (branch?['doctors'] as List? ?? const [])
         .cast<Map>()
@@ -96,9 +125,9 @@ class ApiAppointmentRepository implements AppointmentRepository {
       number: a['id'] as int,
       dateTime: DateTime.parse('${a['day']}T${a['time']}:00'),
       clinicLabel: branchName.isEmpty ? clinic : '$clinic – $branchName',
-      doctorName: doctor?['name']?[lang] as String?,
-      specialty: dept?['name']?[lang] as String?,
-      patientName: a['patient']?['name']?[lang] as String? ?? '',
+      doctorName: _nullIfEmpty(serverText(doctor?['name'], lang)),
+      specialty: _nullIfEmpty(serverText(dept?['name'], lang)),
+      patientName: serverText(a['patient']?['name'], lang),
       status: switch (a['status']) {
         'attended' => AppointmentStatus.attended,
         'not_attended' => AppointmentStatus.noShow,

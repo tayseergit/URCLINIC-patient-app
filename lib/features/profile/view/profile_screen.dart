@@ -171,7 +171,7 @@ class _CountBadge extends StatelessWidget {
         alignment: Alignment.center,
         child: ExcludeSemantics(
           child: Text(
-            count.arDigits,
+            context.digits(count),
             style: AppText.caption.copyWith(
               color: AppColors.onColor,
               fontWeight: FontWeight.w700,

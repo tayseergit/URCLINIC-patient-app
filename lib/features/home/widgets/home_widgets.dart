@@ -59,11 +59,14 @@ class NextAppointmentCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
                   Text(
-                    ArDate.weekdayDayMonth(a.dateTime),
+                    ArDate.weekdayDayMonth(
+                      a.dateTime,
+                      lang: context.languageCode,
+                    ),
                     style: AppText.title.copyWith(height: 1.3),
                   ),
                   Text(
-                    ArDate.time(a.dateTime),
+                    ArDate.time(a.dateTime, lang: context.languageCode),
                     style: AppText.h2.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ],

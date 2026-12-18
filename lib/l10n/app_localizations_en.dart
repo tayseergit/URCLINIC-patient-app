@@ -13,13 +13,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonAppName => 'URCLINIC';
 
   @override
-  String get commonTabHome => 'الرئيسية';
+  String get commonTabHome => 'Home';
 
   @override
-  String get commonTabAppointments => 'مواعيد';
+  String get commonTabAppointments => 'Appointments';
 
   @override
-  String get commonTabProfile => 'الملف الشخصي';
+  String get commonTabProfile => 'Profile';
 
   @override
   String get commonBack => 'Back';
@@ -40,7 +40,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonFirstName => 'First name';
 
   @override
-  String get commonSecondName => 'الاسم الثاني';
+  String get commonSecondName => 'Middle name';
 
   @override
   String get commonLastName => 'Family name';
@@ -318,402 +318,407 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonMap => 'Map';
 
   @override
-  String get offersTitle => 'كل العروض';
+  String get offersTitle => 'All offers';
 
   @override
-  String get offersFilterTitle => 'فلتر العروض';
+  String get offersFilterTitle => 'Filter offers';
 
   @override
-  String get commonClinic => 'العيادة';
+  String get commonClinic => 'Clinic';
 
   @override
-  String get commonSpecialties => 'التخصصات';
+  String get commonSpecialties => 'Specialties';
 
   @override
-  String get commonServices => 'الخدمات';
+  String get commonServices => 'Services';
 
   @override
-  String get commonClinicHint => 'اكتب اسم العيادة';
+  String get commonClinicHint => 'Enter the clinic name';
 
   @override
-  String get commonSpecialtyHint => 'اكتب اسم التخصص';
+  String get commonSpecialtyHint => 'Enter the specialty name';
 
   @override
-  String get commonServiceHint => 'اكتب اسم الخدمة';
+  String get commonServiceHint => 'Enter the service name';
 
   @override
-  String get offersSortSoonest => 'ينتهي قريب';
+  String get offersSortSoonest => 'Ending soon';
 
   @override
-  String get offersSortHighest => 'الأعلى خصم';
+  String get offersSortHighest => 'Highest discount';
 
   @override
-  String get offersSortLowest => 'الأقل خصم';
+  String get offersSortLowest => 'Lowest discount';
 
   @override
-  String get clinicPhotos => 'صور من داخل العيادة';
+  String get clinicPhotos => 'Photos of the clinic';
 
   @override
-  String get clinicLogo => 'شعار العيادة';
+  String get clinicLogo => 'Clinic logo';
 
   @override
-  String get clinicCall => 'اتصال';
+  String get clinicCall => 'Call';
 
   @override
-  String get commonAddress => 'العنوان';
+  String get commonAddress => 'Address';
 
   @override
-  String get clinicHours => 'الأوقات';
+  String get clinicHours => 'Hours';
 
   @override
-  String get commonInsurance2 => 'التأمين';
+  String get commonInsurance2 => 'Insurance';
 
   @override
-  String get clinicEmergencyHint => 'احجز الحين وتوجّه للعيادة';
+  String get clinicEmergencyHint => 'Book now and head to the clinic';
 
   @override
-  String get clinicBookNow => 'احجز الحين';
+  String get clinicBookNow => 'Book now';
 
   @override
-  String get clinicDepartments => 'الأقسام';
+  String get clinicDepartments => 'Departments';
 
   @override
-  String get clinicChooseDoctor => 'اختر الطبيب';
+  String get clinicChooseDoctor => 'Choose a doctor';
 
   @override
-  String get clinicHoursTitle => 'أوقات العمل';
+  String get clinicHoursTitle => 'Working hours';
 
   @override
-  String get clinicClosed => 'مغلق';
+  String get clinicClosed => 'Closed';
 
   @override
-  String get clinicGoogleMaps => 'موقع خرائط جوجل';
+  String get clinicGoogleMaps => 'Google Maps location';
 
   @override
-  String get clinicInsurersTitle => 'شركات التأمين المقبولة';
+  String get clinicInsurersTitle => 'Accepted insurance companies';
 
   @override
   String get clinicCoverageNote =>
-      'التغطية تختلف حسب البوليصة. تأكد من العيادة قبل الموعد.';
+      'Coverage varies by policy. Check with the clinic before your appointment.';
 
   @override
-  String get pickerAddReport => 'إضافة تقرير طبي';
+  String get pickerAddReport => 'Add a medical report';
 
   @override
-  String get pickerAddFiles => 'إضافة ملفات طبية';
+  String get pickerAddFiles => 'Add medical files';
 
   @override
-  String get pickerPhotos => 'ألبوم الصور';
+  String get pickerPhotos => 'Photo album';
 
   @override
-  String get pickerFiles => 'الملفات';
+  String get pickerFiles => 'Files';
 
   @override
-  String get pickerCamera => 'الكاميرا';
+  String get pickerCamera => 'Camera';
 
   @override
-  String get pickerFormats => 'PDF أو JPG أو PNG';
+  String get pickerFormats => 'PDF, JPG or PNG';
 
   @override
-  String get pickerRemoveFile => 'حذف الملف';
+  String get pickerRemoveFile => 'Remove file';
 
   @override
-  String get pickerPermissionTitle => '«URCLINIC» يبي يوصل للكاميرا والصور';
+  String get pickerPermissionTitle =>
+      '“URCLINIC” would like to access the camera and photos';
 
   @override
-  String get pickerPermissionBody => 'عشان ترفع مستنداتك وتقاريرك الطبية.';
+  String get pickerPermissionBody =>
+      'To upload your documents and medical reports.';
 
   @override
-  String get pickerDeny => 'عدم السماح';
+  String get pickerDeny => 'Don’t allow';
 
   @override
-  String get pickerAllow => 'سماح';
+  String get pickerAllow => 'Allow';
 
   @override
-  String get pickerDenied => 'الصلاحية مرفوضة. تقدر تغيرها من إعدادات الجوال.';
+  String get pickerDenied =>
+      'Permission denied. You can change it from your phone settings.';
 
   @override
-  String get bookingBookNow => 'احجز الآن';
+  String get bookingBookNow => 'Book now';
 
   @override
-  String get bookingAboutDoctor => 'عن الطبيب';
+  String get bookingAboutDoctor => 'About the doctor';
 
   @override
-  String get bookingDoctorDetails => 'تفاصيل الطبيب';
+  String get bookingDoctorDetails => 'Doctor details';
 
   @override
-  String get bookingInstagram => 'انستقرام';
+  String get bookingInstagram => 'Instagram';
 
   @override
-  String get bookingAboutMe => 'عن نفسي';
+  String get bookingAboutMe => 'About me';
 
   @override
-  String get commonSpecialty => 'التخصص';
+  String get commonSpecialty => 'Specialty';
 
   @override
-  String get bookingQualification => 'مؤهل';
+  String get bookingQualification => 'Qualification';
 
   @override
-  String get bookingBookAppointmentNow => 'احجز موعد الآن';
+  String get bookingBookAppointmentNow => 'Book an appointment now';
 
   @override
-  String get bookingFormTitle => 'استمارة الحجز';
+  String get bookingFormTitle => 'Booking form';
 
   @override
-  String get bookingMorning => 'صباحاً';
+  String get bookingMorning => 'AM';
 
   @override
-  String get bookingEvening => 'مساءً';
+  String get bookingEvening => 'PM';
 
   @override
-  String get bookingBooked => 'محجوز';
+  String get bookingBooked => 'Booked';
 
   @override
-  String get bookingBookingFor => 'الحجز';
+  String get bookingBookingFor => 'Booking for';
 
   @override
-  String get bookingMe => 'أنا';
+  String get bookingMe => 'Me';
 
   @override
-  String get bookingDependant => 'مريض تابع';
+  String get bookingDependant => 'Dependent patient';
 
   @override
-  String get bookingAddPatient => 'إضافة مريض جديد';
+  String get bookingAddPatient => 'Add a new patient';
 
   @override
-  String get bookingAddHistory => 'أضف التاريخ الطبي';
+  String get bookingAddHistory => 'Add medical history';
 
   @override
-  String get bookingReportOptional => 'التقرير الطبي (اختياري)';
+  String get bookingReportOptional => 'Medical report (optional)';
 
   @override
-  String get bookingNext => 'التالي';
+  String get bookingNext => 'Next';
 
   @override
-  String get bookingSummaryTitle => 'ملخص الموعد';
+  String get bookingSummaryTitle => 'Appointment summary';
 
   @override
-  String get bookingDate => 'التاريخ';
+  String get bookingDate => 'Date';
 
   @override
-  String get commonTime => 'الوقت';
+  String get commonTime => 'Time';
 
   @override
-  String get bookingDepartment => 'القسم';
+  String get bookingDepartment => 'Department';
 
   @override
-  String get commonDoctor => 'الطبيب';
+  String get commonDoctor => 'Doctor';
 
   @override
-  String get bookingArea => 'المنطقة';
+  String get bookingArea => 'Area';
 
   @override
-  String get commonPatient => 'المريض';
+  String get commonPatient => 'Patient';
 
   @override
-  String get commonAppointmentNo => 'رقم الموعد';
+  String get commonAppointmentNo => 'Appointment number';
 
   @override
-  String get bookingConfirm => 'تأكيد الحجز';
+  String get bookingConfirm => 'Confirm booking';
 
   @override
-  String get bookingSuccess => 'تم حجز الموعد بنجاح';
+  String get bookingSuccess => 'Appointment booked successfully';
 
   @override
-  String get bookingGoToAppointments => 'اذهب إلى المواعيد';
+  String get bookingGoToAppointments => 'Go to appointments';
 
   @override
-  String get emergencySheetTitle => 'حجز طوارئ';
+  String get emergencySheetTitle => 'Emergency booking';
 
   @override
-  String get emergencyBookingFor => 'الحجز لـ';
+  String get emergencyBookingFor => 'Booking for';
 
   @override
-  String get emergencyBook => 'حجز';
+  String get emergencyBook => 'Book';
 
   @override
-  String get emergencySummaryTitle => 'ملخص حجز الطوارئ';
+  String get emergencySummaryTitle => 'Emergency booking summary';
 
   @override
-  String get emergencyType => 'النوع';
+  String get emergencyType => 'Type';
 
   @override
-  String get emergencyNow => 'الحين';
+  String get emergencyNow => 'Now';
 
   @override
-  String get emergencyTitle => 'حجز الطوارئ';
+  String get emergencyTitle => 'Emergency booking';
 
   @override
-  String get emergencySuccess => 'تم حجز الطوارئ';
+  String get emergencySuccess => 'Emergency booking confirmed';
 
   @override
-  String get emergencyNumber => 'رقم الحجز';
+  String get emergencyNumber => 'Booking number';
 
   @override
-  String get emergencyBookedAt => 'وقت الحجز';
+  String get emergencyBookedAt => 'Booking time';
 
   @override
-  String get emergencyClinicName => 'اسم العيادة';
+  String get emergencyClinicName => 'Clinic name';
 
   @override
-  String get emergencyStatus => 'الحالة';
+  String get emergencyStatus => 'Status';
 
   @override
-  String get commonGoToClinic => 'توجّه للعيادة';
+  String get commonGoToClinic => 'Head to the clinic';
 
   @override
-  String get emergencyLocation => 'الموقع';
+  String get emergencyLocation => 'Location';
 
   @override
-  String get emergencyCallClinic => 'اتصل بالعيادة';
+  String get emergencyCallClinic => 'Call the clinic';
 
   @override
-  String get searchEmptyTitle => 'اكتب اسم طبيب أو عيادة أو تخصص أو خدمة';
+  String get searchEmptyTitle =>
+      'Type the name of a doctor, clinic, specialty or service';
 
   @override
-  String get searchEmptyHint => 'أو اختر من «فلتر»';
+  String get searchEmptyHint => 'Or choose from “Filter”';
 
   @override
-  String get searchDoctor => 'طبيب';
+  String get searchDoctor => 'Doctor';
 
   @override
-  String get searchClinic => 'عيادة';
+  String get searchClinic => 'Clinic';
 
   @override
-  String get searchSpecialty => 'تخصص';
+  String get searchSpecialty => 'Specialty';
 
   @override
-  String get searchService => 'خدمة';
+  String get searchService => 'Service';
 
   @override
-  String get searchInsuranceHint => 'اكتب اسم شركة التأمين';
+  String get searchInsuranceHint => 'Enter the insurance company name';
 
   @override
-  String get searchFemale => 'طبيبة';
+  String get searchFemale => 'Female doctor';
 
   @override
-  String get mapLocateMe => 'حدد موقعي';
+  String get mapLocateMe => 'Locate me';
 
   @override
-  String get mapYou => 'موقعك';
+  String get mapYou => 'You are here';
 
   @override
-  String get commonMyAppointments => 'مواعيدي';
+  String get commonMyAppointments => 'My appointments';
 
   @override
-  String get appointmentsUpcoming => 'القادمة';
+  String get appointmentsUpcoming => 'Upcoming';
 
   @override
-  String get appointmentsCompleted => 'مكتمل';
+  String get appointmentsCompleted => 'Completed';
 
   @override
-  String get appointmentsCancelled => 'تم الإلغاء';
+  String get appointmentsCancelled => 'Cancelled';
 
   @override
-  String get appointmentsConfirmCancel => 'متأكد تبي تلغي الموعد؟';
+  String get appointmentsConfirmCancel =>
+      'Are you sure you want to cancel the appointment?';
 
   @override
-  String get appointmentsCancelAppointment => 'إلغاء الموعد';
+  String get appointmentsCancelAppointment => 'Cancel appointment';
 
   @override
-  String get appointmentsCancelledToast => 'تم إلغاء الموعد';
+  String get appointmentsCancelledToast => 'Appointment cancelled';
 
   @override
-  String get appointmentsDetails => 'تفاصيل الموعد';
+  String get appointmentsDetails => 'Appointment details';
 
   @override
-  String get appointmentsDateTime => 'التاريخ والوقت';
+  String get appointmentsDateTime => 'Date and time';
 
   @override
-  String get appointmentsStatus => 'حالة الموعد';
+  String get appointmentsStatus => 'Appointment status';
 
   @override
-  String get commonConfirmed => 'مؤكد';
+  String get commonConfirmed => 'Confirmed';
 
   @override
-  String get commonCancelledTag => 'ملغي';
+  String get commonCancelledTag => 'Cancelled';
 
   @override
-  String get commonByClinic => 'ألغته العيادة';
+  String get commonByClinic => 'Cancelled by the clinic';
 
   @override
-  String get commonByYou => 'ألغيته أنت';
+  String get commonByYou => 'Cancelled by you';
 
   @override
-  String get commonByDeletion => 'انلغى بسبب حذف الحساب';
+  String get commonByDeletion => 'Cancelled due to account deletion';
 
   @override
-  String get notificationsReadAll => 'اقرأ الكل';
+  String get notificationsReadAll => 'Mark all as read';
 
   @override
-  String get profileEditProfile => 'تعديل الملف الشخصي';
+  String get profileEditProfile => 'Edit profile';
 
   @override
-  String get profileMedical => 'الملف الطبي';
+  String get profileMedical => 'Medical profile';
 
   @override
-  String get profileOtherPatient => 'مريض آخر';
+  String get profileOtherPatient => 'Another patient';
 
   @override
-  String get profileMyAppointmentsHint => 'شوف تفاصيل مواعيدك';
+  String get profileMyAppointmentsHint => 'View your appointment details';
 
   @override
-  String get profileNotifications => 'إشعارات';
+  String get profileNotifications => 'Notifications';
 
   @override
-  String get commonSettings => 'الإعدادات';
+  String get commonSettings => 'Settings';
 
   @override
-  String get commonAbout => 'حول التطبيق';
+  String get commonAbout => 'About the app';
 
   @override
-  String get commonContactUs => 'تواصل معنا';
+  String get commonContactUs => 'Contact us';
 
   @override
-  String get profileLogout => 'تسجيل خروج';
+  String get profileLogout => 'Log out';
 
   @override
-  String get profileUpdate => 'تحديث';
+  String get profileUpdate => 'Update';
 
   @override
   String get profileMedicalNote =>
-      'ملفك الطبي يظهر بس للعيادة اللي تحجز عندها.';
+      'Your medical profile is only visible to the clinic you book with.';
 
   @override
-  String get profileYes => 'نعم';
+  String get profileYes => 'Yes';
 
   @override
-  String get profileNo => 'لا';
+  String get profileNo => 'No';
 
   @override
-  String get profileDocuments => 'المستندات الطبية (اختياري)';
+  String get profileDocuments => 'Medical documents (optional)';
 
   @override
-  String get profileManagePatients => 'إدارة المريض';
+  String get profileManagePatients => 'Manage patients';
 
   @override
-  String get profileAddPatient => 'إضافة مريض';
+  String get profileAddPatient => 'Add patient';
 
   @override
-  String get profilePatientData => 'بيانات المريض';
+  String get profilePatientData => 'Patient details';
 
   @override
-  String get profileRelation => 'العلاقة';
+  String get profileRelation => 'Relationship';
 
   @override
-  String get profileChoose => 'اختر';
+  String get profileChoose => 'Choose';
 
   @override
-  String get profileContact => 'بيانات التواصل (اختياري)';
+  String get profileContact => 'Contact details (optional)';
 
   @override
-  String get profileMedicalFiles => 'الملفات الطبية (اختياري)';
+  String get profileMedicalFiles => 'Medical files (optional)';
 
   @override
-  String get profileSave => 'حفظ';
+  String get profileSave => 'Save';
 
   @override
-  String get settingsLanguage => 'اللغة';
+  String get settingsLanguage => 'Language';
 
   @override
   String get settingsArabic => 'العربية';
@@ -722,151 +727,151 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEnglish => 'English';
 
   @override
-  String get settingsChangePassword => 'تغيير كلمة المرور';
+  String get settingsChangePassword => 'Change password';
 
   @override
-  String get settingsNewPassword => 'كلمة المرور الجديدة';
+  String get settingsNewPassword => 'New password';
 
   @override
-  String get settingsDeleteAccount => 'حذف الحساب';
+  String get settingsDeleteAccount => 'Delete account';
 
   @override
   String get settingsDeleteBody =>
-      'حسابك بينحذف نهائياً بعد ٣٠ يوم، وتقدر تسترجعه خلالها. مواعيدك القادمة بتنلغي.';
+      'Your account will be permanently deleted after 30 days, and you can restore it before then. Your upcoming appointments will be cancelled.';
 
   @override
-  String get settingsConfirmDelete => 'تأكيد طلب الحذف';
+  String get settingsConfirmDelete => 'Confirm deletion request';
 
   @override
   String get settingsDeletingBody =>
-      'طلبت حذف حسابك. خلال ٣٠ يوم من الطلب تقدر ترجعه، بس المواعيد الملغية ما ترجع. بعدها الحذف نهائي، وما تقدر تسترجع أي شي.';
+      'You requested to delete your account. Within 30 days of the request you can restore it, but cancelled appointments will not be restored. After that the deletion is permanent and nothing can be recovered.';
 
   @override
-  String get settingsRestore => 'استرجاع الحساب';
+  String get settingsRestore => 'Restore account';
 
   @override
-  String get settingsLogout => 'تسجيل الخروج';
+  String get settingsLogout => 'Log out';
 
   @override
-  String get settingsHelp => 'المساعدة والدعم';
+  String get settingsHelp => 'Help and support';
 
   @override
-  String get settingsCancellation => 'سياسة الإلغاء';
+  String get settingsCancellation => 'Cancellation policy';
 
   @override
-  String get settingsDataDeletion => 'طلب حذف البيانات';
+  String get settingsDataDeletion => 'Request data deletion';
 
   @override
-  String get settingsAboutUs => 'من نحن';
+  String get settingsAboutUs => 'About us';
 
   @override
-  String get widgetKuwaitCode => '+٩٦٥';
+  String get widgetKuwaitCode => '+965';
 
   @override
-  String get widgetSearch => 'بحث';
+  String get widgetSearch => 'Search';
 
   @override
-  String get widgetClose => 'إغلاق';
+  String get widgetClose => 'Close';
 
   @override
-  String get widgetEmergency => 'طوارئ';
+  String get widgetEmergency => 'Emergency';
 
   @override
-  String get widgetAttended => 'تم الحضور';
+  String get widgetAttended => 'Attended';
 
   @override
-  String get widgetNoShow => 'لم يتم الحضور';
+  String get widgetNoShow => 'No-show';
 
   @override
-  String get widgetArrived => 'وصل';
+  String get widgetArrived => 'Arrived';
 
   @override
-  String get widgetNotArrived => 'ما وصل';
+  String get widgetNotArrived => 'Not arrived';
 
   @override
-  String get widgetCancel => 'إلغاء';
+  String get widgetCancel => 'Cancel';
 
   @override
-  String get widgetDiscount => 'خصم';
+  String get widgetDiscount => 'off';
 
   @override
   String offersSortLabel(String sort) {
-    return 'ترتيب: $sort';
+    return 'Sort: $sort';
   }
 
   @override
   String commonRemove(String label) {
-    return 'إزالة $label';
+    return 'Remove $label';
   }
 
   @override
   String clinicSeeAllCount(String count) {
-    return 'عرض الكل ($count)';
+    return 'See all ($count)';
   }
 
   @override
   String clinicServicesList(String services) {
-    return 'الخدمات: $services';
+    return 'Services: $services';
   }
 
   @override
   String clinicInsurerLogo(String name) {
-    return 'شعار $name';
+    return '$name logo';
   }
 
   @override
   String bookingConfirmedFor(String name) {
-    return '$name، تم تأكيد حجزك';
+    return '$name, your booking is confirmed';
   }
 
   @override
   String emergencyGoNowTo(String clinic) {
-    return 'توجّه الحين لـ $clinic';
+    return 'Head to $clinic now';
   }
 
   @override
   String commonApptHash(String number) {
-    return 'موعد #$number';
+    return 'Appointment #$number';
   }
 
   @override
   String settingsDeletingIn(String days) {
-    return 'حسابك بينحذف بعد $days يوم';
+    return 'Your account will be deleted in $days days';
   }
 
   @override
   String widgetFilterCount(String count) {
-    return 'فلتر ($count)';
+    return 'Filter ($count)';
   }
 
   @override
   String widgetBookingLabel(String number) {
-    return 'حجز #$number';
+    return 'Booking #$number';
   }
 
   @override
   String widgetPatientLine(String name) {
-    return 'المريض: $name';
+    return 'Patient: $name';
   }
 
   @override
   String widgetReasonLine(String reason) {
-    return 'السبب: $reason';
+    return 'Reason: $reason';
   }
 
   @override
   String widgetUntil(String date) {
-    return 'لين $date';
+    return 'Until $date';
   }
 
   @override
   String widgetRange(String from, String to) {
-    return 'من $from إلى $to · للحجز من التطبيق';
+    return 'From $from to $to · Book from the app';
   }
 
   @override
   String widgetPercent(String number) {
-    return '$number٪';
+    return '$number%';
   }
 
   @override
@@ -874,12 +879,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText إشعارات غير مقروءة',
-      two: 'إشعاران غير مقروءين',
+      other: '$countText unread notifications',
+      one: '1 unread notification',
     );
     return '$_temp0';
   }
 
   @override
-  String get appointmentsRetry => 'إعادة المحاولة';
+  String get appointmentsRetry => 'Try again';
 }

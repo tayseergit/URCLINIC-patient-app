@@ -8,7 +8,10 @@ export '../../l10n/app_localizations.dart';
 extension AppL10n on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
 
-  bool get isArabic => Localizations.localeOf(this).languageCode == 'ar';
+  /// Current app language code: `ar` or `en`.
+  String get languageCode => Localizations.localeOf(this).languageCode;
+
+  bool get isArabic => languageCode == 'ar';
 
   /// Numbers inside sentences: Arabic-Indic digits in Arabic, Latin otherwise.
   String digits(int n) => isArabic ? n.arDigits : '$n';
