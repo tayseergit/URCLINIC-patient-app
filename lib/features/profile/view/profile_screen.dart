@@ -7,13 +7,13 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/arabic_digits.dart';
+import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_surfaces.dart';
-import '../../../data/models/patient.dart';
-import '../../../data/repositories/profile_repository.dart';
 import '../../auth/cubit/auth_session_cubit.dart';
 import '../cubit/profile_cubits.dart';
+import '../widgets/profile_skeleton.dart';
 import '../../../core/l10n/l10n.dart';
 
 /// H1 profile tab. "تواصل معنا" has no action in the demo.
@@ -22,13 +22,14 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (c) => ProfileCubit(c.read<ProfileRepository>()),
-      child: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: BlocBuilder<ProfileCubit, UserProfile?>(
-            builder: (context, p) => ListView(
+    // ProfileCubit is app-level: the splash loaded it, so this opens ready.
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: BlocBuilder<ProfileCubit, ProfileState>(
+          builder: (context, state) {
+            final p = state.profile;
+            return ListView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.s16,
                 AppSpacing.s16,
@@ -40,7 +41,18 @@ class ProfileScreen extends StatelessWidget {
                   title: context.l10n.commonTabProfile,
                   showBack: false,
                 ),
-                if (p != null) ...[
+                if (state.status == ProfileStatus.loading) ...[
+                  const SizedBox(height: AppSpacing.s16),
+                  const ProfileSkeleton(),
+                ] else if (state.status == ProfileStatus.failure)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.s24),
+                    child: AppErrorView(
+                      offline: state.offline,
+                      onRetry: () => context.read<ProfileCubit>().load(),
+                    ),
+                  )
+                else if (p != null) ...[
                   const SizedBox(height: AppSpacing.s16),
                   AppCard(
                     child: Row(
@@ -142,8 +154,8 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ],
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

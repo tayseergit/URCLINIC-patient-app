@@ -11,9 +11,7 @@ import '../../../core/widgets/app_filters.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../core/widgets/cards/clinic_tile.dart';
 import '../../../core/widgets/cards/offer_coupon.dart';
-import '../../../data/repositories/appointment_repository.dart';
-import '../../../data/repositories/clinic_repository.dart';
-import '../../../data/repositories/home_repository.dart';
+import '../../profile/cubit/profile_cubits.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/home_banners.dart';
 import '../widgets/home_clinics_header.dart';
@@ -30,20 +28,14 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (c) => HomeCubit(
-        c.read<ClinicRepository>(),
-        c.read<HomeRepository>(),
-        c.read<AppointmentRepository>(),
-      ),
-      // The server sends both languages: switch the shown texts without a
-      // new request when the app language changes (the tab stays alive).
-      child: BlocListener<AppLocaleCubit, Locale>(
-        listenWhen: (a, b) => a.languageCode != b.languageCode,
-        listener: (context, locale) =>
-            context.read<HomeCubit>().relocalize(locale.languageCode),
-        child: const _HomeView(),
-      ),
+    // HomeCubit is app-level: the splash loads it after sign-in.
+    // The server sends both languages: switch the shown texts without a
+    // new request when the app language changes (the tab stays alive).
+    return BlocListener<AppLocaleCubit, Locale>(
+      listenWhen: (a, b) => a.languageCode != b.languageCode,
+      listener: (context, locale) =>
+          context.read<HomeCubit>().relocalize(locale.languageCode),
+      child: const _HomeView(),
     );
   }
 }
@@ -144,7 +136,11 @@ class _HomeBody extends StatelessWidget {
                   children: [
                     HomeGreeting(
                       greeting: feed.greeting,
-                      name: feed.firstName,
+                      name:
+                          context.select(
+                            (ProfileCubit c) => c.state.profile?.firstName,
+                          ) ??
+                          feed.firstName,
                       unread: feed.hasUnreadNotifications,
                     ),
                     AppSearchBox(

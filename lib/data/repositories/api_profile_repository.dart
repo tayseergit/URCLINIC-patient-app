@@ -13,7 +13,32 @@ class ApiProfileRepository extends MockProfileRepository {
   @override
   Future<UserProfile> profile() async {
     final r = await _dio.get<Map<String, dynamic>>('/me');
-    final p = r.data ?? const <String, dynamic>{};
+    return _profile(r.data ?? const <String, dynamic>{});
+  }
+
+  /// PUT /me with the same shape GET /me returns. When the server answers
+  /// without a body, the sent values are what was saved.
+  @override
+  Future<UserProfile> updateProfile(UserProfile profile) async {
+    final r = await _dio.put<Map<String, dynamic>>(
+      '/me',
+      data: {
+        'name': {
+          'first': profile.firstName,
+          'middle': profile.secondName,
+          'family': profile.lastName,
+        },
+        'email': profile.email,
+        'phone': profile.phone.replaceAll(RegExp(r'\s'), ''),
+        'birthDate': profile.birthDate.toIso8601String().substring(0, 10),
+        'gender': profile.gender.name,
+      },
+    );
+    final data = r.data;
+    return data == null || data.isEmpty ? profile : _profile(data);
+  }
+
+  static UserProfile _profile(Map<String, dynamic> p) {
     final name = p['name'] as Map<String, dynamic>? ?? const {};
     return UserProfile(
       firstName: name['first'] as String? ?? '',

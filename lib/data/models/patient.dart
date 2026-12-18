@@ -42,7 +42,16 @@ class UserProfile extends Equatable {
   String get displayName => '$firstName $lastName';
 
   @override
-  List<Object?> get props => [email];
+  List<Object?> get props => [
+    firstName,
+    secondName,
+    lastName,
+    email,
+    phone,
+    birthDate,
+    gender,
+    unreadNotifications,
+  ];
 }
 
 class Dependant extends Equatable {

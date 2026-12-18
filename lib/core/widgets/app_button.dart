@@ -75,16 +75,20 @@ class AppButton extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2.5, color: fg),
           )
         : Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: AppSpacing.s8,
-      children: [
-        if (icon != null) AppIcon(icon!, color: fg, size: 20),
-        Flexible(
-          child: Text(label, style: style, overflow: TextOverflow.ellipsis),
-        ),
-      ],
-    );
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: AppSpacing.s8,
+            children: [
+              if (icon != null) AppIcon(icon!, color: fg, size: 20),
+              Flexible(
+                child: Text(
+                  label,
+                  style: style,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          );
 
     final button = Material(
       color: bg,

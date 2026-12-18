@@ -126,9 +126,14 @@ class HomeState extends Equatable {
 /// The home is all or nothing: it stays in [HomeStatus.loading] until every
 /// request it needs has finished, then it is either ready or a failure.
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit(this._clinics, this._adverts, this._appointments)
-    : super(const HomeState()) {
-    load();
+  /// [autoLoad] false at app level: the splash starts the load after sign-in.
+  HomeCubit(
+    this._clinics,
+    this._adverts,
+    this._appointments, {
+    bool autoLoad = true,
+  }) : super(const HomeState()) {
+    if (autoLoad) load();
   }
 
   final ClinicRepository _clinics;
@@ -214,6 +219,9 @@ class HomeCubit extends Cubit<HomeState> {
     mostSearched: remote.mostSearched,
     clinics: remote.clinics,
   );
+
+  /// Sign-out: the next account must not see this one's home.
+  void reset() => emit(const HomeState());
 
   int countFor(HomeFilter f) =>
       state.feed?.clinics.where(f.matches).length ?? 0;

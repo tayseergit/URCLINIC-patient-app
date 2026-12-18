@@ -3,6 +3,9 @@ import '../models/patient.dart';
 
 abstract interface class ProfileRepository {
   Future<UserProfile> profile();
+
+  /// Edits the account holder (PUT /me) and returns the saved profile.
+  Future<UserProfile> updateProfile(UserProfile profile);
   Future<List<Dependant>> dependants();
   Future<Dependant> dependant(String id);
 
@@ -25,9 +28,14 @@ abstract interface class ProfileRepository {
 
 class MockProfileRepository implements ProfileRepository {
   final _dependants = [...MockData.dependants];
+  UserProfile _user = MockData.user;
 
   @override
-  Future<UserProfile> profile() async => MockData.user;
+  Future<UserProfile> profile() async => _user;
+
+  @override
+  Future<UserProfile> updateProfile(UserProfile profile) async =>
+      _user = profile;
 
   @override
   Future<List<Dependant>> dependants() async => List.unmodifiable(_dependants);

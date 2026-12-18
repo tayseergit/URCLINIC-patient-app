@@ -10,7 +10,7 @@ import '../../features/appointments/view/appointment_details_screen.dart';
 import '../../features/appointments/view/appointments_screen.dart';
 import '../../features/auth/view/enable_notifications_screen.dart';
 import '../../features/auth/view/forgot_password_screen.dart';
-import '../../features/auth/view/auth_session_gate.dart';
+import '../../features/auth/view/splash_screen.dart';
 import '../../features/auth/view/otp_screen.dart';
 import '../../features/auth/view/otp_route_args.dart';
 import '../../features/auth/view/signup_screen.dart';
@@ -40,7 +40,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 /// Screen for each route.
 final _screens = <String, GoRouterWidgetBuilder>{
   // A · Auth
-  AppRoutes.authGate: (_, _) => const AuthSessionGate(),
+  AppRoutes.authGate: (_, _) => const SplashScreen(),
   AppRoutes.login: (_, _) => const LoginScreen(),
   AppRoutes.signup: (_, _) => const SignupScreen(),
   AppRoutes.otp: (_, s) {

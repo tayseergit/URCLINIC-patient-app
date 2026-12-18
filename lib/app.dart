@@ -28,6 +28,8 @@ import 'data/repositories/profile_repository.dart';
 import 'data/datasources/auth_remote_datasource.dart';
 import 'data/repositories/auth_repository_impl.dart';
 import 'features/auth/cubit/auth_session_cubit.dart';
+import 'features/home/cubit/home_cubit.dart';
+import 'features/profile/cubit/profile_cubits.dart';
 import 'data/repositories/auth_repository.dart';
 
 class UrclinicPatientApp extends StatelessWidget {
@@ -96,6 +98,19 @@ class UrclinicPatientApp extends StatelessWidget {
               return session;
             },
           ),
+          // App level: the splash loads both once after sign-in.
+          BlocProvider<ProfileCubit>(
+            create: (context) =>
+                ProfileCubit(context.read<ProfileRepository>()),
+          ),
+          BlocProvider<HomeCubit>(
+            create: (context) => HomeCubit(
+              context.read<ClinicRepository>(),
+              context.read<HomeRepository>(),
+              context.read<AppointmentRepository>(),
+              autoLoad: false,
+            ),
+          ),
         ],
         child: const _LocalizedApp(),
       ),
@@ -122,14 +137,37 @@ class _LocalizedApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        builder: (context, child) =>
+        builder: (context, child) => MultiBlocListener(
+          listeners: [
             BlocListener<AuthSessionCubit, AuthSessionState>(
               listenWhen: (previous, current) =>
                   previous.status == AuthSessionStatus.authenticated &&
                   current.status == AuthSessionStatus.unauthenticated,
               listener: (context, state) => appRouter.go(AppRoutes.login),
-              child: child ?? const SizedBox.shrink(),
             ),
+            // Signed in (splash or login): load what the tabs show, once.
+            BlocListener<AuthSessionCubit, AuthSessionState>(
+              listenWhen: (previous, current) =>
+                  previous.status != AuthSessionStatus.authenticated &&
+                  current.status == AuthSessionStatus.authenticated,
+              listener: (context, state) {
+                unawaited(context.read<ProfileCubit>().load());
+                unawaited(context.read<HomeCubit>().load());
+              },
+            ),
+            // Signed out: drop the previous account's data.
+            BlocListener<AuthSessionCubit, AuthSessionState>(
+              listenWhen: (previous, current) =>
+                  previous.status == AuthSessionStatus.authenticated &&
+                  current.status != AuthSessionStatus.authenticated,
+              listener: (context, state) {
+                context.read<ProfileCubit>().reset();
+                context.read<HomeCubit>().reset();
+              },
+            ),
+          ],
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }
