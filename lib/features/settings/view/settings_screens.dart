@@ -17,6 +17,7 @@ import '../../../core/widgets/app_overlays.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../profile/cubit/profile_cubits.dart';
 
 /// I3-DeleteConfirm (from I1 "حذف الحساب" and I5 "طلب حذف البيانات").
 /// Confirm → I4 pending deletion.
@@ -68,10 +69,35 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late bool _notifications = widget.notificationsOn;
+  /// Shown while the profile is not loaded (the demo's I1-NotifOff link).
+  late bool _fallbackNotifications = widget.notificationsOn;
+
+  Future<void> _setNotifications(BuildContext context, bool on) async {
+    final cubit = context.read<ProfileCubit>();
+    if (cubit.state.profile == null) {
+      setState(() => _fallbackNotifications = on);
+      return;
+    }
+    final ok = await cubit.setNotifications(on);
+    if (!ok && context.mounted) {
+      showAppToast(context, context.l10n.errorsUnknown);
+    }
+  }
+
+  /// Saves on the server first; the app switches when the profile updates.
+  Future<void> _setLanguage(BuildContext context, String code) async {
+    if (Localizations.localeOf(context).languageCode == code) return;
+    final ok = await context.read<ProfileCubit>().setLocale(code);
+    if (!ok && context.mounted) {
+      showAppToast(context, context.l10n.errorsUnknown);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final notifications =
+        context.select((ProfileCubit c) => c.state.profile?.notificationsOn) ??
+        _fallbackNotifications;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -98,16 +124,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     leading: const KuwaitFlag(),
                     trailing: AppRadio(selected: locale.languageCode == 'ar'),
                     showChevron: false,
-                    onTap: () =>
-                        context.read<AppLocaleCubit>().setLanguage('ar'),
+                    onTap: () => _setLanguage(context, 'ar'),
                   ),
                   AppListItem(
                     title: context.l10n.settingsEnglish,
                     leading: const UkFlag(),
                     trailing: AppRadio(selected: locale.languageCode == 'en'),
                     showChevron: false,
-                    onTap: () =>
-                        context.read<AppLocaleCubit>().setLanguage('en'),
+                    onTap: () => _setLanguage(context, 'en'),
                   ),
                 ],
               ),
@@ -120,10 +144,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: AppIcons.bell,
                   showChevron: false,
                   trailing: AppToggle(
-                    value: _notifications,
-                    onChanged: (v) => setState(() => _notifications = v),
+                    value: notifications,
+                    onChanged: (v) => _setNotifications(context, v),
                   ),
-                  onTap: () => setState(() => _notifications = !_notifications),
+                  onTap: () => _setNotifications(context, !notifications),
                 ),
                 AppListItem(
                   title: context.l10n.settingsChangePassword,

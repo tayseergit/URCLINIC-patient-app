@@ -48,6 +48,26 @@ class ApiProfileRepository extends MockProfileRepository {
       phone: p['phone'] as String? ?? '',
       birthDate: _date(p['birthDate']) ?? DateTime(1970),
       gender: _gender(p['gender']) ?? Gender.female,
+      locale: p['locale'] == 'en' ? 'en' : 'ar',
+      notificationsOn: p['notificationsOn'] as bool? ?? true,
+    );
+  }
+
+  /// PUT /me/preferences. Only the language is sent.
+  @override
+  Future<void> updateLocale(String code) async {
+    await _dio.put<Map<String, dynamic>>(
+      '/me/preferences',
+      data: {'locale': code},
+    );
+  }
+
+  /// PUT /me/preferences. Only the notifications switch is sent.
+  @override
+  Future<void> updateNotifications(bool on) async {
+    await _dio.put<Map<String, dynamic>>(
+      '/me/preferences',
+      data: {'notificationsOn': on},
     );
   }
 

@@ -155,6 +155,15 @@ class _LocalizedApp extends StatelessWidget {
                 unawaited(context.read<HomeCubit>().load());
               },
             ),
+            // The account language (login, or saved from the settings).
+            BlocListener<ProfileCubit, ProfileState>(
+              listenWhen: (previous, current) =>
+                  current.profile != null &&
+                  previous.profile?.locale != current.profile?.locale,
+              listener: (context, state) => context
+                  .read<AppLocaleCubit>()
+                  .applyServerLocale(state.profile!.locale),
+            ),
             // Signed out: drop the previous account's data.
             BlocListener<AuthSessionCubit, AuthSessionState>(
               listenWhen: (previous, current) =>

@@ -87,6 +87,9 @@ class ProfileCubit extends Cubit<ProfileState> {
             birthDate: saved.birthDate,
             gender: saved.gender,
             unreadNotifications: edited.unreadNotifications,
+            locale: state.profile?.locale ?? saved.locale,
+            notificationsOn:
+                state.profile?.notificationsOn ?? saved.notificationsOn,
           ),
         ),
       );
@@ -94,6 +97,38 @@ class ProfileCubit extends Cubit<ProfileState> {
     } catch (e, s) {
       developer.log('Profile update failed', error: e, stackTrace: s);
       if (!isClosed) emit(state.copyWith(saving: false));
+      return false;
+    }
+  }
+
+  /// Settings language: saves it on the server, then updates the profile so
+  /// the app applies it. Returns false (nothing changed) when the save fails.
+  Future<bool> setLocale(String code) async {
+    try {
+      await _repo.updateLocale(code);
+      if (isClosed) return false;
+      final p = state.profile;
+      if (p != null) emit(state.copyWith(profile: p.copyWith(locale: code)));
+      return true;
+    } catch (e, s) {
+      developer.log('Locale update failed', error: e, stackTrace: s);
+      return false;
+    }
+  }
+
+  /// Settings notifications switch: saves it on the server, then updates the
+  /// profile. Returns false (nothing changed) when the save fails.
+  Future<bool> setNotifications(bool on) async {
+    try {
+      await _repo.updateNotifications(on);
+      if (isClosed) return false;
+      final p = state.profile;
+      if (p != null) {
+        emit(state.copyWith(profile: p.copyWith(notificationsOn: on)));
+      }
+      return true;
+    } catch (e, s) {
+      developer.log('Notifications update failed', error: e, stackTrace: s);
       return false;
     }
   }

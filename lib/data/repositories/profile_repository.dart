@@ -6,6 +6,12 @@ abstract interface class ProfileRepository {
 
   /// Edits the account holder (PUT /me) and returns the saved profile.
   Future<UserProfile> updateProfile(UserProfile profile);
+
+  /// Saves the account language (PUT /me/preferences).
+  Future<void> updateLocale(String code);
+
+  /// Saves the notifications switch (PUT /me/preferences).
+  Future<void> updateNotifications(bool on);
   Future<List<Dependant>> dependants();
   Future<Dependant> dependant(String id);
 
@@ -36,6 +42,12 @@ class MockProfileRepository implements ProfileRepository {
   @override
   Future<UserProfile> updateProfile(UserProfile profile) async =>
       _user = profile;
+
+  @override
+  Future<void> updateLocale(String code) async {}
+
+  @override
+  Future<void> updateNotifications(bool on) async {}
 
   @override
   Future<List<Dependant>> dependants() async => List.unmodifiable(_dependants);

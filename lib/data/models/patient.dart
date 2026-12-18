@@ -25,6 +25,8 @@ class UserProfile extends Equatable {
     required this.birthDate,
     required this.gender,
     this.unreadNotifications = 0,
+    this.locale = 'ar',
+    this.notificationsOn = true,
   });
 
   final String firstName;
@@ -37,6 +39,25 @@ class UserProfile extends Equatable {
   final DateTime birthDate;
   final Gender gender;
   final int unreadNotifications;
+
+  /// Language saved on the server (API `locale`): 'ar' or 'en'.
+  final String locale;
+
+  /// Notifications switch saved on the server (API `notificationsOn`).
+  final bool notificationsOn;
+
+  UserProfile copyWith({String? locale, bool? notificationsOn}) => UserProfile(
+    firstName: firstName,
+    secondName: secondName,
+    lastName: lastName,
+    email: email,
+    phone: phone,
+    birthDate: birthDate,
+    gender: gender,
+    unreadNotifications: unreadNotifications,
+    locale: locale ?? this.locale,
+    notificationsOn: notificationsOn ?? this.notificationsOn,
+  );
 
   /// "مريم تجريبي"
   String get displayName => '$firstName $lastName';
@@ -51,6 +72,8 @@ class UserProfile extends Equatable {
     birthDate,
     gender,
     unreadNotifications,
+    locale,
+    notificationsOn,
   ];
 }
 

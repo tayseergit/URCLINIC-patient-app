@@ -18,6 +18,12 @@ class AppLocaleCubit extends Cubit<Locale> {
     }
   }
 
+  /// The account language came from the server: apply it, nothing to send.
+  Future<void> applyServerLocale(String languageCode) async {
+    if (languageCode == state.languageCode) return;
+    await setLanguage(languageCode);
+  }
+
   Future<void> setLanguage(String languageCode) async {
     if (languageCode != 'ar' && languageCode != 'en') return;
     try {
