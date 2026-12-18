@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../strings/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
 import 'app_icon.dart';
 import 'app_overlays.dart';
+import '../l10n/l10n.dart';
 
 enum PickSource { photos, files, camera }
 
@@ -47,12 +47,17 @@ Future<PickSource?> showPickSourceSheet(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        pick(ctx, PickSource.photos, AppIcons.image, PickerStrings.photos),
-        pick(ctx, PickSource.files, AppIcons.file, PickerStrings.files),
-        pick(ctx, PickSource.camera, AppIcons.camera, PickerStrings.camera),
+        pick(ctx, PickSource.photos, AppIcons.image, context.l10n.pickerPhotos),
+        pick(ctx, PickSource.files, AppIcons.file, context.l10n.pickerFiles),
+        pick(
+          ctx,
+          PickSource.camera,
+          AppIcons.camera,
+          context.l10n.pickerCamera,
+        ),
         const SizedBox(height: AppSpacing.s8),
         Text(
-          PickerStrings.formats,
+          context.l10n.pickerFormats,
           textAlign: TextAlign.center,
           style: AppText.caption.copyWith(fontSize: 13),
         ),
@@ -65,9 +70,11 @@ Future<PickSource?> showPickSourceSheet(
 /// Demo only: imitates the OS dialog, no real permission request.
 Future<bool> showOsPermissionDialog(
   BuildContext context, {
-  String title = PickerStrings.permissionTitle,
-  String body = PickerStrings.permissionBody,
+  String? title,
+  String? body,
 }) async {
+  final titleText = title ?? context.l10n.pickerPermissionTitle;
+  final bodyText = body ?? context.l10n.pickerPermissionBody;
   const blue = Color(0xFF007AFF);
   const line = Color(0xFFC8C8CC);
   final allowed = await showDialog<bool>(
@@ -110,7 +117,7 @@ Future<bool> showOsPermissionDialog(
                     spacing: AppSpacing.s2,
                     children: [
                       Text(
-                        title,
+                        titleText,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 16,
@@ -120,7 +127,7 @@ Future<bool> showOsPermissionDialog(
                         ),
                       ),
                       Text(
-                        body,
+                        bodyText,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 13,
@@ -135,9 +142,9 @@ Future<bool> showOsPermissionDialog(
                 IntrinsicHeight(
                   child: Row(
                     children: [
-                      btn(PickerStrings.deny, false),
+                      btn(context.l10n.pickerDeny, false),
                       const VerticalDivider(width: 1, color: line),
-                      btn(PickerStrings.allow, true, bold: true),
+                      btn(context.l10n.pickerAllow, true, bold: true),
                     ],
                   ),
                 ),
@@ -185,7 +192,7 @@ class AppFileChip extends StatelessWidget {
             ),
           ),
           Semantics(
-            label: PickerStrings.removeFile,
+            label: context.l10n.pickerRemoveFile,
             child: AppCloseButton(onTap: onRemove),
           ),
         ],

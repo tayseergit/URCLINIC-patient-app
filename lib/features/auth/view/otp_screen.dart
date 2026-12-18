@@ -3,8 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/locale/app_locale_cubit.dart';
-import '../../../core/strings/auth_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -15,9 +13,11 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../cubit/auth_session_cubit.dart';
 import '../cubit/otp_cubit.dart';
-import '../domain/entities/verification_challenge.dart';
-import '../domain/repositories/auth_repository.dart';
+import '../../../data/models/verification_challenge.dart';
+import '../../../data/repositories/auth_repository.dart';
 import '../widgets/auth_widgets.dart';
+import '../widgets/otp_footer.dart';
+import '../../../core/l10n/l10n.dart';
 
 class OtpScreen extends StatelessWidget {
   const OtpScreen({super.key, required this.phone, required this.challenge});
@@ -28,10 +28,8 @@ class OtpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => OtpCubit(
-        context.read<AuthRepository>(),
-        challenge: challenge,
-      ),
+      create: (context) =>
+          OtpCubit(context.read<AuthRepository>(), challenge: challenge),
       child: _OtpView(phone: phone),
     );
   }
@@ -47,30 +45,21 @@ class _OtpView extends StatelessWidget {
     return digits.length < 2 ? digits : digits.substring(digits.length - 2);
   }
 
-  String _countdown(int seconds, AuthLocalizations copy) {
-    final time = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
-    return copy.isEnglish ? time : time.arDigits;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final copy = AuthLocalizations.of(context);
+    final copy = context.l10n;
     return BlocConsumer<OtpCubit, OtpState>(
       listener: (context, state) {
         if (state.status == OtpStatus.success && state.account != null) {
           context.read<AuthSessionCubit>().authenticate(state.account!);
           context.go(AppRoutes.home);
-        } else if (state.status == OtpStatus.failure && state.failure != null) {
+        } else if (state.status == OtpStatus.failure &&
+            state.failure != null &&
+            !state.codeRejected) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  context.read<AppLocaleCubit>().text(
-                    state.failure!.localizationKey,
-                  ),
-                ),
-              ),
+              SnackBar(content: Text(state.failure!.message(context.l10n))),
             );
         }
       },
@@ -82,7 +71,7 @@ class _OtpView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.s16,
               children: [
-                AppHeader(title: copy.otpTitle),
+                AppHeader(title: copy.authOtpTitle),
                 AppCard(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.s16,
@@ -105,17 +94,18 @@ class _OtpView extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        copy.otpHeading,
+                        copy.authOtpHeading,
                         style: AppText.h2,
                         textAlign: TextAlign.center,
                       ),
                       Text(
-                        copy.codeSentTo(
-                          state.challenge.channel,
-                          copy.isEnglish
-                              ? _phoneLastTwo
-                              : _phoneLastTwo.arDigits,
-                        ),
+                        state.challenge.channel == 'sms'
+                            ? copy.authCodeSentSms(
+                                context.isArabic
+                                    ? _phoneLastTwo.arDigits
+                                    : _phoneLastTwo,
+                              )
+                            : copy.authCodeSentEmail,
                         textAlign: TextAlign.center,
                         style: AppText.body.copyWith(
                           fontSize: 13.5,
@@ -124,29 +114,23 @@ class _OtpView extends StatelessWidget {
                       ),
                       OtpInput(
                         length: OtpCubit.length,
+                        code: state.code,
+                        hasError: state.codeRejected,
                         onChanged: context.read<OtpCubit>().setCode,
                       ),
-                      if (state.secondsLeft > 0)
-                        Text(
-                          copy.resendCountdown(
-                            _countdown(state.secondsLeft, copy),
-                          ),
-                          textAlign: TextAlign.center,
-                          style: AppText.caption.copyWith(fontSize: 13),
-                        )
-                      else
-                        TextButton(
-                          onPressed: state.isSubmitting
-                              ? null
-                              : context.read<OtpCubit>().resend,
-                          child: Text(copy.resendCode),
-                        ),
+                      OtpFooter(
+                        secondsLeft: state.secondsLeft,
+                        codeRejected: state.codeRejected,
+                        busy: state.isSubmitting,
+                        onResend: context.read<OtpCubit>().resend,
+                      ),
                     ],
                   ),
                 ),
                 AppButton(
-                  state.isSubmitting ? copy.verifying : copy.verify,
-                  disabled: state.isSubmitting ||
+                  state.isSubmitting ? copy.authVerifying : copy.authVerify,
+                  disabled:
+                      state.isSubmitting ||
                       state.code.length != OtpCubit.length,
                   onPressed: context.read<OtpCubit>().verify,
                 ),

@@ -1,19 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../data/models/offer.dart';
 import '../../../data/repositories/clinic_repository.dart';
 
 /// B6 sort options.
-enum OffersSort {
-  highest(OffersStrings.sortHighest),
-  lowest(OffersStrings.sortLowest),
-  soonest(OffersStrings.sortSoonest);
-
-  const OffersSort(this.label);
-  final String label;
-}
+enum OffersSort { highest, lowest, soonest }
 
 /// B5 selection. An offer matches if it matches ANY selected value
 /// (demo: "تقويم الأسنان" + "تنظيف الأسنان" shows both offers).

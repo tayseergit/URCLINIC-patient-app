@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -15,6 +14,7 @@ import '../../../data/models/patient.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../auth/cubit/auth_session_cubit.dart';
 import '../cubit/profile_cubits.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// H1 profile tab. "تواصل معنا" has no action in the demo.
 class ProfileScreen extends StatelessWidget {
@@ -36,7 +36,10 @@ class ProfileScreen extends StatelessWidget {
                 120,
               ),
               children: [
-                const AppHeader(title: ProfileStrings.title, showBack: false),
+                AppHeader(
+                  title: context.l10n.commonTabProfile,
+                  showBack: false,
+                ),
                 if (p != null) ...[
                   const SizedBox(height: AppSpacing.s16),
                   AppCard(
@@ -71,30 +74,30 @@ class ProfileScreen extends StatelessWidget {
                   AppList(
                     children: [
                       AppListItem(
-                        title: ProfileStrings.editProfile,
+                        title: context.l10n.profileEditProfile,
                         icon: AppIcons.edit,
                         onTap: () => context.push(AppRoutes.editProfile),
                       ),
                       AppListItem(
-                        title: ProfileStrings.medical,
+                        title: context.l10n.profileMedical,
                         icon: AppIcons.heart,
                         onTap: () => context.push(AppRoutes.medical),
                       ),
                       AppListItem(
-                        title: ProfileStrings.otherPatient,
+                        title: context.l10n.profileOtherPatient,
                         icon: AppIcons.users,
                         onTap: () => context.push(AppRoutes.patients),
                       ),
                       AppListItem(
-                        title: ProfileStrings.myAppointments,
-                        subtitle: ProfileStrings.myAppointmentsHint,
+                        title: context.l10n.commonMyAppointments,
+                        subtitle: context.l10n.profileMyAppointmentsHint,
                         icon: AppIcons.calendar,
                         onTap: () => context.go(
                           '${AppRoutes.appointments}?tab=completed',
                         ),
                       ),
                       AppListItem(
-                        title: ProfileStrings.notifications,
+                        title: context.l10n.profileNotifications,
                         icon: AppIcons.bell,
                         trailing: p.unreadNotifications > 0
                             ? _CountBadge(p.unreadNotifications)
@@ -107,17 +110,17 @@ class ProfileScreen extends StatelessWidget {
                   AppList(
                     children: [
                       AppListItem(
-                        title: ProfileStrings.settings,
+                        title: context.l10n.commonSettings,
                         icon: AppIcons.settings,
                         onTap: () => context.push(AppRoutes.settings),
                       ),
                       AppListItem(
-                        title: ProfileStrings.about,
+                        title: context.l10n.commonAbout,
                         icon: AppIcons.info,
                         onTap: () => context.push(AppRoutes.about),
                       ),
-                      const AppListItem(
-                        title: ProfileStrings.contactUs,
+                      AppListItem(
+                        title: context.l10n.commonContactUs,
                         icon: AppIcons.support,
                       ),
                     ],
@@ -126,7 +129,7 @@ class ProfileScreen extends StatelessWidget {
                   AppList(
                     children: [
                       AppListItem(
-                        title: ProfileStrings.logout,
+                        title: context.l10n.profileLogout,
                         icon: AppIcons.logout,
                         danger: true,
                         showChevron: false,
@@ -156,7 +159,7 @@ class _CountBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: ProfileStrings.unread(count),
+      label: context.l10n.profileUnread(count, context.digits(count)),
       child: Container(
         constraints: const BoxConstraints(minWidth: 22),
         height: 22,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -10,19 +9,20 @@ import '../../../core/widgets/app_inputs.dart';
 import '../../../core/widgets/app_overlays.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/clinic.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// D2-Hours
 Future<void> showHoursSheet(BuildContext context, Clinic clinic) {
   return showAppSheet<void>(
     context,
-    title: ClinicStrings.hoursTitle,
+    title: context.l10n.clinicHoursTitle,
     builder: (_) => SingleChildScrollView(
       child: AppKeyValue([
         for (final d in clinic.workingHours)
           (
             d.day,
             Text(
-              d.isClosed ? ClinicStrings.closed : d.periods.join('\n'),
+              d.isClosed ? context.l10n.clinicClosed : d.periods.join('\n'),
               style: AppText.body.copyWith(
                 fontWeight: d.isClosed ? FontWeight.w500 : FontWeight.w600,
                 color: d.isClosed ? AppColors.muted : AppColors.ink,
@@ -38,7 +38,7 @@ Future<void> showHoursSheet(BuildContext context, Clinic clinic) {
 Future<void> showAddressSheet(BuildContext context, Clinic clinic) {
   return showAppSheet<void>(
     context,
-    title: ClinicStrings.address,
+    title: context.l10n.commonAddress,
     builder: (_) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,8 +60,8 @@ Future<void> showAddressSheet(BuildContext context, Clinic clinic) {
             ),
           ],
         ),
-        const AppButton(
-          ClinicStrings.googleMaps,
+        AppButton(
+          context.l10n.clinicGoogleMaps,
           variant: AppButtonVariant.soft,
           icon: AppIcons.map,
         ),
@@ -74,7 +74,7 @@ Future<void> showAddressSheet(BuildContext context, Clinic clinic) {
 Future<void> showInsuranceSheet(BuildContext context, Clinic clinic) {
   return showAppSheet<void>(
     context,
-    title: ClinicStrings.insurersTitle,
+    title: context.l10n.clinicInsurersTitle,
     builder: (_) => SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,7 +90,7 @@ Future<void> showInsuranceSheet(BuildContext context, Clinic clinic) {
                     children: [
                       Semantics(
                         image: true,
-                        label: ClinicStrings.insurerLogo(name),
+                        label: context.l10n.clinicInsurerLogo(name),
                         child: Container(
                           width: 52,
                           height: 52,
@@ -111,10 +111,10 @@ Future<void> showInsuranceSheet(BuildContext context, Clinic clinic) {
                 ),
             ],
           ),
-          const AppAlert(
+          AppAlert(
             info: true,
             icon: AppIcons.info,
-            text: ClinicStrings.coverageNote,
+            text: context.l10n.clinicCoverageNote,
             showIcon: false,
           ),
         ],
@@ -142,11 +142,13 @@ class DepartmentCard extends StatelessWidget {
             style: AppText.h2.copyWith(fontWeight: FontWeight.w600),
           ),
           Text(
-            ClinicStrings.services(department.services),
+            context.l10n.clinicServicesList(
+              context.joinList(department.services),
+            ),
             style: AppText.bodySoft,
           ),
           AppButton(
-            ClinicStrings.chooseDoctor,
+            context.l10n.clinicChooseDoctor,
             variant: AppButtonVariant.soft,
             small: true,
             expand: false,

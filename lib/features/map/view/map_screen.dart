@@ -6,7 +6,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -15,6 +14,7 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/clinic.dart';
 import '../../../data/repositories/clinic_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 class MapState {
   const MapState({this.branches = const [], this.selected});
@@ -110,7 +110,7 @@ class MapScreen extends StatelessWidget {
                             _Float(
                               child: AppIconButton(
                                 icon: AppIcons.back,
-                                semanticLabel: AppStrings.back,
+                                semanticLabel: context.l10n.commonBack,
                                 onTap: () => context.pop(),
                               ),
                             ),
@@ -128,7 +128,7 @@ class MapScreen extends StatelessWidget {
                               ),
                               alignment: Alignment.center,
                               child: Text(
-                                MapStrings.title,
+                                context.l10n.commonMap,
                                 style: AppText.h2.copyWith(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
@@ -145,7 +145,7 @@ class MapScreen extends StatelessWidget {
                         child: _Float(
                           child: AppIconButton(
                             icon: AppIcons.locate,
-                            semanticLabel: MapStrings.locateMe,
+                            semanticLabel: context.l10n.mapLocateMe,
                             onTap: cubit.locate,
                           ),
                         ),
@@ -258,7 +258,7 @@ class _MeDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: MapStrings.you,
+      label: context.l10n.mapYou,
       image: true,
       child: Container(
         width: 18,

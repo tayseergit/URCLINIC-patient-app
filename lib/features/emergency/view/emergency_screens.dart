@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -18,14 +17,13 @@ import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/appointment.dart';
 import '../../../data/models/booking.dart';
 import '../../../data/repositories/appointment_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 String _patientName(EmergencyDraft d) =>
     d.dependant?.displayName ?? d.patientName;
 
-const _emergencyTag = AppTag(
-  ClinicStrings.emergency,
-  tone: AppTagTone.emergency,
-);
+AppTag _emergencyTag(BuildContext context) =>
+    AppTag(context.l10n.commonEmergency, tone: AppTagTone.emergency);
 
 /// F2-Summary. No header back button; "رجوع" in the bar returns to F1.
 class EmergencySummaryScreen extends StatelessWidget {
@@ -49,12 +47,12 @@ class EmergencySummaryScreen extends StatelessWidget {
           spacing: AppSpacing.s10,
           children: [
             AppButton(
-              BookingStrings.confirm,
+              context.l10n.bookingConfirm,
               variant: AppButtonVariant.red,
               onPressed: () => _confirm(context),
             ),
             AppButton(
-              EmergencyStrings.back,
+              context.l10n.commonBack,
               variant: AppButtonVariant.ghost,
               onPressed: () => context.pop(),
             ),
@@ -66,18 +64,18 @@ class EmergencySummaryScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.s16),
           children: [
-            const AppHeader(
-              title: EmergencyStrings.summaryTitle,
+            AppHeader(
+              title: context.l10n.emergencySummaryTitle,
               showBack: false,
             ),
             const SizedBox(height: AppSpacing.s16),
             AppCard(
               child: AppKeyValue([
-                (EmergencyStrings.type, _emergencyTag),
-                (EmergencyStrings.time, EmergencyStrings.now),
-                (BookingStrings.clinic, draft.clinic.label),
-                (BookingStrings.area, draft.clinic.area ?? ''),
-                (BookingStrings.patient, _patientName(draft)),
+                (context.l10n.emergencyType, _emergencyTag(context)),
+                (context.l10n.commonTime, context.l10n.emergencyNow),
+                (context.l10n.commonClinic, draft.clinic.label),
+                (context.l10n.bookingArea, draft.clinic.area ?? ''),
+                (context.l10n.commonPatient, _patientName(draft)),
               ]),
             ),
           ],
@@ -103,7 +101,7 @@ class EmergencySuccessScreen extends StatelessWidget {
     return Scaffold(
       bottomNavigationBar: AppBottomBar(
         child: AppButton(
-          BookingStrings.goToAppointments,
+          context.l10n.bookingGoToAppointments,
           variant: AppButtonVariant.navy,
           onPressed: () => context.go(AppRoutes.appointments),
         ),
@@ -114,7 +112,7 @@ class EmergencySuccessScreen extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.s16),
           children: [
             AppHeader(
-              title: EmergencyStrings.title,
+              title: context.l10n.emergencyTitle,
               onBack: () => context.go(AppRoutes.home),
             ),
             const SizedBox(height: AppSpacing.s16),
@@ -125,12 +123,12 @@ class EmergencySuccessScreen extends StatelessWidget {
                 children: [
                   const AppSuccessMark(),
                   Text(
-                    EmergencyStrings.success,
+                    context.l10n.emergencySuccess,
                     style: AppText.title,
                     textAlign: TextAlign.center,
                   ),
                   Text(
-                    EmergencyStrings.goNowTo(draft.clinic.label),
+                    context.l10n.emergencyGoNowTo(draft.clinic.label),
                     textAlign: TextAlign.center,
                     style: AppText.body.copyWith(
                       fontSize: 15,
@@ -143,34 +141,37 @@ class EmergencySuccessScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.s16),
             AppCard(
               child: AppKeyValue([
-                (EmergencyStrings.number, '#${appointment.number.arDigits}'),
-                (EmergencyStrings.type, _emergencyTag),
                 (
-                  EmergencyStrings.bookedAt,
+                  context.l10n.emergencyNumber,
+                  '#${appointment.number.arDigits}',
+                ),
+                (context.l10n.emergencyType, _emergencyTag(context)),
+                (
+                  context.l10n.emergencyBookedAt,
                   ArDate.fullDateTime(appointment.dateTime),
                 ),
-                (BookingStrings.patient, _patientName(draft)),
-                (EmergencyStrings.clinicName, draft.clinic.label),
+                (context.l10n.commonPatient, _patientName(draft)),
+                (context.l10n.emergencyClinicName, draft.clinic.label),
                 (
-                  EmergencyStrings.status,
-                  const AppTag(
-                    EmergencyStrings.goToClinic,
+                  context.l10n.emergencyStatus,
+                  AppTag(
+                    context.l10n.commonGoToClinic,
                     tone: AppTagTone.emergency,
                   ),
                 ),
               ]),
             ),
             const SizedBox(height: AppSpacing.s16),
-            const Column(
+            Column(
               spacing: AppSpacing.s10,
               children: [
                 AppButton(
-                  EmergencyStrings.location,
+                  context.l10n.emergencyLocation,
                   variant: AppButtonVariant.soft,
                   icon: AppIcons.pin,
                 ),
                 AppButton(
-                  EmergencyStrings.callClinic,
+                  context.l10n.emergencyCallClinic,
                   variant: AppButtonVariant.ghost,
                   icon: AppIcons.phoneFill,
                 ),

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -16,6 +15,7 @@ import '../../../core/widgets/app_pickers.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/booking.dart';
 import '../../../data/repositories/appointment_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// "المريض" value: name, plus relation tag for a dependant.
 Widget _patientValue(BookingDraft d) {
@@ -53,7 +53,7 @@ class BookingSummaryScreen extends StatelessWidget {
     return Scaffold(
       bottomNavigationBar: AppBottomBar(
         child: AppButton(
-          BookingStrings.confirm,
+          context.l10n.bookingConfirm,
           onPressed: () => _confirm(context),
         ),
       ),
@@ -62,17 +62,17 @@ class BookingSummaryScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.s16),
           children: [
-            const AppHeader(title: BookingStrings.summaryTitle),
+            AppHeader(title: context.l10n.bookingSummaryTitle),
             const SizedBox(height: AppSpacing.s16),
             AppCard(
               child: AppKeyValue([
-                (BookingStrings.date, ArDate.fullDate(draft.dateTime)),
-                (BookingStrings.time, ArDate.time(draft.dateTime)),
-                (BookingStrings.department, draft.department),
-                (BookingStrings.doctor, draft.doctor.name),
-                (BookingStrings.clinic, draft.clinic.label),
-                (BookingStrings.area, draft.clinic.area ?? ''),
-                (BookingStrings.patient, _patientValue(draft)),
+                (context.l10n.bookingDate, ArDate.fullDate(draft.dateTime)),
+                (context.l10n.commonTime, ArDate.time(draft.dateTime)),
+                (context.l10n.bookingDepartment, draft.department),
+                (context.l10n.commonDoctor, draft.doctor.name),
+                (context.l10n.commonClinic, draft.clinic.label),
+                (context.l10n.bookingArea, draft.clinic.area ?? ''),
+                (context.l10n.commonPatient, _patientValue(draft)),
               ]),
             ),
           ],
@@ -99,7 +99,7 @@ class BookingSuccessScreen extends StatelessWidget {
     return Scaffold(
       bottomNavigationBar: AppBottomBar(
         child: AppButton(
-          BookingStrings.goToAppointments,
+          context.l10n.bookingGoToAppointments,
           variant: AppButtonVariant.navy,
           onPressed: () => context.go(AppRoutes.appointments),
         ),
@@ -119,12 +119,12 @@ class BookingSuccessScreen extends StatelessWidget {
               children: [
                 const AppSuccessMark(),
                 Text(
-                  BookingStrings.success,
+                  context.l10n.bookingSuccess,
                   style: AppText.title,
                   textAlign: TextAlign.center,
                 ),
                 Text(
-                  BookingStrings.confirmedFor(name),
+                  context.l10n.bookingConfirmedFor(name),
                   textAlign: TextAlign.center,
                   style: AppText.body.copyWith(
                     fontSize: 15,
@@ -136,14 +136,14 @@ class BookingSuccessScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.s16),
             AppCard(
               child: AppKeyValue([
-                (BookingStrings.patient, _patientValue(draft)),
-                (BookingStrings.clinic, draft.clinic.label),
-                (BookingStrings.doctor, draft.doctor.name),
-                (BookingStrings.specialty, draft.department),
-                (BookingStrings.date, ArDate.fullDate(draft.dateTime)),
-                (BookingStrings.time, ArDate.time(draft.dateTime)),
-                (BookingStrings.address, draft.clinic.address ?? ''),
-                (BookingStrings.number, '#${number.arDigits}'),
+                (context.l10n.commonPatient, _patientValue(draft)),
+                (context.l10n.commonClinic, draft.clinic.label),
+                (context.l10n.commonDoctor, draft.doctor.name),
+                (context.l10n.commonSpecialty, draft.department),
+                (context.l10n.bookingDate, ArDate.fullDate(draft.dateTime)),
+                (context.l10n.commonTime, ArDate.time(draft.dateTime)),
+                (context.l10n.commonAddress, draft.clinic.address ?? ''),
+                (context.l10n.commonAppointmentNo, '#${number.arDigits}'),
               ]),
             ),
           ],

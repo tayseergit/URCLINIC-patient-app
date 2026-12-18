@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -9,6 +8,7 @@ import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_filters.dart';
 import '../../../core/widgets/app_overlays.dart';
 import '../../../data/models/home_feed.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Opens the C2 search filter. Returns the filter to apply, or null.
 Future<SearchFilter?> showSearchFilterSheet(
@@ -20,9 +20,9 @@ Future<SearchFilter?> showSearchFilterSheet(
   final key = GlobalKey<_SearchFilterBodyState>();
   return showAppSheet<SearchFilter>(
     context,
-    title: HomeStrings.filter,
+    title: context.l10n.commonFilter,
     trailing: (_) => AppLink(
-      HomeStrings.clear,
+      context.l10n.homeClear,
       fontSize: 15,
       onTap: () => key.currentState?.clear(),
     ),
@@ -163,26 +163,26 @@ class _SearchFilterBodyState extends State<_SearchFilterBody> {
               children: [
                 _group(
                   _Group.specialty,
-                  SearchStrings.specialties,
-                  SearchStrings.specialtyHint,
+                  context.l10n.commonSpecialties,
+                  context.l10n.commonSpecialtyHint,
                   o.specialties,
                 ),
                 _group(
                   _Group.clinic,
-                  SearchStrings.clinicGroup,
-                  SearchStrings.clinicHint,
+                  context.l10n.commonClinic,
+                  context.l10n.commonClinicHint,
                   o.clinics,
                 ),
                 _group(
                   _Group.service,
-                  SearchStrings.services,
-                  SearchStrings.serviceHint,
+                  context.l10n.commonServices,
+                  context.l10n.commonServiceHint,
                   o.services,
                 ),
                 _group(
                   _Group.insurance,
-                  SearchStrings.insurance,
-                  SearchStrings.insuranceHint,
+                  context.l10n.commonInsurance2,
+                  context.l10n.searchInsuranceHint,
                   o.insurers,
                 ),
                 Padding(
@@ -190,18 +190,18 @@ class _SearchFilterBodyState extends State<_SearchFilterBody> {
                   child: Row(
                     spacing: AppSpacing.s8,
                     children: [
-                      _gender(DoctorGender.male, SearchStrings.male),
-                      _gender(DoctorGender.female, SearchStrings.female),
+                      _gender(DoctorGender.male, context.l10n.searchDoctor),
+                      _gender(DoctorGender.female, context.l10n.searchFemale),
                     ],
                   ),
                 ),
                 _switch(
-                  SearchStrings.emergency,
+                  context.l10n.commonEmergency,
                   _draft.emergency,
                   (v) => setState(() => _draft = _draft.copyWith(emergency: v)),
                 ),
                 _switch(
-                  SearchStrings.discounts,
+                  context.l10n.commonDiscounts,
                   _draft.discounts,
                   (v) => setState(() => _draft = _draft.copyWith(discounts: v)),
                 ),
@@ -210,7 +210,7 @@ class _SearchFilterBodyState extends State<_SearchFilterBody> {
           ),
         ),
         AppButton(
-          HomeStrings.showResults(widget.countFor(_draft)),
+          context.l10n.homeShowResults(context.digits(widget.countFor(_draft))),
           onPressed: () => Navigator.pop(context, _draft),
         ),
       ],

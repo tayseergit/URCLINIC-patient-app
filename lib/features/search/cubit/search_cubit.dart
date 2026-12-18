@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../data/models/home_feed.dart';
 import '../../../data/repositories/clinic_repository.dart';
 
@@ -67,42 +66,65 @@ class SearchCubit extends Cubit<SearchState> {
   }
 
   /// Removes one chip (C1-Chips "إزالة …").
-  Future<void> removeChip(String label) {
+  Future<void> removeChip(SearchChip chip) {
     final f = state.filter;
+    final v = chip.value;
     return applyFilter(
       SearchFilter(
-        specialties: {...f.specialties}..remove(label),
-        clinics: {...f.clinics}..remove(label),
-        services: {...f.services}..remove(label),
-        insurers: {...f.insurers}..remove(label),
-        gender: chipLabel(f.gender) == label ? null : f.gender,
-        emergency: f.emergency && label != emergencyLabel,
-        discounts: f.discounts && label != discountsLabel,
+        specialties: chip.kind == SearchChipKind.specialty
+            ? ({...f.specialties}..remove(v))
+            : f.specialties,
+        clinics: chip.kind == SearchChipKind.clinic
+            ? ({...f.clinics}..remove(v))
+            : f.clinics,
+        services: chip.kind == SearchChipKind.service
+            ? ({...f.services}..remove(v))
+            : f.services,
+        insurers: chip.kind == SearchChipKind.insurer
+            ? ({...f.insurers}..remove(v))
+            : f.insurers,
+        gender: chip.kind == SearchChipKind.gender ? null : f.gender,
+        emergency: f.emergency && chip.kind != SearchChipKind.emergency,
+        discounts: f.discounts && chip.kind != SearchChipKind.discounts,
       ),
     );
   }
 
   int countFor(SearchFilter f) => _repo.searchCount(f);
 
-  static const emergencyLabel = SearchStrings.emergency;
-  static const discountsLabel = SearchStrings.discounts;
-  static String? chipLabel(DoctorGender? g) => switch (g) {
-    DoctorGender.male => SearchStrings.male,
-    DoctorGender.female => SearchStrings.female,
-    null => null,
-  };
-
-  /// Chips shown above the results, in the demo order.
-  List<String> get chips {
+  /// Chips shown above the results, in the demo order. Labels are resolved
+  /// in the view so they follow the app language.
+  List<SearchChip> get chips {
     final f = state.filter;
     return [
-      ...f.specialties,
-      ...f.clinics,
-      ...f.services,
-      ...f.insurers,
-      ?chipLabel(f.gender),
-      if (f.emergency) emergencyLabel,
-      if (f.discounts) discountsLabel,
+      for (final v in f.specialties) SearchChip(SearchChipKind.specialty, v),
+      for (final v in f.clinics) SearchChip(SearchChipKind.clinic, v),
+      for (final v in f.services) SearchChip(SearchChipKind.service, v),
+      for (final v in f.insurers) SearchChip(SearchChipKind.insurer, v),
+      if (f.gender != null) SearchChip(SearchChipKind.gender, f.gender!.name),
+      if (f.emergency) const SearchChip(SearchChipKind.emergency),
+      if (f.discounts) const SearchChip(SearchChipKind.discounts),
     ];
   }
+}
+
+enum SearchChipKind {
+  specialty,
+  clinic,
+  service,
+  insurer,
+  gender,
+  emergency,
+  discounts,
+}
+
+/// One removable chip. [value] is the data value (name, or gender name).
+class SearchChip extends Equatable {
+  const SearchChip(this.kind, [this.value]);
+
+  final SearchChipKind kind;
+  final String? value;
+
+  @override
+  List<Object?> get props => [kind, value];
 }

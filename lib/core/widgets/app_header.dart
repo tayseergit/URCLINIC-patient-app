@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../strings/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
 import 'app_icon.dart';
+import '../l10n/l10n.dart';
 
 /// Round icon button (`.up-ibtn`): 42px, blue-soft.
 class AppIconButton extends StatelessWidget {
@@ -98,7 +98,7 @@ class AppHeader extends StatelessWidget {
           if (showBack)
             AppIconButton(
               icon: AppIcons.back,
-              semanticLabel: AppStrings.back,
+              semanticLabel: context.l10n.commonBack,
               onTap: onBack ?? () => Navigator.of(context).maybePop(),
             ),
           Expanded(child: Text(title, style: AppText.header)),

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -14,6 +13,7 @@ import '../../../core/widgets/app_pickers.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/doctor.dart';
 import '../../../data/repositories/clinic_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 class DoctorCubit extends Cubit<Doctor?> {
   DoctorCubit(ClinicRepository repo, String id) : super(null) {
@@ -36,7 +36,7 @@ class DoctorScreen extends StatelessWidget {
         builder: (context, d) => Scaffold(
           bottomNavigationBar: AppBottomBar(
             child: AppButton(
-              BookingStrings.bookAppointmentNow,
+              context.l10n.bookingBookAppointmentNow,
               onPressed: () => context.push(
                 '${AppRoutes.booking}?doctor=$doctorId'
                 '&dept=${Uri.encodeComponent(department ?? d?.specialty ?? '')}',
@@ -50,7 +50,7 @@ class DoctorScreen extends StatelessWidget {
                 : ListView(
                     padding: const EdgeInsets.all(AppSpacing.s16),
                     children: [
-                      const AppHeader(title: BookingStrings.doctorDetails),
+                      AppHeader(title: context.l10n.bookingDoctorDetails),
                       const SizedBox(height: AppSpacing.s16),
                       Column(
                         spacing: AppSpacing.s8,
@@ -67,8 +67,8 @@ class DoctorScreen extends StatelessWidget {
                             ),
                           ),
                           if (d.hasInstagram)
-                            const AppButton(
-                              BookingStrings.instagram,
+                            AppButton(
+                              context.l10n.bookingInstagram,
                               small: true,
                               expand: false,
                               variant: AppButtonVariant.soft,
@@ -77,11 +77,11 @@ class DoctorScreen extends StatelessWidget {
                         ],
                       ),
                       if (d.about != null)
-                        _section(BookingStrings.aboutMe, d.about!),
-                      _section(BookingStrings.specialty, d.specialty),
+                        _section(context.l10n.bookingAboutMe, d.about!),
+                      _section(context.l10n.commonSpecialty, d.specialty),
                       if (d.qualifications.isNotEmpty)
                         _section(
-                          BookingStrings.qualification,
+                          context.l10n.bookingQualification,
                           d.qualifications.join('\n'),
                         ),
                     ],

@@ -1,6 +1,6 @@
-import '../entities/account.dart';
-import '../entities/register_params.dart';
-import '../entities/verification_challenge.dart';
+import '../models/account.dart';
+import '../models/register_params.dart';
+import '../models/verification_challenge.dart';
 
 /// All methods throw Failure on error.
 abstract class AuthRepository {

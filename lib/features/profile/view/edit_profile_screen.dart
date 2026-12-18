@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -13,6 +12,7 @@ import '../../../core/widgets/app_pickers.dart';
 import '../../../data/models/patient.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// H2 edit profile, prefilled. No validation; "تحديث" returns to H1.
 class EditProfileScreen extends StatelessWidget {
@@ -26,7 +26,7 @@ class EditProfileScreen extends StatelessWidget {
         builder: (context, p) => Scaffold(
           bottomNavigationBar: AppBottomBar(
             child: AppButton(
-              ProfileStrings.update,
+              context.l10n.profileUpdate,
               onPressed: () => context.pop(),
             ),
           ),
@@ -71,18 +71,18 @@ class _FormState extends State<_Form> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.s16),
       children: [
-        const AppHeader(title: ProfileStrings.editProfile),
+        AppHeader(title: context.l10n.profileEditProfile),
         const SizedBox(height: AppSpacing.s24),
         _group([
-          _text(AppStrings.firstName, p.firstName),
-          _text(AppStrings.secondName, p.secondName),
-          _text(AppStrings.lastName, p.lastName),
+          _text(context.l10n.commonFirstName, p.firstName),
+          _text(context.l10n.commonSecondName, p.secondName),
+          _text(context.l10n.commonLastName, p.lastName),
         ]),
         const SizedBox(height: AppSpacing.s24),
         _group([
-          _text(AppStrings.email, p.email, ltr: true),
+          _text(context.l10n.commonEmail, p.email, ltr: true),
           AppField(
-            label: AppStrings.phone,
+            label: context.l10n.commonPhone,
             required: true,
             child: AppPhoneField(initialValue: p.phone),
           ),
@@ -90,7 +90,7 @@ class _FormState extends State<_Form> {
         const SizedBox(height: AppSpacing.s24),
         _group([
           AppField(
-            label: AppStrings.birthDate,
+            label: context.l10n.commonBirthDate,
             required: true,
             child: AppDateField(
               value: _birth,
@@ -98,7 +98,7 @@ class _FormState extends State<_Form> {
             ),
           ),
           AppField(
-            label: AppStrings.gender,
+            label: context.l10n.commonGender,
             required: true,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
@@ -106,9 +106,9 @@ class _FormState extends State<_Form> {
                 full: false,
                 selected: _gender,
                 onChanged: (g) => setState(() => _gender = g),
-                options: const [
-                  (Gender.male, AppStrings.male),
-                  (Gender.female, AppStrings.female),
+                options: [
+                  (Gender.male, context.l10n.commonMale),
+                  (Gender.female, context.l10n.commonFemale),
                 ],
               ),
             ),

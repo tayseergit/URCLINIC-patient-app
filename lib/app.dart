@@ -5,8 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:urclinic_patient_app/data/repositories/api_appointment_repository.dart';
 import 'package:urclinic_patient_app/data/repositories/home_repository.dart';
-import 'package:urclinic_patient_app/data/repositories/most_searched_repository.dart';
 
+import 'core/l10n/l10n.dart';
 import 'core/locale/app_locale_cubit.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
@@ -20,10 +20,10 @@ import 'data/repositories/clinic_repository.dart';
 import 'data/repositories/notification_repository.dart';
 import 'data/repositories/profile_repository.dart';
 
-import 'features/auth/data/datasources/auth_remote_datasource.dart';
-import 'features/auth/data/repositories/auth_repository_impl.dart';
+import 'data/datasources/auth_remote_datasource.dart';
+import 'data/repositories/auth_repository_impl.dart';
 import 'features/auth/cubit/auth_session_cubit.dart';
-import 'features/auth/domain/repositories/auth_repository.dart';
+import 'data/repositories/auth_repository.dart';
 
 class UrclinicPatientApp extends StatelessWidget {
   const UrclinicPatientApp({super.key, required this.localeCubit});
@@ -33,7 +33,7 @@ class UrclinicPatientApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
-           providers: [
+      providers: [
         RepositoryProvider<TokenStorage>(create: (_) => TokenStorage()),
         RepositoryProvider<LocaleStorage>(create: (_) => LocaleStorage()),
         RepositoryProvider<ApiClient>(
@@ -57,10 +57,6 @@ class UrclinicPatientApp extends StatelessWidget {
         RepositoryProvider<HomeRepository>(
           create: (context) => HomeRepository(context.read<ApiClient>().dio),
         ),
-        RepositoryProvider<MostSearchedRepository>(
-          create: (context) =>
-              MostSearchedRepository(context.read<ApiClient>().dio),
-        ),
         RepositoryProvider<AppointmentRepository>(
           create: (context) =>
               ApiAppointmentRepository(context.read<ApiClient>().dio),
@@ -76,7 +72,8 @@ class UrclinicPatientApp extends StatelessWidget {
         RepositoryProvider<ProfileRepository>(
           create: (_) => MockProfileRepository(),
         ),
-      ],  child: MultiBlocProvider(
+      ],
+      child: MultiBlocProvider(
         providers: [
           BlocProvider<AppLocaleCubit>.value(value: localeCubit),
           BlocProvider<AuthSessionCubit>(
@@ -101,13 +98,14 @@ class _LocalizedApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AppLocaleCubit, Locale>(
       builder: (context, locale) => MaterialApp.router(
-        title: context.read<AppLocaleCubit>().text('common.appName'),
+        onGenerateTitle: (context) => context.l10n.commonAppName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         routerConfig: appRouter,
         locale: locale,
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: const [
+          AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,

@@ -1,4 +1,4 @@
-import '../domain/entities/verification_challenge.dart';
+import '../../../data/models/verification_challenge.dart';
 
 class OtpRouteArgs {
   const OtpRouteArgs({required this.phone, required this.challenge});

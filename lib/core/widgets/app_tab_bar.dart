@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../strings/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
 import 'app_icon.dart';
+import '../l10n/l10n.dart';
 
 /// Floating pill tab bar (`.up-tabs`): 16px from the bottom and sides.
 class AppTabBar extends StatelessWidget {
@@ -13,14 +13,15 @@ class AppTabBar extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
 
-  static const _items = [
-    (AppIcons.home, AppStrings.tabHome),
-    (AppIcons.calendar, AppStrings.tabAppointments),
-    (AppIcons.user, AppStrings.tabProfile),
+  List<(String, String)> _items(BuildContext context) => [
+    (AppIcons.home, context.l10n.commonTabHome),
+    (AppIcons.calendar, context.l10n.commonTabAppointments),
+    (AppIcons.user, context.l10n.commonTabProfile),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final items = _items(context);
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.all(AppSpacing.s16),
@@ -34,8 +35,8 @@ class AppTabBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            for (var i = 0; i < _items.length; i++)
-              Expanded(child: _tab(i, _items[i].$1, _items[i].$2)),
+            for (var i = 0; i < items.length; i++)
+              Expanded(child: _tab(i, items[i].$1, items[i].$2)),
           ],
         ),
       ),

@@ -8,6 +8,8 @@ import '../../../data/models/clinic.dart';
 import '../../../data/models/home_feed.dart';
 import '../../../data/repositories/clinic_repository.dart';
 
+enum HomeStatus { loading, ready, failure }
+
 /// B2 sort options.
 enum HomeSort { az, za, nearest, discounts }
 
@@ -54,9 +56,14 @@ class HomeState extends Equatable {
     this.filter = const HomeFilter(),
     this.sort = HomeSort.az,
     this.insuranceCompanies = const [],
+    this.status = HomeStatus.loading,
   });
 
   final HomeFeed? feed;
+  final HomeStatus status;
+
+  /// First load still running: the screen shows the skeleton.
+  bool get isLoading => status == HomeStatus.loading && feed == null;
 
   /// Options of "يقبل التأمين" in the filter.
   final List<String> insuranceCompanies;
@@ -87,15 +94,17 @@ class HomeState extends Equatable {
     HomeFilter? filter,
     HomeSort? sort,
     List<String>? insuranceCompanies,
+    HomeStatus? status,
   }) => HomeState(
     feed: feed ?? this.feed,
     filter: filter ?? this.filter,
     sort: sort ?? this.sort,
     insuranceCompanies: insuranceCompanies ?? this.insuranceCompanies,
+    status: status ?? this.status,
   );
 
   @override
-  List<Object?> get props => [feed, filter, sort, insuranceCompanies];
+  List<Object?> get props => [feed, filter, sort, insuranceCompanies, status];
 }
 
 /// B1 home + B2 sort + B3 filter.
@@ -107,49 +116,61 @@ class HomeCubit extends Cubit<HomeState> {
   final ClinicRepository _clinics;
   final HomeRepository _adverts;
 
+  /// One GET /branches feeds banners, offers, "الأكثر بحثاً" and clinics.
+  /// Pull-to-refresh keeps the current content and updates it silently.
   Future<void> load() async {
-    final feed = await _clinics.homeFeed();
+    final base = await _clinics.homeFeed();
     final insurers = await _clinics.insuranceCompanies();
-    if (isClosed) return;
 
-    if (state.feed == null) {
-      emit(
-        state.copyWith(
-          feed: feed.withRemote(
-            banners: const [],
-            offers: const [],
-            clinics: const [],
-          ),
-          insuranceCompanies: insurers,
-        ),
-      );
-    }
-
+    HomeRemote? remote;
     try {
-      final data = await _adverts.fetchHome();
-      if (isClosed) return;
-      final banners = [
-        for (final a in data.adverts)
-          if (a.type == 'banner')
-            HomeBanner(
-              clinicId: '${a.branchId}',
-              clinicLabel: '',
-              imageUrl: a.imageUrl,
-            ),
-      ];
-      emit(
-        state.copyWith(
-          feed: state.feed!.withRemote(
-            banners: banners,
-            offers: data.offers,
-            clinics: data.clinics,
-          ),
-        ),
-      );
+      remote = await _adverts.fetchHome();
     } catch (e, s) {
       // Not addError(): in debug Bloc rethrows it as an uncaught error.
       developer.log('Home load failed', error: e, stackTrace: s);
     }
+    if (isClosed) return;
+
+    final current =
+        state.feed ??
+        base.withRemote(
+          banners: const [],
+          offers: const [],
+          mostSearched: const [],
+          clinics: const [],
+        );
+
+    if (remote == null) {
+      emit(
+        state.copyWith(
+          feed: current,
+          insuranceCompanies: insurers,
+          status: HomeStatus.failure,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        feed: current.withRemote(
+          banners: [
+            for (final a in remote.adverts)
+              if (a.type == 'banner')
+                HomeBanner(
+                  clinicId: '${a.branchId}',
+                  clinicLabel: '',
+                  imageUrl: a.imageUrl,
+                ),
+          ],
+          offers: remote.offers,
+          mostSearched: remote.mostSearched,
+          clinics: remote.clinics,
+        ),
+        insuranceCompanies: insurers,
+        status: HomeStatus.ready,
+      ),
+    );
   }
 
   int countFor(HomeFilter f) =>

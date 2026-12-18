@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../strings/app_strings.dart';
-import '../strings/auth_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
 import '../utils/ar_date.dart';
+import 'app_field.dart';
 import 'app_icon.dart';
+import '../l10n/l10n.dart';
 
 /// Password input with show/hide eye (`.up-pw` + `.up-eye`).
 class AppPasswordField extends StatefulWidget {
@@ -32,7 +32,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
 
   @override
   Widget build(BuildContext context) {
-    final copy = AuthLocalizations.of(context);
+    final copy = context.l10n;
     return TextField(
       controller: widget.controller,
       obscureText: _obscure,
@@ -43,7 +43,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
         errorText: widget.errorText,
         suffixIcon: Semantics(
           button: true,
-          label: copy.showPassword,
+          label: copy.commonShowPassword,
           toggled: !_obscure,
           child: IconButton(
             onPressed: () => setState(() => _obscure = !_obscure),
@@ -66,21 +66,26 @@ class AppSelectField extends StatelessWidget {
     this.value,
     this.icon = AppIcons.calendar,
     this.onTap,
+    this.errorText,
   });
 
   final String placeholder;
   final String? value;
   final String icon;
   final VoidCallback? onTap;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(AppRadius.md);
-    return Material(
+    final select = Material(
       color: AppColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: r,
-        side: const BorderSide(color: AppColors.controlLine, width: 1.5),
+        side: BorderSide(
+          color: errorText == null ? AppColors.controlLine : AppColors.red,
+          width: 1.5,
+        ),
       ),
       child: InkWell(
         borderRadius: r,
@@ -105,6 +110,11 @@ class AppSelectField extends StatelessWidget {
         ),
       ),
     );
+    if (errorText == null) return select;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [select, AppErrorText(errorText!)],
+    );
   }
 }
 
@@ -114,17 +124,22 @@ class AppDateField extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
-    this.placeholder = AppStrings.pickDate,
+    this.placeholder,
+    this.errorText,
   });
 
   final DateTime? value;
   final ValueChanged<DateTime> onChanged;
-  final String placeholder;
+
+  /// Defaults to the localized "pick a date".
+  final String? placeholder;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
     return AppSelectField(
-      placeholder: placeholder,
+      placeholder: placeholder ?? context.l10n.commonPickDate,
+      errorText: errorText,
       value: value == null ? null : ArDate.date(value!),
       onTap: () async {
         final picked = await showDatePicker(

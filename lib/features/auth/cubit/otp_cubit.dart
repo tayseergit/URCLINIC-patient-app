@@ -4,9 +4,9 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failure.dart';
-import '../domain/entities/account.dart';
-import '../domain/entities/verification_challenge.dart';
-import '../domain/repositories/auth_repository.dart';
+import '../../../data/models/account.dart';
+import '../../../data/models/verification_challenge.dart';
+import '../../../data/repositories/auth_repository.dart';
 
 enum OtpStatus { idle, submitting, success, failure }
 
@@ -28,6 +28,9 @@ class OtpState extends Equatable {
   final Failure? failure;
 
   bool get isSubmitting => status == OtpStatus.submitting;
+
+  /// The server rejected the entered code (shown inline, not as a snackbar).
+  bool get codeRejected => failure?.code == 'invalid_code';
 
   OtpState copyWith({
     VerificationChallenge? challenge,

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -16,6 +15,8 @@ import '../../../data/models/home_feed.dart';
 import '../../../data/repositories/clinic_repository.dart';
 import '../cubit/search_cubit.dart';
 import '../widgets/search_filter_sheet.dart';
+import '../../../core/l10n/l10n.dart';
+import '../widgets/search_chip_label.dart';
 
 /// C1 search: before typing / results / chips, with the C2 filter sheet.
 class SearchScreen extends StatelessWidget {
@@ -137,13 +138,13 @@ class _SearchViewState extends State<_SearchView> {
                   children: [
                     AppIconButton(
                       icon: AppIcons.back,
-                      semanticLabel: AppStrings.back,
+                      semanticLabel: context.l10n.commonBack,
                       onTap: _back,
                     ),
                     Expanded(
                       child: AppSearchField(
                         controller: _controller,
-                        hint: SearchStrings.hint,
+                        hint: context.l10n.commonSearchHint,
                         autofocus: s.query.isEmpty && s.filter.isEmpty,
                         onChanged: cubit.setQuery,
                       ),
@@ -156,16 +157,18 @@ class _SearchViewState extends State<_SearchView> {
                   runSpacing: AppSpacing.s8,
                   children: [
                     AppChip(
-                      filterLabel(s.filter.count),
+                      filterLabel(context, s.filter.count),
                       leading: AppIcons.filter,
                       onTap: _filter,
                     ),
                     for (final c in cubit.chips)
                       AppChip(
-                        c,
+                        searchChipLabel(context, c),
                         on: true,
                         trailing: AppIcons.close,
-                        semanticLabel: SearchStrings.remove(c),
+                        semanticLabel: context.l10n.commonRemove(
+                          searchChipLabel(context, c),
+                        ),
                         onTap: () => cubit.removeChip(c),
                       ),
                   ],
@@ -222,7 +225,7 @@ class _Idle extends StatelessWidget {
             ),
           ),
           Text(
-            SearchStrings.emptyTitle,
+            context.l10n.searchEmptyTitle,
             textAlign: TextAlign.center,
             style: AppText.body.copyWith(
               fontSize: 17,
@@ -231,7 +234,7 @@ class _Idle extends StatelessWidget {
             ),
           ),
           Text(
-            SearchStrings.emptyHint,
+            context.l10n.searchEmptyHint,
             textAlign: TextAlign.center,
             style: AppText.body.copyWith(
               fontSize: 13.5,
@@ -256,25 +259,25 @@ class _ResultRow extends StatelessWidget {
     final r = result;
     final (tag, icon, round, iconBg) = switch (r.type) {
       SearchResultType.doctor => (
-        SearchStrings.doctor,
+        context.l10n.searchDoctor,
         AppIcons.user,
         true,
         false,
       ),
       SearchResultType.clinic => (
-        SearchStrings.clinic,
+        context.l10n.searchClinic,
         AppIcons.tooth,
         false,
         false,
       ),
       SearchResultType.specialty => (
-        SearchStrings.specialty,
+        context.l10n.searchSpecialty,
         AppIcons.stethoscope,
         false,
         true,
       ),
       SearchResultType.service => (
-        SearchStrings.service,
+        context.l10n.searchService,
         AppIcons.stethoscope,
         false,
         true,

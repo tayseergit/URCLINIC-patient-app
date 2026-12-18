@@ -1,12 +1,11 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failure.dart';
-import '../domain/entities/register_params.dart';
-import '../domain/entities/verification_challenge.dart';
-import '../domain/repositories/auth_repository.dart';
+import '../../../data/models/register_params.dart';
+import '../../../data/models/verification_challenge.dart';
+import '../../../data/repositories/auth_repository.dart';
 import 'signup_validator.dart';
 
 enum SignupStatus { initial, submitting, success, failure }
@@ -26,7 +25,7 @@ class SignupState extends Equatable {
   final Gender? gender;
   final bool agreed;
   final SignupStatus status;
-  final Map<SignupField, String> errors;
+  final Map<SignupField, SignupIssue> errors;
   final VerificationChallenge? challenge;
   final Failure? failure;
 
@@ -37,7 +36,7 @@ class SignupState extends Equatable {
     Gender? gender,
     bool? agreed,
     SignupStatus? status,
-    Map<SignupField, String>? errors,
+    Map<SignupField, SignupIssue>? errors,
     VerificationChallenge? challenge,
     Failure? failure,
     bool clearFailure = false,
@@ -88,9 +87,8 @@ class SignupCubit extends Cubit<SignupState> {
     state.copyWith(gender: gender, errors: _without(SignupField.gender)),
   );
 
-  void setAgreed(bool value) => emit(
-    state.copyWith(agreed: value, errors: _without(SignupField.terms)),
-  );
+  void setAgreed(bool value) =>
+      emit(state.copyWith(agreed: value, errors: _without(SignupField.terms)));
 
   Future<void> submit() async {
     if (state.isSubmitting) return;
@@ -114,12 +112,12 @@ class SignupCubit extends Cubit<SignupState> {
       emit(state.copyWith(status: SignupStatus.success, challenge: challenge));
     } on Failure catch (failure) {
       _fail(failure);
-    } catch (error, stackTrace) {
+    } catch (_) {
       _fail(const Failure(code: 'unknown'));
     }
   }
 
-  Map<SignupField, String> _validate() => SignupValidator.validate(
+  Map<SignupField, SignupIssue> _validate() => SignupValidator.validate(
     firstName: firstName.text,
     middleName: middleName.text,
     familyName: familyName.text,
@@ -132,7 +130,7 @@ class SignupCubit extends Cubit<SignupState> {
     agreed: state.agreed,
   );
 
-  Map<SignupField, String> _without(SignupField field) =>
+  Map<SignupField, SignupIssue> _without(SignupField field) =>
       Map.of(state.errors)..remove(field);
 
   RegisterParams _buildParams() => RegisterParams(

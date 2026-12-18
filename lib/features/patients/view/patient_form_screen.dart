@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -17,6 +16,7 @@ import '../../../core/widgets/app_pickers.dart';
 import '../../../data/models/patient.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../cubit/patient_form_cubit.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// H5 "إضافة مريض" (from H4, E3 booking or F1 emergency) and H6
 /// "بيانات المريض". No validation; "حفظ" and back return to the screen
@@ -38,7 +38,7 @@ class PatientFormScreen extends StatelessWidget {
         builder: (context, s) => Scaffold(
           bottomNavigationBar: AppBottomBar(
             child: AppButton(
-              ProfileStrings.save,
+              context.l10n.profileSave,
               onPressed: () => context.pop(),
             ),
           ),
@@ -70,7 +70,7 @@ class _Form extends StatelessWidget {
     final cubit = context.read<PatientFormCubit>();
     final source = await showPickSourceSheet(
       context,
-      title: PickerStrings.addFiles,
+      title: context.l10n.pickerAddFiles,
     );
     if (source != null) cubit.addFiles();
   }
@@ -84,19 +84,19 @@ class _Form extends StatelessWidget {
       children: [
         AppHeader(
           title: editing
-              ? ProfileStrings.patientData
-              : ProfileStrings.addPatient,
+              ? context.l10n.profilePatientData
+              : context.l10n.profileAddPatient,
         ),
         const SizedBox(height: AppSpacing.s16),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.s16,
           children: [
-            _text(AppStrings.firstName, d?.firstName),
-            _text(AppStrings.secondName, d?.secondName),
-            _text(AppStrings.lastName, d?.lastName),
+            _text(context.l10n.commonFirstName, d?.firstName),
+            _text(context.l10n.commonSecondName, d?.secondName),
+            _text(context.l10n.commonLastName, d?.lastName),
             AppField(
-              label: AppStrings.birthDate,
+              label: context.l10n.commonBirthDate,
               required: true,
               child: AppDateField(
                 value: state.birthDate,
@@ -104,7 +104,7 @@ class _Form extends StatelessWidget {
               ),
             ),
             AppField(
-              label: AppStrings.gender,
+              label: context.l10n.commonGender,
               required: true,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -112,19 +112,19 @@ class _Form extends StatelessWidget {
                   full: false,
                   selected: state.gender,
                   onChanged: cubit.setGender,
-                  options: const [
-                    (Gender.male, AppStrings.male),
-                    (Gender.female, AppStrings.female),
+                  options: [
+                    (Gender.male, context.l10n.commonMale),
+                    (Gender.female, context.l10n.commonFemale),
                   ],
                 ),
               ),
             ),
             AppField(
-              label: ProfileStrings.relation,
+              label: context.l10n.profileRelation,
               required: true,
               child: Builder(
                 builder: (anchor) => AppSelectField(
-                  placeholder: ProfileStrings.choose,
+                  placeholder: context.l10n.profileChoose,
                   value: state.relation,
                   icon: AppIcons.chevronDown,
                   onTap: () async {
@@ -139,7 +139,7 @@ class _Form extends StatelessWidget {
               ),
             ),
             AppField(
-              label: ProfileStrings.contact,
+              label: context.l10n.profileContact,
               child: AppPhoneField(initialValue: d?.phone),
             ),
             Column(
@@ -147,7 +147,7 @@ class _Form extends StatelessWidget {
               spacing: AppSpacing.s8,
               children: [
                 Text(
-                  ProfileStrings.medicalFiles,
+                  context.l10n.profileMedicalFiles,
                   style: AppText.body.copyWith(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w500,
@@ -157,7 +157,7 @@ class _Form extends StatelessWidget {
                 for (final f in state.files)
                   AppFileChip(name: f, onRemove: () => cubit.removeFile(f)),
                 AppAddButton(
-                  PickerStrings.addFiles,
+                  context.l10n.pickerAddFiles,
                   onPressed: () => _pickFiles(context),
                 ),
               ],

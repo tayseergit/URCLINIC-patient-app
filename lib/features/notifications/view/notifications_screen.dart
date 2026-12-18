@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -11,6 +10,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../data/models/app_notification.dart';
 import '../../../data/repositories/notification_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// G4 notifications + "اقرأ الكل".
 class NotificationsCubit extends Cubit<List<AppNotification>> {
@@ -54,9 +54,9 @@ class NotificationsScreen extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.s16),
               children: [
                 AppHeader(
-                  title: NotificationsStrings.title,
+                  title: context.l10n.commonNotifications,
                   trailing: AppLink(
-                    NotificationsStrings.readAll,
+                    context.l10n.notificationsReadAll,
                     onTap: context.read<NotificationsCubit>().markAllRead,
                   ),
                 ),

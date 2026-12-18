@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/error/failure.dart';
-import '../domain/entities/account.dart';
+import '../../../data/models/account.dart';
 
 enum LoginStatus { idle, submitting, success, failure }
 

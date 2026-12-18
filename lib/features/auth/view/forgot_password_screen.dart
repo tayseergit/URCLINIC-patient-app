@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:urclinic_patient_app/features/auth/widgets/auth_switch_line.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/locale/app_locale_cubit.dart';
-import '../../../core/strings/auth_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -13,9 +11,10 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_field.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_inputs.dart';
-import '../domain/repositories/auth_repository.dart';
+import '../../../data/repositories/auth_repository.dart';
 import '../cubit/forgot_password_cubit.dart';
 import '../widgets/auth_widgets.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// A7-Email (enter email) and A7-Sent ([sentTo] set: confirmation).
 class ForgotPasswordScreen extends StatelessWidget {
@@ -72,7 +71,7 @@ class _ForgotViewState extends State<_ForgotView> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(context.read<AppLocaleCubit>().text(failure.localizationKey)),
+          content: Text(failure.message(context.l10n)),
           backgroundColor: AppColors.red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -81,7 +80,7 @@ class _ForgotViewState extends State<_ForgotView> {
 
   @override
   Widget build(BuildContext context) {
-    final copy = AuthLocalizations.of(context);
+    final copy = context.l10n;
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -96,13 +95,13 @@ class _ForgotViewState extends State<_ForgotView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.s16,
                 children: [
-                  Text(copy.forgotTitle, style: AppText.h2),
+                  Text(copy.authForgotTitle, style: AppText.h2),
                   AppField(
-                    label: copy.email,
+                    label: copy.authEmail,
                     required: true,
                     child: AppTextField(
                       controller: _email,
-                      hint: copy.email,
+                      hint: copy.authEmail,
                       keyboardType: TextInputType.emailAddress,
                       ltr: true,
                     ),
@@ -111,19 +110,19 @@ class _ForgotViewState extends State<_ForgotView> {
                     AppAlert(
                       info: true,
                       icon: AppIcons.mail,
-                      text: copy.resetSent,
+                      text: copy.authResetSent,
                     )
                   else
                     BlocConsumer<ForgotPasswordCubit, ForgotPasswordState>(
                       listener: _onStateChanged,
                       builder: (context, state) => AppButton(
-                        copy.send,
+                        copy.authSend,
                         onPressed: _send,
                         disabled: state.isSubmitting,
                       ),
                     ),
                   AuthSwitchLine(
-                    action: copy.login,
+                    action: copy.authLogin,
                     onTap: () => context.go(AppRoutes.login),
                   ),
                 ],

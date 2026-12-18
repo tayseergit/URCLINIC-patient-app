@@ -31,7 +31,8 @@
 - **البداية:** A2-Login. A1-Splash تُضبط لاحقاً كـ native splash.
 
 ## قواعد التصميم
-- RTL، العربية فقط حالياً. كل النصوص في ملف واحد (`lib/core/strings/`) حتى تُضاف الإنجليزية لاحقاً.
+- RTL. كل النصوص في ملفي ARB فقط: `lib/l10n/app_ar.arb` (الأصل) و`lib/l10n/app_en.arb`، وتُستعمل بـ `context.l10n.<key>`. بعد أي تعديل: `flutter gen-l10n`. لا تكتب نصاً داخل الشاشات. الإنجليزية تُضاف فقط من نصوص موجودة، وما ليس له إنجليزي يرجع للعربي تلقائياً.
+- قواعد المفاتيح والمراحل: [docs/LOCALIZATION_PLAN.md](docs/LOCALIZATION_PLAN.md).
 - النصوص منسوخة من الديمو حرفياً (لهجة خليجية).
 - الأرقام هندية (٠١٢٣). الهاتف والإيميل LTR.
 - البلد الكويت: هاتف 8 أرقام، ومناطق الكويت.
@@ -40,10 +41,18 @@
 - خلفية الصفحة `#f7f5f1`، والبطاقات بيضاء، واللون الأساسي `#0074ad`.
 - ارتفاع الحقول والأزرار 52، وأقل مساحة لمس 44، وارتفاع الشريط السفلي 68.
 
+## قواعد المعمارية (إلزامية)
+التفاصيل الكاملة في [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). الخلاصة:
+- **كل Repository و Model و DataSource في `lib/data/`** (`repositories/` و`models/` و`datasources/`). ممنوع `data/` أو `domain/` داخل أي feature.
+- **كل المنطق في الـ Cubit** (استدعاءات، تحميل، فلترة، ترتيب، حالات). الشاشة تعرض فقط.
+- **كل الودجات في `features/<feature>/widgets/`**. ملف `view/` يحوي الشاشة فقط.
+- أي شاشة تجلب بيانات: State فيها `status` + Skeleton shimmer أثناء التحميل. طلب شبكة واحد لكل بيانات.
+
 ## البنية
 ```
 lib/
-  core/      theme/ router/ strings/ widgets/ utils/
+  core/      theme/ router/ l10n/ widgets/ utils/
+  l10n/      app_ar.arb app_en.arb (+ ملفات gen-l10n المولّدة)
   data/      models/ mock/ repositories/
   features/<feature>/  cubit/ view/ widgets/
   (features: auth, home, offers, search, map, clinic, booking, emergency, appointments, notifications, profile, patients, settings)

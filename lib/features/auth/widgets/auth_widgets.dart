@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../core/strings/auth_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -11,6 +10,7 @@ import '../../../core/utils/arabic_digits.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Blue brand header (`.up-auth`): "URCLINIC" + tagline, optional back.
 class AuthHeader extends StatelessWidget {
@@ -21,7 +21,7 @@ class AuthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final copy = AuthLocalizations.of(context);
+    final copy = context.l10n;
     final top = MediaQuery.paddingOf(context).top;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -45,7 +45,7 @@ class AuthHeader extends StatelessWidget {
               spacing: AppSpacing.s6,
               children: [
                 Text(
-                  copy.brand,
+                  copy.commonAppName,
                   textDirection: TextDirection.ltr,
                   style: AppText.title.copyWith(
                     fontSize: 28,
@@ -55,7 +55,7 @@ class AuthHeader extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  tagline ?? copy.tagline,
+                  tagline ?? copy.authTagline,
                   style: AppText.body.copyWith(color: AppColors.onColor),
                 ),
               ],
@@ -67,7 +67,7 @@ class AuthHeader extends StatelessWidget {
               top: top + AppSpacing.s16,
               child: AppIconButton(
                 icon: AppIcons.back,
-                semanticLabel: copy.back,
+                semanticLabel: copy.commonBack,
                 onTap: onBack,
               ),
             ),
@@ -111,8 +111,8 @@ class SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final copy = AuthLocalizations.of(context);
-    final label = _isApple ? copy.appleLogin : copy.googleLogin;
+    final copy = context.l10n;
+    final label = _isApple ? copy.authAppleLogin : copy.authGoogleLogin;
     return Semantics(
       button: true,
       label: label,
@@ -174,7 +174,7 @@ class _AgreeTermsCheckboxState extends State<AgreeTermsCheckbox> {
 
   @override
   Widget build(BuildContext context) {
-    final copy = AuthLocalizations.of(context);
+    final copy = context.l10n;
     final link = AppText.body.copyWith(
       fontSize: 13.5,
       color: AppColors.blueInk,
@@ -186,11 +186,15 @@ class _AgreeTermsCheckboxState extends State<AgreeTermsCheckbox> {
       label: Text.rich(
         TextSpan(
           children: [
-            TextSpan(text: widget.agreePrefix ?? copy.agreePrefix),
-            TextSpan(text: widget.termsText ?? copy.terms, style: link, recognizer: _terms),
-            TextSpan(text: widget.andText ?? copy.and),
+            TextSpan(text: widget.agreePrefix ?? copy.authAgreePrefix),
             TextSpan(
-              text: widget.privacyText ?? copy.privacy,
+              text: widget.termsText ?? copy.commonTerms,
+              style: link,
+              recognizer: _terms,
+            ),
+            TextSpan(text: widget.andText ?? copy.authAnd),
+            TextSpan(
+              text: widget.privacyText ?? copy.commonPrivacy,
               style: link,
               recognizer: _privacy,
             ),
@@ -203,9 +207,21 @@ class _AgreeTermsCheckboxState extends State<AgreeTermsCheckbox> {
 
 /// Six OTP boxes (`.up-otp`), LTR.
 class OtpInput extends StatefulWidget {
-  const OtpInput({super.key, required this.onChanged, this.length = 6});
+  const OtpInput({
+    super.key,
+    required this.onChanged,
+    this.code = '',
+    this.hasError = false,
+    this.length = 6,
+  });
 
   final ValueChanged<String> onChanged;
+
+  /// Code held by the owner. Going from non-empty to empty clears the boxes.
+  final String code;
+
+  /// Red boxes after the server rejected the code.
+  final bool hasError;
   final int length;
 
   @override
@@ -220,6 +236,15 @@ class _OtpInputState extends State<OtpInput> {
   void initState() {
     super.initState();
     _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void didUpdateWidget(OtpInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Only a reset by the owner (e.g. after resend) clears the boxes; normal
+    // typing is never overwritten.
+    final wasReset = oldWidget.code.isNotEmpty && widget.code.isEmpty;
+    if (wasReset) _controller.clear();
   }
 
   @override
@@ -275,6 +300,7 @@ class _OtpInputState extends State<OtpInput> {
                               : code[i]
                         : '',
                     active: _focus.hasFocus && i == code.length,
+                    error: widget.hasError,
                     width: boxWidth,
                   ),
               ],
@@ -288,6 +314,7 @@ class _OtpInputState extends State<OtpInput> {
   Widget _box(
     String digit, {
     required bool active,
+    required bool error,
     required double width,
   }) {
     return Container(
@@ -298,7 +325,11 @@ class _OtpInputState extends State<OtpInput> {
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
-          color: active ? AppColors.blue : AppColors.controlLine,
+          color: error
+              ? AppColors.red
+              : active
+              ? AppColors.blue
+              : AppColors.controlLine,
           width: active ? 2 : 1.5,
         ),
       ),

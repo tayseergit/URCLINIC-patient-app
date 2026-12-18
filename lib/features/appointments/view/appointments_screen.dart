@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
@@ -14,6 +13,8 @@ import '../../../core/widgets/cards/appointment_card.dart';
 import '../../../data/models/appointment.dart';
 import '../../../data/repositories/appointment_repository.dart';
 import '../cubit/appointments_cubit.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/locale/app_locale_cubit.dart';
 
 /// G1 "مواعيدي" (tab root). "تواصل معنا" and tapping a card have no action
 /// in the demo; "إلغاء" opens G2.
@@ -28,7 +29,14 @@ class AppointmentsScreen extends StatelessWidget {
       key: ValueKey(tab),
       create: (c) =>
           AppointmentsCubit(c.read<AppointmentRepository>(), tab: tab),
-      child: const _AppointmentsView(),
+      child: BlocListener<AppLocaleCubit, Locale>(
+        listenWhen: (a, b) => a.languageCode != b.languageCode,
+        listener: (context, _) {
+          final cubit = context.read<AppointmentsCubit>();
+          cubit.selectTab(cubit.state.tab);
+        },
+        child: const _AppointmentsView(),
+      ),
     );
   }
 }
@@ -47,22 +55,22 @@ class _AppointmentsView extends StatelessWidget {
         spacing: AppSpacing.s10,
         children: [
           Text(
-            AppointmentsStrings.confirmCancel,
+            context.l10n.appointmentsConfirmCancel,
             textAlign: TextAlign.center,
             style: AppText.h2,
           ),
           Text(
-            AppointmentsStrings.apptNumber(a.number),
+            context.l10n.commonApptHash(context.digits(a.number)),
             textAlign: TextAlign.center,
             style: AppText.bodySoft,
           ),
           AppButton(
-            AppointmentsStrings.cancelAppointment,
+            context.l10n.appointmentsCancelAppointment,
             variant: AppButtonVariant.red,
             onPressed: () => Navigator.pop(ctx, true),
           ),
           AppButton(
-            AppointmentsStrings.back,
+            context.l10n.commonBack,
             variant: AppButtonVariant.ghost,
             onPressed: () => Navigator.pop(ctx, false),
           ),
@@ -72,8 +80,9 @@ class _AppointmentsView extends StatelessWidget {
     if (ok != true) return;
     final done = await cubit.cancel(a.number);
     if (done && context.mounted) {
-      showAppToast(context, AppointmentsStrings.cancelledToast);
-    }  }
+      showAppToast(context, context.l10n.appointmentsCancelledToast);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,8 +98,8 @@ class _AppointmentsView extends StatelessWidget {
               120,
             ),
             children: [
-              const AppHeader(
-                title: AppointmentsStrings.title,
+              AppHeader(
+                title: context.l10n.commonMyAppointments,
                 showBack: false,
               ),
               const SizedBox(height: AppSpacing.s12),
@@ -103,28 +112,34 @@ class _AppointmentsView extends StatelessWidget {
                       ? AppRoutes.appointments
                       : '${AppRoutes.appointments}?tab=${t.name}',
                 ),
-                options: const [
-                  (AppointmentsTab.upcoming, AppointmentsStrings.upcoming),
-                  (AppointmentsTab.completed, AppointmentsStrings.completed),
-                  (AppointmentsTab.cancelled, AppointmentsStrings.cancelled),
+                options: [
+                  (AppointmentsTab.upcoming, context.l10n.appointmentsUpcoming),
+                  (
+                    AppointmentsTab.completed,
+                    context.l10n.appointmentsCompleted,
+                  ),
+                  (
+                    AppointmentsTab.cancelled,
+                    context.l10n.appointmentsCancelled,
+                  ),
                 ],
               ),
               if (s.status == AppointmentsStatus.loading)
-  const Padding(
-    padding: EdgeInsets.only(top: AppSpacing.s24),
-    child: Center(child: CircularProgressIndicator()),
-  ),
-if (s.status == AppointmentsStatus.failure)
-  Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.s24),
-    child: Center(
-      child: AppButton(
-        'إعادة المحاولة',
-        onPressed: () =>
-            context.read<AppointmentsCubit>().selectTab(s.tab),
-      ),
-    ),
-  ),
+                const Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.s24),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              if (s.status == AppointmentsStatus.failure)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.s24),
+                  child: Center(
+                    child: AppButton(
+                      context.l10n.appointmentsRetry,
+                      onPressed: () =>
+                          context.read<AppointmentsCubit>().selectTab(s.tab),
+                    ),
+                  ),
+                ),
               for (final a in s.items) ...[
                 const SizedBox(height: AppSpacing.s12),
                 AppointmentCard(

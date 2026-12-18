@@ -1,16 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:urclinic_patient_app/core/l10n/l10n.dart';
+import 'package:urclinic_patient_app/core/locale/app_locale_cubit.dart';
+import 'package:urclinic_patient_app/core/storage/locale_storage.dart';
 import 'package:urclinic_patient_app/core/widgets/app_controls.dart';
 import 'package:urclinic_patient_app/data/repositories/profile_repository.dart';
 import 'package:urclinic_patient_app/features/settings/view/settings_screens.dart';
 
 Widget _app(Widget child) => RepositoryProvider<ProfileRepository>(
-      create: (_) => MockProfileRepository(),
-      child: MaterialApp(
-        home: Directionality(textDirection: TextDirection.rtl, child: child),
-      ),
-    );
+  create: (_) => MockProfileRepository(),
+  child: BlocProvider(
+    create: (_) => AppLocaleCubit(LocaleStorage()),
+    child: MaterialApp(
+      locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Directionality(textDirection: TextDirection.rtl, child: child),
+    ),
+  ),
+);
 
 void main() {
   testWidgets('I1: notifications on, toggles off (I1-NotifOff)', (t) async {
@@ -20,7 +29,13 @@ void main() {
     await t.tap(toggle);
     await t.pump();
     expect(t.widget<AppToggle>(toggle).value, isFalse);
-    for (final s in ['اللغة', 'العربية', 'English', 'تغيير كلمة المرور', 'حذف الحساب']) {
+    for (final s in [
+      'اللغة',
+      'العربية',
+      'English',
+      'تغيير كلمة المرور',
+      'حذف الحساب',
+    ]) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
   });

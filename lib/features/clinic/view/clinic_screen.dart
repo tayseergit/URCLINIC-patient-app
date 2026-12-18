@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -18,6 +17,7 @@ import '../../home/widgets/home_widgets.dart';
 import '../cubit/clinic_cubit.dart';
 import '../widgets/clinic_sheets.dart';
 import '../widgets/clinic_widgets.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// D1-Clinic (+ D2 hours, D3 address, D4 insurance sheets).
 class ClinicScreen extends StatelessWidget {
@@ -67,15 +67,17 @@ class _ClinicView extends StatelessWidget {
                 ],
                 if (state.offers.isNotEmpty) ...[
                   AppSectionHeader(
-                    ClinicStrings.offers,
-                    action: ClinicStrings.seeAllCount(state.offersTotal),
+                    context.l10n.commonOffers,
+                    action: context.l10n.clinicSeeAllCount(
+                      context.digits(state.offersTotal),
+                    ),
                     onAction: clinicOffers,
                   ),
                   const SizedBox(height: AppSpacing.s10),
                   _OffersPager(state: state, onTap: clinicOffers),
                   const SizedBox(height: AppSpacing.s24),
                 ],
-                Text(ClinicStrings.departments, style: AppText.h2),
+                Text(context.l10n.clinicDepartments, style: AppText.h2),
                 const SizedBox(height: AppSpacing.s10),
                 for (final d in clinic.departments) ...[
                   DepartmentCard(
@@ -134,30 +136,30 @@ class _ClinicView extends StatelessWidget {
         Row(
           spacing: AppSpacing.s8,
           children: [
-            const Expanded(
+            Expanded(
               child: ClinicAction(
                 icon: AppIcons.phoneFill,
-                label: ClinicStrings.call,
+                label: context.l10n.clinicCall,
               ),
             ),
             Expanded(
               child: ClinicAction(
                 icon: AppIcons.pinFill,
-                label: ClinicStrings.address,
+                label: context.l10n.commonAddress,
                 onTap: () => showAddressSheet(context, clinic),
               ),
             ),
             Expanded(
               child: ClinicAction(
                 icon: AppIcons.clockFill,
-                label: ClinicStrings.hours,
+                label: context.l10n.clinicHours,
                 onTap: () => showHoursSheet(context, clinic),
               ),
             ),
             Expanded(
               child: ClinicAction(
                 icon: AppIcons.shield,
-                label: ClinicStrings.insurance,
+                label: context.l10n.commonInsurance2,
                 onTap: () => showInsuranceSheet(context, clinic),
               ),
             ),

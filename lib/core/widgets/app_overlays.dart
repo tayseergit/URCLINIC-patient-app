@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../strings/app_strings.dart';
-
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
 import 'app_icon.dart';
+import '../l10n/l10n.dart';
 
 /// Opens a bottom sheet styled as `.up-sheet` with a title and close (x),
 /// or a custom [trailing] (e.g. "مسح") instead of the close button.
@@ -61,7 +60,7 @@ class AppCloseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: WidgetStrings.close,
+      label: context.l10n.widgetClose,
       child: Material(
         color: AppColors.page,
         shape: const CircleBorder(),

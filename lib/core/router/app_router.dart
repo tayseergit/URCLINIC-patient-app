@@ -31,9 +31,9 @@ import '../../features/profile/view/medical_screen.dart';
 import '../../features/profile/view/profile_screen.dart';
 import '../../features/search/view/search_screen.dart';
 import '../../features/settings/view/settings_screens.dart';
-import '../strings/app_strings.dart';
 import '../widgets/app_tab_bar.dart';
 import 'app_routes.dart';
+import '../l10n/l10n.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -145,8 +145,8 @@ final _screens = <String, GoRouterWidgetBuilder>{
   AppRoutes.changePassword: (_, _) => const ChangePasswordScreen(),
   AppRoutes.pendingDeletion: (_, _) => const PendingDeletionScreen(),
   AppRoutes.about: (_, _) => const AboutScreen(),
-  AppRoutes.content: (_, s) => ContentScreen(
-    title: s.uri.queryParameters['title'] ?? SettingsStrings.privacy,
+  AppRoutes.content: (context, s) => ContentScreen(
+    title: s.uri.queryParameters['title'] ?? context.l10n.commonPrivacy,
   ),
 };
 

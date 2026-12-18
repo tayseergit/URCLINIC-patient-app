@@ -1,14 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
+import 'package:urclinic_patient_app/data/mock/mock_data.dart';
+import 'package:urclinic_patient_app/data/models/advert.dart';
+import 'package:urclinic_patient_app/data/models/clinic.dart';
 import 'package:urclinic_patient_app/data/repositories/clinic_repository.dart';
+import 'package:urclinic_patient_app/data/repositories/home_repository.dart';
 import 'package:urclinic_patient_app/features/home/cubit/home_cubit.dart';
 import 'package:urclinic_patient_app/features/offers/cubit/offers_cubit.dart';
+
+/// Returns the demo clinics so the counts below stay checkable.
+class _FakeHomeRepository extends HomeRepository {
+  _FakeHomeRepository() : super(Dio());
+
+  @override
+  Future<HomeRemote> fetchHome() async => (
+    adverts: const <Advert>[],
+    offers: MockData.homeFeed.offers,
+    clinics: MockData.homeFeed.clinics,
+    mostSearched: const <Clinic>[],
+  );
+}
 
 /// Counts must match the numbers printed in the demo.
 void main() {
   final repo = MockClinicRepository();
 
   test('B3: "عرض النتائج (٥)" empty, "(٢)" emergency + discounts', () async {
-    final cubit = HomeCubit(repo);
+    final cubit = HomeCubit(repo, _FakeHomeRepository());
     await cubit.load();
     expect(cubit.countFor(const HomeFilter()), 5);
     expect(
@@ -27,16 +45,22 @@ void main() {
       1,
     );
     expect(
-      cubit.countFor(const OffersFilter(
-        specialties: {'تقويم الأسنان'},
-        services: {'تنظيف الأسنان'},
-      )),
+      cubit.countFor(
+        const OffersFilter(
+          specialties: {'تقويم الأسنان'},
+          services: {'تنظيف الأسنان'},
+        ),
+      ),
       2,
     );
   });
 
   test('B4-Offers-FromClinic: 3 offers, "فلتر (١)"', () async {
-    final cubit = OffersCubit(repo, clinicId: 'c1', clinicName: 'عيادة تجريبية ١');
+    final cubit = OffersCubit(
+      repo,
+      clinicId: 'c1',
+      clinicName: 'عيادة تجريبية ١',
+    );
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
     expect(cubit.state.offers.length, 3);

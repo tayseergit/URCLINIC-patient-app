@@ -1,0 +1,125 @@
+{
+  "@@locale": "en",
+  "commonAppName": "URCLINIC",
+  "commonBack": "Back",
+  "commonShowPassword": "Show password",
+  "commonPickDate": "Choose a date",
+  "commonMale": "Male",
+  "commonFemale": "Female",
+  "commonFirstName": "First name",
+  "commonLastName": "Family name",
+  "commonEmail": "Email",
+  "commonPhone": "Phone number",
+  "commonBirthDate": "Date of birth",
+  "commonGender": "Gender",
+  "commonPassword": "Password",
+  "authTagline": "Your clinic, in your hands",
+  "authEmail": "Email",
+  "authCivilId": "Civil ID",
+  "authMiddleName": "Middle name",
+  "authEmailRequired": "Enter your email",
+  "authEmailInvalid": "Enter a valid email address",
+  "authPasswordRequired": "Enter your password",
+  "authCivilIdInvalid": "Enter a valid 12-digit Civil ID",
+  "authFieldRequired": "This field is required",
+  "authPhoneInvalid": "Enter a valid phone number",
+  "authPasswordTooShort": "Password must be at least 8 characters",
+  "authTermsRequired": "You must accept the terms and conditions",
+  "commonRequiredFields": "Complete all required fields",
+  "authLogin": "Log in",
+  "authLoggingIn": "Signing in…",
+  "authCreateAccount": "Create account",
+  "authCreatingAccount": "Creating account…",
+  "authForgotPassword": "Forgot password?",
+  "authNotMember": "Not a member?",
+  "authHaveAccount": "Already have an account?",
+  "authRestoreTitle": "Restore account",
+  "authRestoreBody": "This account is pending deletion. Would you like to restore it?",
+  "authLater": "Later",
+  "authAppleLogin": "Continue with Apple",
+  "authGoogleLogin": "Continue with Google",
+  "authAgreePrefix": "I agree to the ",
+  "commonTerms": "Terms and Conditions",
+  "authAnd": " and ",
+  "commonPrivacy": "Privacy Policy",
+  "authOtpTitle": "Verification code",
+  "authOtpHeading": "Enter the verification code",
+  "authResendCode": "Resend code",
+  "authVerify": "Verify",
+  "authVerifying": "Verifying…",
+  "authSend": "Send",
+  "authForgotTitle": "Forgot password",
+  "authResetSent": "We sent you a password reset email.",
+  "authEnableNotifTitle": "Enable notifications",
+  "authEnableNotifBody": "Get appointment reminders and clinic offers.",
+  "authEnableNotif": "Enable notifications",
+  "authRetry": "Try again",
+  "authSessionLoading": "Checking your session…",
+  "authSessionUnavailable": "Could not check your session. Check your connection.",
+  "authCodeSentSms": "We sent a code by text message to the number ending in {phoneLastTwo}",
+  "@authCodeSentSms": {
+    "placeholders": {
+      "phoneLastTwo": {
+        "type": "String"
+      }
+    }
+  },
+  "authCodeSentEmail": "We sent a verification code to your email",
+  "authResendCountdown": "Resend in {time}",
+  "@authResendCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authSignupAnd": " and ",
+  "authSignupHaveAccount": "Already have an account?",
+  "errorsInvalidCode": "Incorrect code",
+  "errorsAccountExists": "An account already exists with these details",
+  "errorsNetwork": "Could not reach the server. Check your internet connection",
+  "errorsInvalidCredentials": "Incorrect email or password",
+  "errorsDeletionPending": "This account is pending deletion",
+  "errorsSmsUnavailable": "The verification code cannot be sent right now",
+  "errorsTooManyRequests": "Too many attempts. Please wait a moment",
+  "errorsUnknown": "Something went wrong. Please try again",
+  "commonOffers": "Offers",
+  "homeMostSearched": "Most searched",
+  "homeSortBy": "Sort by",
+  "homeSortAz": "A to Z",
+  "homeNotificationsNew": "Notifications, new items",
+  "homeInsuranceHint": "Choose an insurance company",
+  "homeNextAppointment": "Your next appointment",
+  "homeClinics": "Clinics",
+  "homeEmergencyHint": "Clinics with emergency service only",
+  "homeSortNearest": "Nearest clinics",
+  "homeSortZa": "Z to A",
+  "commonSearchHint": "Search for a doctor, clinic, or service",
+  "homeHello": "Hello, {name}",
+  "@homeHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commonDiscounts": "Discounts available",
+  "homeShowResults": "Show results ({count})",
+  "@homeShowResults": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAsk": "Ask",
+  "commonNotifications": "Notifications",
+  "commonEmergency": "24/7 emergency",
+  "commonInsurance": "Accepts insurance",
+  "homeSeeAll": "See all",
+  "homeAll": "All",
+  "commonFilter": "Filter",
+  "homeAd": "Ad",
+  "homeClear": "Clear",
+  "commonMap": "Map"
+}

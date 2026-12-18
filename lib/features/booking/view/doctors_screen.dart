@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -12,6 +11,7 @@ import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/doctor.dart';
 import '../../../data/repositories/clinic_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Loads the doctors of a department (E1).
 class DoctorsCubit extends Cubit<List<Doctor>> {
@@ -94,7 +94,9 @@ class _DoctorCard extends StatelessWidget {
                     Text(doctor.title, style: line),
                     if (doctor.services.isNotEmpty)
                       Text(
-                        ClinicStrings.services(doctor.services),
+                        context.l10n.clinicServicesList(
+                          context.joinList(doctor.services),
+                        ),
                         style: line,
                       ),
                   ],
@@ -107,14 +109,14 @@ class _DoctorCard extends StatelessWidget {
             children: [
               Expanded(
                 child: AppButton(
-                  BookingStrings.bookNow,
+                  context.l10n.bookingBookNow,
                   small: true,
                   onPressed: onBook,
                 ),
               ),
               Expanded(
                 child: AppButton(
-                  BookingStrings.aboutDoctor,
+                  context.l10n.bookingAboutDoctor,
                   small: true,
                   variant: AppButtonVariant.soft,
                   onPressed: onAbout,

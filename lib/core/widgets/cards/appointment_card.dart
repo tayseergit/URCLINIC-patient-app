@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../strings/app_strings.dart';
-
 import '../../../data/models/appointment.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
@@ -9,6 +7,7 @@ import '../../theme/app_text.dart';
 import '../../utils/ar_date.dart';
 import '../app_button.dart';
 import '../app_controls.dart';
+import '../../l10n/l10n.dart';
 
 /// Appointment card (`.up-appt`) as in G1 (upcoming / completed / cancelled).
 class AppointmentCard extends StatelessWidget {
@@ -39,31 +38,31 @@ class AppointmentCard extends StatelessWidget {
   }
 
   /// Tag at the top end.
-  AppTag? get _topTag {
+  AppTag? _topTag(BuildContext context) {
     if (a.isEmergency) {
-      return const AppTag(
-        WidgetStrings.emergency,
+      return AppTag(
+        context.l10n.widgetEmergency,
         tone: AppTagTone.emergency,
         large: true,
       );
     }
     return switch (a.status) {
-      AppointmentStatus.confirmed => const AppTag(
-        WidgetStrings.confirmed,
+      AppointmentStatus.confirmed => AppTag(
+        context.l10n.commonConfirmed,
         tone: AppTagTone.info,
         large: true,
       ),
-      AppointmentStatus.attended => const AppTag(
-        WidgetStrings.attended,
+      AppointmentStatus.attended => AppTag(
+        context.l10n.widgetAttended,
         tone: AppTagTone.ok,
         large: true,
       ),
-      AppointmentStatus.noShow => const AppTag(
-        WidgetStrings.noShow,
+      AppointmentStatus.noShow => AppTag(
+        context.l10n.widgetNoShow,
         large: true,
       ),
-      AppointmentStatus.cancelled => const AppTag(
-        WidgetStrings.cancelled,
+      AppointmentStatus.cancelled => AppTag(
+        context.l10n.commonCancelledTag,
         tone: AppTagTone.emergency,
         large: true,
       ),
@@ -72,34 +71,36 @@ class AppointmentCard extends StatelessWidget {
   }
 
   /// Emergency status tag under the clinic.
-  AppTag? get _emergencyTag => switch (a.status) {
-    AppointmentStatus.goToClinic => const AppTag(
-      WidgetStrings.goToClinic,
+  AppTag? _emergencyTag(BuildContext context) => switch (a.status) {
+    AppointmentStatus.goToClinic => AppTag(
+      context.l10n.commonGoToClinic,
       tone: AppTagTone.emergency,
       large: true,
     ),
-    AppointmentStatus.arrived => const AppTag(
-      WidgetStrings.arrived,
+    AppointmentStatus.arrived => AppTag(
+      context.l10n.widgetArrived,
       tone: AppTagTone.ok,
       large: true,
     ),
-    AppointmentStatus.notArrived => const AppTag(
-      WidgetStrings.notArrived,
+    AppointmentStatus.notArrived => AppTag(
+      context.l10n.widgetNotArrived,
       large: true,
     ),
     _ => null,
   };
 
-  String? get _cancelledByText => switch (a.cancelledBy) {
-    CancelledBy.clinic => WidgetStrings.byClinic,
-    CancelledBy.you => WidgetStrings.byYou,
-    CancelledBy.accountDeletion => WidgetStrings.byDeletion,
+  String? _cancelledByText(BuildContext context) => switch (a.cancelledBy) {
+    CancelledBy.clinic => context.l10n.commonByClinic,
+    CancelledBy.you => context.l10n.commonByYou,
+    CancelledBy.accountDeletion => context.l10n.commonByDeletion,
     null => null,
   };
 
   @override
   Widget build(BuildContext context) {
-    final label = WidgetStrings.apptLabel(a.isEmergency, a.number);
+    final label = (a.isEmergency
+        ? context.l10n.widgetBookingLabel(context.digits(a.number))
+        : context.l10n.commonApptHash(context.digits(a.number)));
     final whoStyle = AppText.body.copyWith(
       fontSize: 13.5,
       color: AppColors.inkSoft,
@@ -113,7 +114,7 @@ class AppointmentCard extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text(label, style: AppText.caption)),
-            ?_topTag,
+            ?_topTag(context),
           ],
         ),
         Text(
@@ -128,7 +129,7 @@ class AppointmentCard extends StatelessWidget {
             Text(a.clinicLabel, style: whoStyle),
             if (a.dependantName != null)
               Text(
-                WidgetStrings.patient(a.dependantName!),
+                context.l10n.widgetPatientLine(a.dependantName!),
                 style: whoStyle.copyWith(
                   color: AppColors.dependant,
                   fontWeight: FontWeight.w600,
@@ -136,9 +137,10 @@ class AppointmentCard extends StatelessWidget {
               ),
           ],
         ),
-        if (a.isEmergency && _emergencyTag != null) _emergencyTag!,
-        if (_cancelledByText != null)
-          Text(_cancelledByText!, style: AppText.caption),
+        if (a.isEmergency && _emergencyTag(context) != null)
+          _emergencyTag(context)!,
+        if (_cancelledByText(context) != null)
+          Text(_cancelledByText(context)!, style: AppText.caption),
         if (a.cancelReason != null)
           Container(
             width: double.infinity,
@@ -151,7 +153,7 @@ class AppointmentCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Text(
-              WidgetStrings.reason(a.cancelReason!),
+              context.l10n.widgetReasonLine(a.cancelReason!),
               style: AppText.body.copyWith(
                 fontSize: 13,
                 height: 1.65,
@@ -169,7 +171,7 @@ class AppointmentCard extends StatelessWidget {
                 if (upcoming)
                   Expanded(
                     child: AppButton(
-                      WidgetStrings.cancel,
+                      context.l10n.widgetCancel,
                       small: true,
                       variant: AppButtonVariant.redOutline,
                       onPressed: onCancel,
@@ -177,7 +179,7 @@ class AppointmentCard extends StatelessWidget {
                   ),
                 Expanded(
                   child: AppButton(
-                    WidgetStrings.contactUs,
+                    context.l10n.commonContactUs,
                     small: true,
                     variant: AppButtonVariant.ghost,
                     onPressed: onContact,

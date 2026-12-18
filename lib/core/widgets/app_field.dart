@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../strings/app_strings.dart';
-
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
+import '../l10n/l10n.dart';
 
 /// Labeled form field wrapper (`.up-f`): label (with red * when required)
 /// above [child].
@@ -45,6 +44,27 @@ class AppField extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Red message under a field (same look as the [InputDecoration] error text).
+/// For controls that are not a [TextFormField]: phone, date, gender, terms.
+class AppErrorText extends StatelessWidget {
+  const AppErrorText(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(
+      start: AppSpacing.s16,
+      top: AppSpacing.s6,
+    ),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: AppColors.red),
+    ),
+  );
 }
 
 /// Text input styled as `.up-f input` (theme handles borders).
@@ -107,21 +127,30 @@ class AppTextField extends StatelessWidget {
 
 /// Kuwait phone field (`.up-tel`): flag + "+٩٦٥" then the number, LTR.
 class AppPhoneField extends StatelessWidget {
-  const AppPhoneField({super.key, this.controller, this.initialValue});
+  const AppPhoneField({
+    super.key,
+    this.controller,
+    this.initialValue,
+    this.errorText,
+  });
 
   final TextEditingController? controller;
   final String? initialValue;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
+    final box = Directionality(
       textDirection: TextDirection.ltr,
       child: Container(
         height: AppSizes.controlH,
         decoration: BoxDecoration(
           color: AppColors.card,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.controlLine, width: 1.5),
+          border: Border.all(
+            color: errorText == null ? AppColors.controlLine : AppColors.red,
+            width: 1.5,
+          ),
         ),
         child: Row(
           children: [
@@ -140,7 +169,7 @@ class AppPhoneField extends StatelessWidget {
                 children: [
                   const KuwaitFlag(),
                   Text(
-                    WidgetStrings.kuwaitCode,
+                    context.l10n.widgetKuwaitCode,
                     style: AppText.body.copyWith(fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -168,6 +197,11 @@ class AppPhoneField extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (errorText == null) return box;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [box, AppErrorText(errorText!)],
     );
   }
 }

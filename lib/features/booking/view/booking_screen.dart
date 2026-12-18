@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -21,6 +20,7 @@ import '../../../data/models/patient.dart';
 import '../../../data/repositories/clinic_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../cubit/booking_cubit.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// E3 booking form: E3-Day, E3-Time, E3-Dependants (+ X2 report picker,
 /// X3 camera permission / denied).
@@ -56,7 +56,7 @@ class _BookingView extends StatelessWidget {
     final cubit = context.read<BookingCubit>();
     final source = await showPickSourceSheet(
       context,
-      title: PickerStrings.addReport,
+      title: context.l10n.pickerAddReport,
     );
     if (source == null || !context.mounted) return;
     if (source == PickSource.camera) {
@@ -74,7 +74,7 @@ class _BookingView extends StatelessWidget {
       builder: (context, s) => Scaffold(
         bottomNavigationBar: AppBottomBar(
           child: AppButton(
-            BookingStrings.next,
+            context.l10n.bookingNext,
             disabled: !s.canContinue,
             onPressed: () => context.push(
               AppRoutes.bookingSummary,
@@ -89,7 +89,7 @@ class _BookingView extends StatelessWidget {
               : ListView(
                   padding: const EdgeInsets.all(AppSpacing.s16),
                   children: [
-                    const AppHeader(title: BookingStrings.formTitle),
+                    AppHeader(title: context.l10n.bookingFormTitle),
                     const SizedBox(height: AppSpacing.s24),
                     Text(
                       ArDate.weekdayDayMonth(s.selectedDay!),
@@ -108,9 +108,9 @@ class _BookingView extends StatelessWidget {
                         full: false,
                         selected: s.period,
                         onChanged: cubit.setPeriod,
-                        options: const [
-                          (SlotPeriod.morning, BookingStrings.morning),
-                          (SlotPeriod.evening, BookingStrings.evening),
+                        options: [
+                          (SlotPeriod.morning, context.l10n.bookingMorning),
+                          (SlotPeriod.evening, context.l10n.bookingEvening),
                         ],
                       ),
                     ),
@@ -121,7 +121,7 @@ class _BookingView extends StatelessWidget {
                       onSelect: cubit.selectSlot,
                     ),
                     const SizedBox(height: AppSpacing.s24),
-                    Text(BookingStrings.bookingFor, style: AppText.h2),
+                    Text(context.l10n.bookingBookingFor, style: AppText.h2),
                     const SizedBox(height: AppSpacing.s10),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -129,9 +129,9 @@ class _BookingView extends StatelessWidget {
                         full: false,
                         selected: s.forDependant,
                         onChanged: cubit.setForDependant,
-                        options: const [
-                          (false, BookingStrings.me),
-                          (true, BookingStrings.dependant),
+                        options: [
+                          (false, context.l10n.bookingMe),
+                          (true, context.l10n.bookingDependant),
                         ],
                       ),
                     ),
@@ -152,7 +152,7 @@ class _BookingView extends StatelessWidget {
                       onChanged: cubit.setHistory,
                     ),
                     const SizedBox(height: AppSpacing.s24),
-                    Text(BookingStrings.reportOptional, style: AppText.h2),
+                    Text(context.l10n.bookingReportOptional, style: AppText.h2),
                     const SizedBox(height: AppSpacing.s10),
                     if (s.reportFile != null)
                       AppFileChip(
@@ -161,15 +161,15 @@ class _BookingView extends StatelessWidget {
                       )
                     else
                       AppAddButton(
-                        PickerStrings.addReport,
+                        context.l10n.pickerAddReport,
                         onPressed: () => _addReport(context),
                       ),
                     if (s.permissionDenied) ...[
                       const SizedBox(height: AppSpacing.s10),
-                      const AppAlert(
+                      AppAlert(
                         icon: AppIcons.info,
                         showIcon: false,
-                        text: PickerStrings.denied,
+                        text: context.l10n.pickerDenied,
                       ),
                     ],
                     const SizedBox(height: AppSpacing.s16),
@@ -268,14 +268,14 @@ class _SlotGrid extends StatelessWidget {
           spacing: AppSpacing.s8,
           runSpacing: AppSpacing.s8,
           children: [
-            for (final s in slots) SizedBox(width: w, child: _slot(s)),
+            for (final s in slots) SizedBox(width: w, child: _slot(context, s)),
           ],
         );
       },
     );
   }
 
-  Widget _slot(TimeSlot s) {
+  Widget _slot(BuildContext context, TimeSlot s) {
     final on = s == selected;
     final bg = s.booked
         ? AppColors.booked
@@ -314,7 +314,7 @@ class _SlotGrid extends StatelessWidget {
                 ),
                 if (s.booked)
                   Text(
-                    BookingStrings.booked,
+                    context.l10n.bookingBooked,
                     style: AppText.caption.copyWith(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
@@ -358,7 +358,7 @@ class _DependantPicker extends StatelessWidget {
             onTap: () => onSelect(d),
             trailing: AppTag(d.relation, tone: AppTagTone.dependant),
           ),
-        AppAddButton(BookingStrings.addPatient, onPressed: onAdd),
+        AppAddButton(context.l10n.bookingAddPatient, onPressed: onAdd),
       ],
     );
   }
@@ -392,11 +392,11 @@ class _HistoryFieldState extends State<_HistoryField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s10,
       children: [
-        Text(BookingStrings.addHistory, style: AppText.h2),
+        Text(context.l10n.bookingAddHistory, style: AppText.h2),
         // `.up-f textarea` is 104px tall: 3 lines + padding.
         AppTextField(
           controller: _controller,
-          hint: BookingStrings.addHistory,
+          hint: context.l10n.bookingAddHistory,
           maxLines: 3,
           maxLength: _max,
           onChanged: widget.onChanged,
@@ -404,7 +404,7 @@ class _HistoryFieldState extends State<_HistoryField> {
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: Text(
-            BookingStrings.counter(widget.value.length, _max),
+            context.slashCounter(widget.value.length, _max),
             style: AppText.caption,
           ),
         ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
@@ -13,6 +12,7 @@ import '../../../core/widgets/app_pickers.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// H3-Medical-Empty / H3-Medical-Filled.
 class MedicalScreen extends StatelessWidget {
@@ -33,10 +33,10 @@ class MedicalScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.s16),
                 children: [
-                  const AppHeader(title: ProfileStrings.medical),
+                  AppHeader(title: context.l10n.profileMedical),
                   const SizedBox(height: AppSpacing.s16),
-                  const AppAlert(
-                    text: ProfileStrings.medicalNote,
+                  AppAlert(
+                    text: context.l10n.profileMedicalNote,
                     icon: AppIcons.info,
                     info: true,
                     showIcon: false,
@@ -59,9 +59,9 @@ class MedicalScreen extends StatelessWidget {
                             full: false,
                             selected: q.value,
                             onChanged: (v) => cubit.answer(q.key, v),
-                            options: const [
-                              (true, ProfileStrings.yes),
-                              (false, ProfileStrings.no),
+                            options: [
+                              (true, context.l10n.profileYes),
+                              (false, context.l10n.profileNo),
                             ],
                           ),
                         ],
@@ -69,19 +69,19 @@ class MedicalScreen extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.s16),
-                  Text(ProfileStrings.documents, style: AppText.h2),
+                  Text(context.l10n.profileDocuments, style: AppText.h2),
                   for (final f in s.files) ...[
                     const SizedBox(height: AppSpacing.s10),
                     AppFileChip(name: f, onRemove: () => cubit.removeFile(f)),
                   ],
                   const SizedBox(height: AppSpacing.s10),
                   AppAddButton(
-                    PickerStrings.addFiles,
+                    context.l10n.pickerAddFiles,
                     onPressed: cubit.addFiles,
                   ),
                   const SizedBox(height: AppSpacing.s10),
                   Text(
-                    PickerStrings.formats,
+                    context.l10n.pickerFormats,
                     textAlign: TextAlign.center,
                     style: AppText.bodySoft,
                   ),

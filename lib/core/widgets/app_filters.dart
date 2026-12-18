@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../strings/app_strings.dart';
-
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text.dart';
 import '../utils/arabic_digits.dart';
 import 'app_controls.dart';
 import 'app_icon.dart';
+import '../l10n/l10n.dart';
 
 /// Pill chip (`.up-chip`). [on] = selected (blue-soft), [alert] = red.
 class AppChip extends StatelessWidget {
@@ -73,8 +72,9 @@ class AppChip extends StatelessWidget {
 }
 
 /// "فلتر" / "فلتر (٢)" label.
-String filterLabel(int count) =>
-    count == 0 ? WidgetStrings.filter : WidgetStrings.filterCount(count);
+String filterLabel(BuildContext context, int count) => count == 0
+    ? context.l10n.commonFilter
+    : context.l10n.widgetFilterCount(context.digits(count));
 
 /// Search field look-alike that opens search (`.up-search`).
 class AppSearchBox extends StatelessWidget {
@@ -88,7 +88,7 @@ class AppSearchBox extends StatelessWidget {
     final r = BorderRadius.circular(AppRadius.pill);
     return Semantics(
       button: true,
-      label: WidgetStrings.search,
+      label: context.l10n.widgetSearch,
       child: Material(
         color: AppColors.card,
         borderRadius: r,

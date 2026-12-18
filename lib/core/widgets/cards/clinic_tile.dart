@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../strings/app_strings.dart';
-
 import '../../../data/models/clinic.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
@@ -9,6 +7,7 @@ import '../../theme/app_text.dart';
 import '../app_controls.dart';
 import '../app_icon.dart';
 import '../app_surfaces.dart';
+import '../../l10n/l10n.dart';
 
 /// Clinic row (`.up-clinic`): thumb, name, orange offer line, tags.
 class ClinicTile extends StatelessWidget {
@@ -47,13 +46,13 @@ class ClinicTile extends StatelessWidget {
                       runSpacing: AppSpacing.s6,
                       children: [
                         if (clinic.emergency)
-                          const AppTag(
-                            WidgetStrings.emergency247,
+                          AppTag(
+                            context.l10n.commonEmergency,
                             tone: AppTagTone.emergency,
                           ),
                         if (clinic.acceptsInsurance)
-                          const AppTag(
-                            WidgetStrings.insurance,
+                          AppTag(
+                            context.l10n.commonInsurance,
                             tone: AppTagTone.insurance,
                             icon: AppIcons.shield,
                             iconFilled: true,

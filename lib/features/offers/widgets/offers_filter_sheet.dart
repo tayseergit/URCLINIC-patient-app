@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_filters.dart';
 import '../../../core/widgets/app_overlays.dart';
 import '../cubit/offers_cubit.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Opens the B5 offers filter. Returns the filter to apply, or null.
 Future<OffersFilter?> showOffersFilterSheet(
@@ -16,9 +16,9 @@ Future<OffersFilter?> showOffersFilterSheet(
   final key = GlobalKey<_OffersFilterBodyState>();
   return showAppSheet<OffersFilter>(
     context,
-    title: OffersStrings.filterTitle,
+    title: context.l10n.offersFilterTitle,
     trailing: (_) => AppLink(
-      HomeStrings.clear,
+      context.l10n.homeClear,
       fontSize: 15,
       onTap: () => key.currentState?.clear(),
     ),
@@ -114,26 +114,28 @@ class _OffersFilterBodyState extends State<_OffersFilterBody> {
             children: [
               _group(
                 _Group.clinic,
-                OffersStrings.clinic,
-                OffersStrings.clinicHint,
+                context.l10n.commonClinic,
+                context.l10n.commonClinicHint,
                 s.clinicOptions,
               ),
               _group(
                 _Group.specialty,
-                OffersStrings.specialties,
-                OffersStrings.specialtyHint,
+                context.l10n.commonSpecialties,
+                context.l10n.commonSpecialtyHint,
                 s.specialtyOptions,
               ),
               _group(
                 _Group.service,
-                OffersStrings.services,
-                OffersStrings.serviceHint,
+                context.l10n.commonServices,
+                context.l10n.commonServiceHint,
                 s.serviceOptions,
               ),
             ],
           ),
           AppButton(
-            HomeStrings.showResults(widget.countFor(_draft)),
+            context.l10n.homeShowResults(
+              context.digits(widget.countFor(_draft)),
+            ),
             onPressed: () => Navigator.pop(context, _draft),
           ),
         ],

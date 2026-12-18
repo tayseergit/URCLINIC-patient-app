@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../l10n/app_localizations.dart';
+
 class Failure implements Exception {
   const Failure({
     this.code,
@@ -18,15 +20,19 @@ class Failure implements Exception {
   /// Set only when code == 'deletion_pending'.
   final DateTime? restoreUntil;
 
-  String get localizationKey => switch (status == 429 ? 'too_many_requests' : code) {
-    'network' => 'errors.network',
-    'invalid_credentials' => 'errors.invalidCredentials',
-    'deletion_pending' => 'errors.deletionPending',
-    'sms_unavailable' => 'errors.smsUnavailable',
-    'too_many_requests' => 'errors.tooManyRequests',
-    'validation' => 'errors.validation',
-    _ => 'errors.unknown',
-  };
+  /// Localized, user-facing message for this failure.
+  String message(AppLocalizations l10n) =>
+      switch (status == 429 ? 'too_many_requests' : code) {
+        'network' => l10n.errorsNetwork,
+        'invalid_credentials' => l10n.errorsInvalidCredentials,
+        'deletion_pending' => l10n.errorsDeletionPending,
+        'sms_unavailable' => l10n.errorsSmsUnavailable,
+        'too_many_requests' => l10n.errorsTooManyRequests,
+        'invalid_code' => l10n.errorsInvalidCode,
+        'account_exists' => l10n.errorsAccountExists,
+        'validation' => l10n.commonRequiredFields,
+        _ => l10n.errorsUnknown,
+      };
 
   factory Failure.fromDio(DioException e) {
     final response = e.response;

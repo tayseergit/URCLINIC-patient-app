@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/auth_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// A6-Notifications. Both buttons go home (demo). No system permission
 /// request yet: push notifications need the server.
@@ -16,7 +16,7 @@ class EnableNotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final copy = AuthLocalizations.of(context);
+    final copy = context.l10n;
     void home() => context.go(AppRoutes.home);
     return Scaffold(
       body: SafeArea(
@@ -47,11 +47,11 @@ class EnableNotificationsScreen extends StatelessWidget {
                         color: AppColors.blue,
                       ),
                     ),
-                    Text(copy.enableNotifTitle, style: AppText.title),
+                    Text(copy.authEnableNotifTitle, style: AppText.title),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 280),
                       child: Text(
-                        copy.enableNotifBody,
+                        copy.authEnableNotifBody,
                         textAlign: TextAlign.center,
                         style: AppText.body.copyWith(
                           fontSize: 15,
@@ -63,10 +63,10 @@ class EnableNotificationsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              AppButton(copy.enableNotif, onPressed: home),
+              AppButton(copy.authEnableNotif, onPressed: home),
               const SizedBox(height: AppSpacing.s10),
               AppButton(
-                copy.later,
+                copy.authLater,
                 variant: AppButtonVariant.ghost,
                 onPressed: home,
               ),

@@ -4,14 +4,22 @@ import '../models/advert.dart';
 import '../models/clinic.dart';
 import '../models/offer.dart';
 
-/// Home screen data from GET /branches: adverts, offers and clinics.
+/// Everything the home screen shows, from a single GET /branches.
+typedef HomeRemote = ({
+  List<Advert> adverts,
+  List<Offer> offers,
+  List<Clinic> clinics,
+  List<Clinic> mostSearched,
+});
+
+/// Home screen data from GET /branches: adverts, offers, clinics and the
+/// "الأكثر بحثاً" strip (adverts of type `most_searched`).
 class HomeRepository {
   const HomeRepository(this._dio);
 
   final Dio _dio;
 
-  Future<({List<Advert> adverts, List<Offer> offers, List<Clinic> clinics})>
-  fetchHome() async {
+  Future<HomeRemote> fetchHome() async {
     // Assumes the Dio baseUrl already ends with /v1.
     final response = await _dio.get<Map<String, dynamic>>('/branches');
     final data = response.data ?? const {};
@@ -93,6 +101,55 @@ class HomeRepository {
       );
     }
 
-    return (adverts: adverts, offers: offers, clinics: clinics);
+    final mostSearched = await _mostSearched(adverts, data, lang);
+
+    return (
+      adverts: adverts,
+      offers: offers,
+      clinics: clinics,
+      mostSearched: mostSearched,
+    );
+  }
+
+  /// Adverts only carry branchId: names come from the same response, or from
+  /// GET /branches/{id} when the branch is not on the first page.
+  Future<List<Clinic>> _mostSearched(
+    List<Advert> adverts,
+    Map<String, dynamic> data,
+    String lang,
+  ) async {
+    final byId = {
+      for (final b
+          in (data['branches'] as List? ?? const [])
+              .cast<Map<String, dynamic>>())
+        b['id'] as int: b,
+    };
+    final clinics = await Future.wait(
+      adverts.where((a) => a.type == 'most_searched').map((a) async {
+        final branch = byId[a.branchId] ?? await _fetchBranch(a.branchId);
+        return branch == null ? null : _toStripClinic(branch, lang);
+      }),
+    );
+    return clinics.nonNulls.toList();
+  }
+
+  Future<Map<String, dynamic>?> _fetchBranch(int id) async {
+    try {
+      final r = await _dio.get<Map<String, dynamic>>('/branches/$id');
+      return r.data;
+    } on DioException {
+      return null;
+    }
+  }
+
+  Clinic _toStripClinic(Map<String, dynamic> b, String lang) {
+    final name = b['profile']?['name']?[lang] as String? ?? '';
+    return Clinic(
+      id: '${b['id']}',
+      name: b['clinicName']?[lang] as String? ?? '',
+      branch: name.isEmpty ? null : name,
+      emergency: b['emergencyOn'] == true,
+      acceptsInsurance: (b['insuranceIds'] as List? ?? const []).isNotEmpty,
+    );
   }
 }

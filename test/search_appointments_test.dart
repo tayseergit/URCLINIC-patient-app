@@ -37,13 +37,23 @@ void main() {
       expect(c.countFor(f), 2);
       await c.applyFilter(f);
       expect(c.state.filter.count, 3);
-      expect(c.chips, ['تقويم الأسنان', 'شركة تأمين تجريبية ١', 'طبيبة']);
-      expect(c.state.results.map((r) => r.title),
-          ['د. طبيبة تجريبية ٢', 'د. طبيبة تجريبية ٤']);
-      await c.removeChip('طبيبة');
+      expect(c.chips, const [
+        SearchChip(SearchChipKind.specialty, 'تقويم الأسنان'),
+        SearchChip(SearchChipKind.insurer, 'شركة تأمين تجريبية ١'),
+        SearchChip(SearchChipKind.gender, 'female'),
+      ]);
+      expect(c.state.results.map((r) => r.title), [
+        'د. طبيبة تجريبية ٢',
+        'د. طبيبة تجريبية ٤',
+      ]);
+      await c.removeChip(const SearchChip(SearchChipKind.gender, 'female'));
       expect(c.state.filter.gender, isNull);
-      await c.removeChip('تقويم الأسنان');
-      await c.removeChip('شركة تأمين تجريبية ١');
+      await c.removeChip(
+        const SearchChip(SearchChipKind.specialty, 'تقويم الأسنان'),
+      );
+      await c.removeChip(
+        const SearchChip(SearchChipKind.insurer, 'شركة تأمين تجريبية ١'),
+      );
       expect(c.state.isIdle, isTrue);
     });
 

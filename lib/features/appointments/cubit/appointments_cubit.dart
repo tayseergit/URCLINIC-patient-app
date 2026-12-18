@@ -35,12 +35,13 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
   final AppointmentRepository _repo;
 
   Future<void> selectTab(AppointmentsTab tab) async {
-   emit(
+    emit(
       AppointmentsState(
         tab: tab,
         items: state.tab == tab ? state.items : const [],
       ),
-    );    try {
+    );
+    try {
       final items = await _repo.list(tab);
       // Ignore a late answer if the tab changed meanwhile.
       if (isClosed || state.tab != tab) return;
@@ -52,7 +53,7 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
         ),
       );
     } catch (e, s) {
-      addError(e, s);
+      developer.log('Appointments load failed', error: e, stackTrace: s);
       if (!isClosed && state.tab == tab) {
         emit(AppointmentsState(tab: tab, status: AppointmentsStatus.failure));
       }

@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failure.dart';
-import '../domain/repositories/auth_repository.dart';
+import '../../../data/repositories/auth_repository.dart';
 
 enum ForgotPasswordStatus { idle, submitting, success, failure }
 
@@ -37,17 +37,21 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
       }
     } on Failure catch (failure) {
       if (!isClosed) {
-        emit(ForgotPasswordState(
-          status: ForgotPasswordStatus.failure,
-          failure: failure,
-        ));
+        emit(
+          ForgotPasswordState(
+            status: ForgotPasswordStatus.failure,
+            failure: failure,
+          ),
+        );
       }
     } catch (_) {
       if (!isClosed) {
-        emit(const ForgotPasswordState(
-          status: ForgotPasswordStatus.failure,
-          failure: Failure(code: 'unknown'),
-        ));
+        emit(
+          const ForgotPasswordState(
+            status: ForgotPasswordStatus.failure,
+            failure: Failure(code: 'unknown'),
+          ),
+        );
       }
     }
   }

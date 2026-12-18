@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/locale/app_locale_cubit.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -17,6 +16,7 @@ import '../../../core/widgets/app_inputs.dart';
 import '../../../core/widgets/app_overlays.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/repositories/profile_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// I3-DeleteConfirm (from I1 "حذف الحساب" and I5 "طلب حذف البيانات").
 /// Confirm → I4 pending deletion.
@@ -30,22 +30,22 @@ Future<void> showDeleteAccountDialog(BuildContext context) async {
       spacing: AppSpacing.s10,
       children: [
         Text(
-          SettingsStrings.deleteAccount,
+          context.l10n.settingsDeleteAccount,
           textAlign: TextAlign.center,
           style: AppText.h2,
         ),
         Text(
-          SettingsStrings.deleteBody,
+          context.l10n.settingsDeleteBody,
           textAlign: TextAlign.center,
           style: AppText.bodySoft,
         ),
         AppButton(
-          SettingsStrings.confirmDelete,
+          context.l10n.settingsConfirmDelete,
           variant: AppButtonVariant.red,
           onPressed: () => Navigator.pop(ctx, true),
         ),
         AppButton(
-          SettingsStrings.back,
+          context.l10n.commonBack,
           variant: AppButtonVariant.ghost,
           onPressed: () => Navigator.pop(ctx, false),
         ),
@@ -77,12 +77,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.s16),
           children: [
-            const AppHeader(title: SettingsStrings.title),
+            AppHeader(title: context.l10n.commonSettings),
             const SizedBox(height: AppSpacing.s24),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
-                SettingsStrings.language,
+                context.l10n.settingsLanguage,
                 style: AppText.h2.copyWith(
                   fontSize: 15,
                   color: AppColors.inkSoft,
@@ -94,26 +94,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
               builder: (context, locale) => AppList(
                 children: [
                   AppListItem(
-                    title: SettingsStrings.arabic,
+                    title: context.l10n.settingsArabic,
                     leading: const KuwaitFlag(),
-                    trailing: AppRadio(
-                      selected: locale.languageCode == 'ar',
-                    ),
+                    trailing: AppRadio(selected: locale.languageCode == 'ar'),
                     showChevron: false,
-                    onTap: () => context
-                        .read<AppLocaleCubit>()
-                        .setLanguage('ar'),
+                    onTap: () =>
+                        context.read<AppLocaleCubit>().setLanguage('ar'),
                   ),
                   AppListItem(
-                    title: SettingsStrings.english,
+                    title: context.l10n.settingsEnglish,
                     leading: const UkFlag(),
-                    trailing: AppRadio(
-                      selected: locale.languageCode == 'en',
-                    ),
+                    trailing: AppRadio(selected: locale.languageCode == 'en'),
                     showChevron: false,
-                    onTap: () => context
-                        .read<AppLocaleCubit>()
-                        .setLanguage('en'),
+                    onTap: () =>
+                        context.read<AppLocaleCubit>().setLanguage('en'),
                   ),
                 ],
               ),
@@ -122,7 +116,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             AppList(
               children: [
                 AppListItem(
-                  title: SettingsStrings.notifications,
+                  title: context.l10n.commonNotifications,
                   icon: AppIcons.bell,
                   showChevron: false,
                   trailing: AppToggle(
@@ -132,7 +126,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => setState(() => _notifications = !_notifications),
                 ),
                 AppListItem(
-                  title: SettingsStrings.changePassword,
+                  title: context.l10n.settingsChangePassword,
                   icon: AppIcons.lock,
                   onTap: () => context.push(AppRoutes.changePassword),
                 ),
@@ -142,7 +136,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             AppList(
               children: [
                 AppListItem(
-                  title: SettingsStrings.deleteAccount,
+                  title: context.l10n.settingsDeleteAccount,
                   icon: AppIcons.trash,
                   danger: true,
                   onTap: () => showDeleteAccountDialog(context),
@@ -167,16 +161,16 @@ class ChangePasswordScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.s16),
           children: [
-            const AppHeader(title: SettingsStrings.changePassword),
+            AppHeader(title: context.l10n.settingsChangePassword),
             const SizedBox(height: AppSpacing.s24),
-            const AppField(
-              label: SettingsStrings.newPassword,
+            AppField(
+              label: context.l10n.settingsNewPassword,
               required: true,
-              child: AppPasswordField(hint: SettingsStrings.newPassword),
+              child: AppPasswordField(hint: context.l10n.settingsNewPassword),
             ),
             const SizedBox(height: AppSpacing.s24),
             AppButton(
-              SettingsStrings.changePassword,
+              context.l10n.settingsChangePassword,
               onPressed: () => context.pop(),
             ),
           ],
@@ -228,7 +222,9 @@ class PendingDeletionScreen extends StatelessWidget {
                           future: repo.deletionDaysLeft(),
                           builder: (context, snap) => Text(
                             snap.hasData
-                                ? SettingsStrings.deletingIn(snap.data!)
+                                ? context.l10n.settingsDeletingIn(
+                                    context.digits(snap.data!),
+                                  )
                                 : '',
                             textAlign: TextAlign.center,
                             style: AppText.title.copyWith(
@@ -240,7 +236,7 @@ class PendingDeletionScreen extends StatelessWidget {
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 320),
                           child: Text(
-                            SettingsStrings.deletingBody,
+                            context.l10n.settingsDeletingBody,
                             textAlign: TextAlign.center,
                             style: AppText.body.copyWith(
                               fontSize: 15,
@@ -259,14 +255,14 @@ class PendingDeletionScreen extends StatelessWidget {
                 spacing: AppSpacing.s10,
                 children: [
                   AppButton(
-                    SettingsStrings.restore,
+                    context.l10n.settingsRestore,
                     onPressed: () async {
                       await repo.restoreAccount();
                       if (context.mounted) context.go(AppRoutes.home);
                     },
                   ),
                   AppButton(
-                    SettingsStrings.logout,
+                    context.l10n.settingsLogout,
                     variant: AppButtonVariant.ghost,
                     onPressed: () => context.go(AppRoutes.login),
                   ),
@@ -294,24 +290,24 @@ class AboutScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.s16),
           children: [
-            const AppHeader(title: SettingsStrings.about),
+            AppHeader(title: context.l10n.commonAbout),
             const SizedBox(height: AppSpacing.s24),
             AppList(
               children: [
-                for (final t in const [
-                  SettingsStrings.privacy,
-                  SettingsStrings.terms,
-                  SettingsStrings.help,
-                  SettingsStrings.cancellation,
+                for (final t in [
+                  context.l10n.commonPrivacy,
+                  context.l10n.commonTerms,
+                  context.l10n.settingsHelp,
+                  context.l10n.settingsCancellation,
                 ])
                   AppListItem(title: t, onTap: () => page(t)),
                 AppListItem(
-                  title: SettingsStrings.dataDeletion,
+                  title: context.l10n.settingsDataDeletion,
                   onTap: () => showDeleteAccountDialog(context),
                 ),
                 AppListItem(
-                  title: SettingsStrings.aboutUs,
-                  onTap: () => page(SettingsStrings.aboutUs),
+                  title: context.l10n.settingsAboutUs,
+                  onTap: () => page(context.l10n.settingsAboutUs),
                 ),
               ],
             ),

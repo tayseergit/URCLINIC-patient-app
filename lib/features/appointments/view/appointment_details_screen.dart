@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/ar_date.dart';
@@ -11,6 +10,7 @@ import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/appointment.dart';
 import '../../../data/repositories/appointment_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 class AppointmentDetailsCubit extends Cubit<Appointment?> {
   AppointmentDetailsCubit(AppointmentRepository repo, int number)
@@ -28,12 +28,13 @@ class AppointmentDetailsScreen extends StatelessWidget {
 
   final int number;
 
-  static String? _cancelNote(Appointment a) => switch (a.cancelledBy) {
-    CancelledBy.clinic => AppointmentsStrings.byClinic,
-    CancelledBy.you => AppointmentsStrings.byYou,
-    CancelledBy.accountDeletion => AppointmentsStrings.byDeletion,
-    null => null,
-  };
+  static String? _cancelNote(BuildContext context, Appointment a) =>
+      switch (a.cancelledBy) {
+        CancelledBy.clinic => context.l10n.commonByClinic,
+        CancelledBy.you => context.l10n.commonByYou,
+        CancelledBy.accountDeletion => context.l10n.commonByDeletion,
+        null => null,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -46,40 +47,43 @@ class AppointmentDetailsScreen extends StatelessWidget {
             builder: (context, a) => ListView(
               padding: const EdgeInsets.all(AppSpacing.s16),
               children: [
-                const AppHeader(title: AppointmentsStrings.details),
+                AppHeader(title: context.l10n.appointmentsDetails),
                 if (a != null) ...[
                   const SizedBox(height: AppSpacing.s16),
                   AppCard(
                     child: AppKeyValue([
-                      (AppointmentsStrings.number, '#${a.number.arDigits}'),
                       (
-                        AppointmentsStrings.dateTime,
+                        context.l10n.commonAppointmentNo,
+                        '#${a.number.arDigits}',
+                      ),
+                      (
+                        context.l10n.appointmentsDateTime,
                         ArDate.fullDateTime(a.dateTime),
                       ),
                       if (a.specialty != null)
-                        (AppointmentsStrings.specialty, a.specialty!),
+                        (context.l10n.commonSpecialty, a.specialty!),
                       if (a.doctorName != null)
-                        (AppointmentsStrings.doctor, a.doctorName!),
-                      (AppointmentsStrings.clinic, a.clinicLabel),
+                        (context.l10n.commonDoctor, a.doctorName!),
+                      (context.l10n.commonClinic, a.clinicLabel),
                       (
-                        AppointmentsStrings.status,
+                        context.l10n.appointmentsStatus,
                         a.status == AppointmentStatus.cancelled
-                            ? const AppTag(
-                                AppointmentsStrings.cancelledTag,
+                            ? AppTag(
+                                context.l10n.commonCancelledTag,
                                 tone: AppTagTone.emergency,
                               )
-                            : const AppTag(
-                                AppointmentsStrings.confirmed,
+                            : AppTag(
+                                context.l10n.commonConfirmed,
                                 tone: AppTagTone.info,
                               ),
                       ),
                       (
-                        AppointmentsStrings.patient,
+                        context.l10n.commonPatient,
                         a.dependantName ?? a.patientName,
                       ),
                     ]),
                   ),
-                  if (_cancelNote(a) case final note?) ...[
+                  if (_cancelNote(context, a) case final note?) ...[
                     const SizedBox(height: AppSpacing.s16),
                     Text(note, style: AppText.caption.copyWith(fontSize: 13.5)),
                   ],

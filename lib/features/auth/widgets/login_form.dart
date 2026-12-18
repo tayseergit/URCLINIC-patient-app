@@ -1,12 +1,8 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:urclinic_patient_app/core/error/failure.dart';
-import 'package:urclinic_patient_app/core/locale/app_locale_cubit.dart';
 import 'package:urclinic_patient_app/core/router/app_routes.dart';
-import 'package:urclinic_patient_app/core/strings/auth_localizations.dart';
 import 'package:urclinic_patient_app/core/theme/app_colors.dart';
 import 'package:urclinic_patient_app/core/theme/app_dimens.dart';
 import 'package:urclinic_patient_app/core/widgets/app_button.dart';
@@ -16,6 +12,8 @@ import 'package:urclinic_patient_app/features/auth/cubit/login_cubit.dart';
 import 'package:urclinic_patient_app/features/auth/cubit/auth_session_cubit.dart';
 import 'package:urclinic_patient_app/features/auth/widgets/auth_switch_line.dart';
 import 'package:urclinic_patient_app/features/auth/widgets/auth_widgets.dart';
+
+import '../../../core/l10n/l10n.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -70,7 +68,7 @@ class _LoginFormState extends State<LoginForm> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(context.read<AppLocaleCubit>().text(failure.localizationKey)),
+          content: Text(failure.message(context.l10n)),
           backgroundColor: AppColors.red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -79,20 +77,20 @@ class _LoginFormState extends State<LoginForm> {
 
   Future<void> _confirmRestore() async {
     final cubit = context.read<LoginCubit>();
-    final copy = AuthLocalizations.of(context);
+    final copy = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(copy.restoreTitle),
-        content: Text(copy.restoreBody),
+        title: Text(copy.authRestoreTitle),
+        content: Text(copy.authRestoreBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(copy.later),
+            child: Text(copy.authLater),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(copy.restore),
+            child: Text(copy.authRestoreTitle),
           ),
         ],
       ),
@@ -102,21 +100,21 @@ class _LoginFormState extends State<LoginForm> {
     await cubit.restoreAccount(email: _email.text, password: _password.text);
   }
 
-  String? _emailError(LoginState state, AuthLocalizations copy) =>
+  String? _emailError(LoginState state, AppLocalizations copy) =>
       switch (state.emailIssue) {
-        EmailIssue.empty => copy.emailRequired,
-        EmailIssue.invalid => copy.emailInvalid,
+        EmailIssue.empty => copy.authEmailRequired,
+        EmailIssue.invalid => copy.authEmailInvalid,
         null => state.failure?.fieldErrors['email'],
       };
 
-  String? _passwordError(LoginState state, AuthLocalizations copy) =>
+  String? _passwordError(LoginState state, AppLocalizations copy) =>
       state.passwordMissing
-          ? copy.passwordRequired
-          : state.failure?.fieldErrors['password'];
+      ? copy.authPasswordRequired
+      : state.failure?.fieldErrors['password'];
 
   @override
   Widget build(BuildContext context) {
-    final copy = AuthLocalizations.of(context);
+    final copy = context.l10n;
     return BlocConsumer<LoginCubit, LoginState>(
       listener: _onStateChanged,
       builder: (context, state) => Column(
@@ -124,22 +122,22 @@ class _LoginFormState extends State<LoginForm> {
         spacing: AppSpacing.s14,
         children: [
           AppField(
-            label: copy.email,
+            label: copy.authEmail,
             required: true,
             child: AppTextField(
               controller: _email,
-              hint: copy.email,
+              hint: copy.authEmail,
               keyboardType: TextInputType.emailAddress,
               errorText: _emailError(state, copy),
               ltr: true,
             ),
           ),
           AppField(
-            label: copy.password,
+            label: copy.commonPassword,
             required: true,
             child: AppPasswordField(
               controller: _password,
-              hint: copy.password,
+              hint: copy.commonPassword,
               errorText: _passwordError(state, copy),
               onSubmitted: (_) => _submit(),
             ),
@@ -147,7 +145,7 @@ class _LoginFormState extends State<LoginForm> {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: AppLink(
-              copy.forgotPassword,
+              copy.authForgotPassword,
               fontSize: 13.5,
               onTap: () => context.push(AppRoutes.forgotPassword),
             ),
@@ -157,7 +155,7 @@ class _LoginFormState extends State<LoginForm> {
             children: [
               Expanded(
                 child: AppButton(
-                  state.isSubmitting ? copy.loggingIn : copy.login,
+                  state.isSubmitting ? copy.authLoggingIn : copy.authLogin,
                   onPressed: _submit,
                   disabled: state.isSubmitting,
                 ),
@@ -167,8 +165,8 @@ class _LoginFormState extends State<LoginForm> {
             ],
           ),
           AuthSwitchLine(
-            prompt: copy.notMember,
-            action: copy.createAccount,
+            prompt: copy.authNotMember,
+            action: copy.authCreateAccount,
             onTap: () => context.push(AppRoutes.signup),
           ),
         ],

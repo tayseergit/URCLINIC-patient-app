@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../../domain/entities/register_params.dart';
+import '../models/register_params.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -20,19 +20,19 @@ class AuthRemoteDataSource {
       _post('/account/restore', {'email': email, 'password': password});
 
   Future<Json> register(RegisterParams p) => _post('/register', {
-        'name': {
-          'first': p.firstName,
-          'middle': p.middleName,
-          'family': p.familyName,
-        },
-        'gender': p.gender,
-        'birthDate': p.birthDate.toIso8601String().substring(0, 10),
-        'civilId': p.civilId,
-        'email': p.email,
-        'password': p.password,
-        'phone': p.phone,
-        'acceptTerms': p.acceptTerms,
-      });
+    'name': {
+      'first': p.firstName,
+      'middle': p.middleName,
+      'family': p.familyName,
+    },
+    'gender': p.gender,
+    'birthDate': p.birthDate.toIso8601String().substring(0, 10),
+    'civilId': p.civilId,
+    'email': p.email,
+    'password': p.password,
+    'phone': p.phone,
+    'acceptTerms': p.acceptTerms,
+  });
 
   Future<Json> verify(String challenge, String code) =>
       _post('/register/verify', {'challenge': challenge, 'code': code});
@@ -44,8 +44,11 @@ class AuthRemoteDataSource {
       _post('/password/forgot', {'email': email});
 
   Future<void> resetPassword(String email, String token, String password) =>
-      _post('/password/reset',
-          {'email': email, 'token': token, 'password': password});
+      _post('/password/reset', {
+        'email': email,
+        'token': token,
+        'password': password,
+      });
 
   Future<Json> me() async => (await _dio.get<Json>('/me')).data!;
 

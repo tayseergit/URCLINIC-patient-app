@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -8,6 +7,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../home/widgets/home_widgets.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Photo gallery (`.up-gallery`): swipeable placeholders, back button,
 /// "١ / ٤" counter and dots.
@@ -29,7 +29,8 @@ class _ClinicGalleryState extends State<ClinicGallery> {
     final n = widget.count == 0 ? 1 : widget.count;
     return Semantics(
       image: true,
-      label: '${ClinicStrings.photos}, ${ClinicStrings.counter(_index + 1, n)}',
+      label:
+          '${context.l10n.clinicPhotos}, ${context.pageCounter(_index + 1, n)}',
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.xl),
         child: SizedBox(
@@ -49,7 +50,7 @@ class _ClinicGalleryState extends State<ClinicGallery> {
                 start: AppSpacing.s12,
                 child: AppIconButton(
                   icon: AppIcons.back,
-                  semanticLabel: AppStrings.back,
+                  semanticLabel: context.l10n.commonBack,
                   size: 46,
                   background: AppColors.card,
                   color: AppColors.navy,
@@ -70,7 +71,7 @@ class _ClinicGalleryState extends State<ClinicGallery> {
                       borderRadius: BorderRadius.circular(AppRadius.tag),
                     ),
                     child: Text(
-                      ClinicStrings.counter(_index + 1, n),
+                      context.pageCounter(_index + 1, n),
                       style: AppText.caption.copyWith(
                         color: AppColors.onColor,
                         fontWeight: FontWeight.w600,
@@ -101,7 +102,7 @@ class ClinicLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       image: true,
-      label: ClinicStrings.logo,
+      label: context.l10n.clinicLogo,
       child: Container(
         width: 64 + 8,
         height: 64 + 8,
@@ -217,14 +218,14 @@ class EmergencyCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ClinicStrings.emergency,
+                  context.l10n.commonEmergency,
                   style: AppText.h2.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.onColor,
                   ),
                 ),
                 Text(
-                  ClinicStrings.emergencyHint,
+                  context.l10n.clinicEmergencyHint,
                   style: AppText.caption.copyWith(color: AppColors.onColor),
                 ),
               ],
@@ -233,7 +234,7 @@ class EmergencyCard extends StatelessWidget {
           SizedBox(
             height: AppSizes.touchMin,
             child: AppButton(
-              ClinicStrings.bookNow,
+              context.l10n.clinicBookNow,
               variant: AppButtonVariant.white,
               small: true,
               expand: false,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:urclinic_patient_app/core/l10n/l10n.dart';
 import 'package:urclinic_patient_app/core/utils/ar_date.dart';
 import 'package:urclinic_patient_app/data/mock/mock_data.dart';
 import 'package:urclinic_patient_app/data/models/booking.dart';
@@ -51,6 +52,9 @@ void main() {
       RepositoryProvider<AppointmentRepository>(
         create: (_) => MockAppointmentRepository(),
         child: MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Directionality(
             textDirection: TextDirection.rtl,
             child: EmergencySummaryScreen(draft: draft),

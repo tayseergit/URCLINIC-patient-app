@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_dimens.dart';
 import '../cubit/login_cubit.dart';
-import '../domain/repositories/auth_repository.dart';
+import '../../../data/repositories/auth_repository.dart';
 import '../widgets/auth_widgets.dart';
 import '../widgets/login_form.dart';
 

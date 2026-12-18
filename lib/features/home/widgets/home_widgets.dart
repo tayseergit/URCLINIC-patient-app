@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/locale/app_locale_cubit.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
@@ -11,6 +9,7 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../data/models/appointment.dart';
 import '../../../data/models/clinic.dart';
 import '../../../data/models/home_feed.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// "موعدك الجاي" card (`.up-next`).
 class NextAppointmentCard extends StatelessWidget {
@@ -21,7 +20,6 @@ class NextAppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = context.read<AppLocaleCubit>().text;
     final a = appointment;
     final r = BorderRadius.circular(AppRadius.xl);
     final who = AppText.body.copyWith(color: AppColors.inkSoft);
@@ -41,7 +39,7 @@ class NextAppointmentCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      text('home.nextAppointment'),
+                      context.l10n.homeNextAppointment,
                       style: AppText.body.copyWith(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -95,7 +93,6 @@ class HomeBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = context.read<AppLocaleCubit>().text;
     final ph = banner.text == null;
     final r = BorderRadius.circular(AppRadius.lg);
     return Semantics(
@@ -110,18 +107,21 @@ class HomeBannerCard extends StatelessWidget {
             width: 315,
             height: AppSizes.bannerH,
             child: banner.imageUrl != null
-    ? ClipRRect(
-        borderRadius: r,
-        child: Image.network(
-          banner.imageUrl!,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const Center(
-            child: AppIcon(AppIcons.tooth, size: 44,
-                color: AppColors.placeholder),
-          ),
-        ),
-      )
-    : ph
+                ? ClipRRect(
+                    borderRadius: r,
+                    child: Image.network(
+                      banner.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Center(
+                        child: AppIcon(
+                          AppIcons.tooth,
+                          size: 44,
+                          color: AppColors.placeholder,
+                        ),
+                      ),
+                    ),
+                  )
+                : ph
                 ? const Center(
                     child: AppIcon(
                       AppIcons.tooth,
@@ -136,7 +136,7 @@ class HomeBannerCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        AppTag(text('home.ad'), tone: AppTagTone.ad),
+                        AppTag(context.l10n.homeAd, tone: AppTagTone.ad),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -249,7 +249,6 @@ class AskButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = context.read<AppLocaleCubit>().text;
     return Material(
       color: AppColors.blueDeep,
       shape: const StadiumBorder(),
@@ -265,7 +264,7 @@ class AskButton extends StatelessWidget {
             children: [
               const AppIcon(AppIcons.chat, size: 18, color: AppColors.onColor),
               Text(
-                text('home.ask'),
+                context.l10n.homeAsk,
                 style: AppText.body.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppColors.onColor,

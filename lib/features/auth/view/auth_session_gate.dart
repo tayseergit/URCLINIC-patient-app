@@ -3,19 +3,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/auth_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../cubit/auth_session_cubit.dart';
+import '../../../core/l10n/l10n.dart';
 
 class AuthSessionGate extends StatelessWidget {
   const AuthSessionGate({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final copy = AuthLocalizations.of(context);
+    final copy = context.l10n;
     return BlocBuilder<AuthSessionCubit, AuthSessionState>(
       builder: (context, state) {
         if (state.status == AuthSessionStatus.authenticated) {
@@ -33,13 +33,13 @@ class AuthSessionGate extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      copy.sessionUnavailable,
+                      copy.authSessionUnavailable,
                       textAlign: TextAlign.center,
                       style: AppText.body.copyWith(color: AppColors.ink),
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     AppButton(
-                      copy.retry,
+                      copy.authRetry,
                       onPressed: context
                           .read<AuthSessionCubit>()
                           .restoreSession,
@@ -58,7 +58,7 @@ class AuthSessionGate extends StatelessWidget {
               children: [
                 const CircularProgressIndicator(),
                 const SizedBox(height: AppSpacing.s16),
-                Text(copy.sessionLoading),
+                Text(copy.authSessionLoading),
               ],
             ),
           ),
@@ -87,7 +87,6 @@ class _SessionRedirectState extends State<_SessionRedirect> {
   }
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
-    body: Center(child: CircularProgressIndicator()),
-  );
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator()));
 }

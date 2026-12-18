@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/strings/app_strings.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/widgets/app_filters.dart';
 import '../../../core/widgets/app_header.dart';
@@ -12,6 +11,8 @@ import '../../../core/widgets/cards/offer_coupon.dart';
 import '../../../data/repositories/clinic_repository.dart';
 import '../cubit/offers_cubit.dart';
 import '../widgets/offers_filter_sheet.dart';
+import '../../../core/l10n/l10n.dart';
+import '../widgets/offers_sort_label.dart';
 
 /// B4-Offers, or B4-Offers-FromClinic when [clinicId] / [clinicName] set
 /// (+ B4-Offers-Filtered, B5 filter sheet, B6 sort menu).
@@ -48,13 +49,13 @@ class _OffersView extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.s16),
               children: [
-                const AppHeader(title: OffersStrings.title),
+                AppHeader(title: context.l10n.offersTitle),
                 const SizedBox(height: AppSpacing.s16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     AppChip(
-                      filterLabel(state.filter.count),
+                      filterLabel(context, state.filter.count),
                       leading: AppIcons.filter,
                       onTap: () async {
                         final f = await showOffersFilterSheet(
@@ -67,14 +68,15 @@ class _OffersView extends StatelessWidget {
                     ),
                     Builder(
                       builder: (anchor) => AppChip(
-                        OffersStrings.sortLabel(state.sort.label),
+                        context.l10n.offersSortLabel(state.sort.label(context)),
                         trailing: AppIcons.chevronDown,
                         onTap: () async {
                           final s = await showAppMenu<OffersSort>(
                             anchor,
                             selected: state.sort,
                             items: [
-                              for (final s in OffersSort.values) (s, s.label),
+                              for (final s in OffersSort.values)
+                                (s, s.label(context)),
                             ],
                           );
                           if (s != null) cubit.setSort(s);
@@ -94,7 +96,7 @@ class _OffersView extends StatelessWidget {
                           v,
                           on: true,
                           trailing: AppIcons.close,
-                          semanticLabel: OffersStrings.remove(v),
+                          semanticLabel: context.l10n.commonRemove(v),
                           onTap: () => cubit.removeValue(v),
                         ),
                     ],

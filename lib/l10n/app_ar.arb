@@ -1,0 +1,428 @@
+{
+  "@@locale": "ar",
+  "commonAppName": "URCLINIC",
+  "commonTabHome": "الرئيسية",
+  "commonTabAppointments": "مواعيد",
+  "commonTabProfile": "الملف الشخصي",
+  "commonBack": "رجوع",
+  "commonShowPassword": "إظهار كلمة المرور",
+  "commonPickDate": "اختر التاريخ",
+  "commonMale": "ذكر",
+  "commonFemale": "أنثى",
+  "commonFirstName": "الاسم الأول",
+  "commonSecondName": "الاسم الثاني",
+  "commonLastName": "اسم العائلة",
+  "commonEmail": "الإيميل",
+  "commonPhone": "رقم الهاتف",
+  "commonBirthDate": "تاريخ الميلاد",
+  "commonGender": "الجنس",
+  "commonPassword": "كلمة المرور",
+  "authTagline": "عيادتك بين يديك",
+  "authEmail": "البريد الإلكتروني",
+  "authCivilId": "الرقم المدني",
+  "authMiddleName": "الاسم الأوسط",
+  "authEmailRequired": "يرجى إدخال البريد الإلكتروني",
+  "authEmailInvalid": "يرجى إدخال بريد إلكتروني صحيح",
+  "authPasswordRequired": "يرجى إدخال كلمة المرور",
+  "authCivilIdInvalid": "يرجى إدخال رقم مدني صحيح من ١٢ رقمًا",
+  "authFieldRequired": "هذا الحقل مطلوب",
+  "authPhoneInvalid": "يرجى إدخال رقم هاتف صحيح",
+  "authPasswordTooShort": "كلمة المرور يجب ألا تقل عن ٨ أحرف",
+  "authTermsRequired": "يجب الموافقة على الشروط والأحكام",
+  "commonRequiredFields": "يرجى إكمال جميع الحقول المطلوبة",
+  "authLogin": "تسجيل الدخول",
+  "authLoggingIn": "جارٍ تسجيل الدخول…",
+  "authCreateAccount": "إنشاء حساب",
+  "authCreatingAccount": "جارٍ إنشاء الحساب…",
+  "authForgotPassword": "هل نسيت كلمة المرور؟",
+  "authNotMember": "لست عضوًا؟",
+  "authHaveAccount": "لديك حساب؟",
+  "authRestoreTitle": "استعادة الحساب",
+  "authRestoreBody": "هذا الحساب بانتظار الحذف. هل تريد استعادته؟",
+  "authLater": "لاحقًا",
+  "authAppleLogin": "الدخول عبر Apple",
+  "authGoogleLogin": "الدخول عبر Google",
+  "authAgreePrefix": "أوافق على ",
+  "commonTerms": "الشروط والأحكام",
+  "authAnd": " و ",
+  "commonPrivacy": "سياسة الخصوصية",
+  "authOtpTitle": "رمز التحقق",
+  "authOtpHeading": "أدخل رمز التحقق",
+  "authResendCode": "إعادة الإرسال",
+  "authVerify": "تحقق",
+  "authVerifying": "جارٍ التحقق…",
+  "authSend": "إرسال",
+  "authForgotTitle": "نسيت كلمة المرور",
+  "authResetSent": "تم إرسال رسالة إعادة تعيين كلمة المرور.",
+  "authEnableNotifTitle": "فعّل الإشعارات",
+  "authEnableNotifBody": "لتصلك مواعيدك والتذكيرات والعروض.",
+  "authEnableNotif": "تفعيل الإشعارات",
+  "authRetry": "أعد المحاولة",
+  "authSessionLoading": "جارٍ التحقق من جلستك…",
+  "authSessionUnavailable": "تعذر التحقق من الجلسة. تحقق من اتصالك بالإنترنت.",
+  "authCodeSentSms": "أرسلنا رمزًا برسالة نصية إلى الرقم المنتهي بـ {phoneLastTwo}",
+  "@authCodeSentSms": {
+    "placeholders": {
+      "phoneLastTwo": {
+        "type": "String"
+      }
+    }
+  },
+  "authCodeSentEmail": "أرسلنا رمز التحقق إلى بريدك الإلكتروني",
+  "authResendCountdown": "إعادة الإرسال بعد {time}",
+  "@authResendCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authSignupAnd": " و",
+  "authSignupHaveAccount": "لديك حساب بالفعل؟",
+  "errorsNetwork": "تعذر الاتصال بالخادم، تحقق من الإنترنت",
+  "errorsInvalidCredentials": "البريد أو كلمة المرور غير صحيحة",
+  "errorsDeletionPending": "الحساب بانتظار الحذف",
+  "errorsSmsUnavailable": "تعذر إرسال رمز التحقق حالياً",
+  "errorsTooManyRequests": "محاولات كثيرة، انتظر قليلاً",
+  "errorsInvalidCode": "الرمز غير صحيح",
+  "errorsAccountExists": "هذا الحساب مسجّل مسبقًا",
+  "errorsUnknown": "حدث خطأ، حاول مجدداً",
+  "commonOffers": "العروض",
+  "homeMostSearched": "الأكثر بحثاً",
+  "homeSortBy": "ترتيب حسب",
+  "homeSortAz": "من أ إلى ي",
+  "homeNotificationsNew": "الإشعارات، يوجد جديد",
+  "homeInsuranceHint": "اختار شركة التأمين",
+  "homeNextAppointment": "موعدك الجاي",
+  "homeClinics": "العيادات",
+  "homeEmergencyHint": "العيادات اللي فيها طوارئ بس",
+  "homeSortNearest": "أقرب العيادات",
+  "homeSortZa": "من ي إلى أ",
+  "commonSearchHint": "ابحث عن طبيب، عيادة، أو خدمة",
+  "homeHello": "أهلاً، {name}",
+  "@homeHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commonDiscounts": "يوجد خصومات",
+  "homeShowResults": "عرض النتائج ({count})",
+  "@homeShowResults": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAsk": "اسأل",
+  "commonNotifications": "الإشعارات",
+  "commonEmergency": "طوارئ ٢٤/٧",
+  "commonInsurance": "يقبل التأمين",
+  "homeSeeAll": "عرض الكل",
+  "homeAll": "الكل",
+  "commonFilter": "فلتر",
+  "homeAd": "إعلان",
+  "homeClear": "مسح",
+  "commonMap": "الخريطة",
+  "offersTitle": "كل العروض",
+  "offersFilterTitle": "فلتر العروض",
+  "commonClinic": "العيادة",
+  "commonSpecialties": "التخصصات",
+  "commonServices": "الخدمات",
+  "commonClinicHint": "اكتب اسم العيادة",
+  "commonSpecialtyHint": "اكتب اسم التخصص",
+  "commonServiceHint": "اكتب اسم الخدمة",
+  "offersSortSoonest": "ينتهي قريب",
+  "offersSortHighest": "الأعلى خصم",
+  "offersSortLowest": "الأقل خصم",
+  "clinicPhotos": "صور من داخل العيادة",
+  "clinicLogo": "شعار العيادة",
+  "clinicCall": "اتصال",
+  "commonAddress": "العنوان",
+  "clinicHours": "الأوقات",
+  "commonInsurance2": "التأمين",
+  "clinicEmergencyHint": "احجز الحين وتوجّه للعيادة",
+  "clinicBookNow": "احجز الحين",
+  "clinicDepartments": "الأقسام",
+  "clinicChooseDoctor": "اختر الطبيب",
+  "clinicHoursTitle": "أوقات العمل",
+  "clinicClosed": "مغلق",
+  "clinicGoogleMaps": "موقع خرائط جوجل",
+  "clinicInsurersTitle": "شركات التأمين المقبولة",
+  "clinicCoverageNote": "التغطية تختلف حسب البوليصة. تأكد من العيادة قبل الموعد.",
+  "pickerAddReport": "إضافة تقرير طبي",
+  "pickerAddFiles": "إضافة ملفات طبية",
+  "pickerPhotos": "ألبوم الصور",
+  "pickerFiles": "الملفات",
+  "pickerCamera": "الكاميرا",
+  "pickerFormats": "PDF أو JPG أو PNG",
+  "pickerRemoveFile": "حذف الملف",
+  "pickerPermissionTitle": "«URCLINIC» يبي يوصل للكاميرا والصور",
+  "pickerPermissionBody": "عشان ترفع مستنداتك وتقاريرك الطبية.",
+  "pickerDeny": "عدم السماح",
+  "pickerAllow": "سماح",
+  "pickerDenied": "الصلاحية مرفوضة. تقدر تغيرها من إعدادات الجوال.",
+  "bookingBookNow": "احجز الآن",
+  "bookingAboutDoctor": "عن الطبيب",
+  "bookingDoctorDetails": "تفاصيل الطبيب",
+  "bookingInstagram": "انستقرام",
+  "bookingAboutMe": "عن نفسي",
+  "commonSpecialty": "التخصص",
+  "bookingQualification": "مؤهل",
+  "bookingBookAppointmentNow": "احجز موعد الآن",
+  "bookingFormTitle": "استمارة الحجز",
+  "bookingMorning": "صباحاً",
+  "bookingEvening": "مساءً",
+  "bookingBooked": "محجوز",
+  "bookingBookingFor": "الحجز",
+  "bookingMe": "أنا",
+  "bookingDependant": "مريض تابع",
+  "bookingAddPatient": "إضافة مريض جديد",
+  "bookingAddHistory": "أضف التاريخ الطبي",
+  "bookingReportOptional": "التقرير الطبي (اختياري)",
+  "bookingNext": "التالي",
+  "bookingSummaryTitle": "ملخص الموعد",
+  "bookingDate": "التاريخ",
+  "commonTime": "الوقت",
+  "bookingDepartment": "القسم",
+  "commonDoctor": "الطبيب",
+  "bookingArea": "المنطقة",
+  "commonPatient": "المريض",
+  "commonAppointmentNo": "رقم الموعد",
+  "bookingConfirm": "تأكيد الحجز",
+  "bookingSuccess": "تم حجز الموعد بنجاح",
+  "bookingGoToAppointments": "اذهب إلى المواعيد",
+  "emergencySheetTitle": "حجز طوارئ",
+  "emergencyBookingFor": "الحجز لـ",
+  "emergencyBook": "حجز",
+  "emergencySummaryTitle": "ملخص حجز الطوارئ",
+  "emergencyType": "النوع",
+  "emergencyNow": "الحين",
+  "emergencyTitle": "حجز الطوارئ",
+  "emergencySuccess": "تم حجز الطوارئ",
+  "emergencyNumber": "رقم الحجز",
+  "emergencyBookedAt": "وقت الحجز",
+  "emergencyClinicName": "اسم العيادة",
+  "emergencyStatus": "الحالة",
+  "commonGoToClinic": "توجّه للعيادة",
+  "emergencyLocation": "الموقع",
+  "emergencyCallClinic": "اتصل بالعيادة",
+  "searchEmptyTitle": "اكتب اسم طبيب أو عيادة أو تخصص أو خدمة",
+  "searchEmptyHint": "أو اختر من «فلتر»",
+  "searchDoctor": "طبيب",
+  "searchClinic": "عيادة",
+  "searchSpecialty": "تخصص",
+  "searchService": "خدمة",
+  "searchInsuranceHint": "اكتب اسم شركة التأمين",
+  "searchFemale": "طبيبة",
+  "mapLocateMe": "حدد موقعي",
+  "mapYou": "موقعك",
+  "commonMyAppointments": "مواعيدي",
+  "appointmentsUpcoming": "القادمة",
+  "appointmentsCompleted": "مكتمل",
+  "appointmentsCancelled": "تم الإلغاء",
+  "appointmentsConfirmCancel": "متأكد تبي تلغي الموعد؟",
+  "appointmentsCancelAppointment": "إلغاء الموعد",
+  "appointmentsCancelledToast": "تم إلغاء الموعد",
+  "appointmentsDetails": "تفاصيل الموعد",
+  "appointmentsDateTime": "التاريخ والوقت",
+  "appointmentsStatus": "حالة الموعد",
+  "commonConfirmed": "مؤكد",
+  "commonCancelledTag": "ملغي",
+  "commonByClinic": "ألغته العيادة",
+  "commonByYou": "ألغيته أنت",
+  "commonByDeletion": "انلغى بسبب حذف الحساب",
+  "notificationsReadAll": "اقرأ الكل",
+  "profileEditProfile": "تعديل الملف الشخصي",
+  "profileMedical": "الملف الطبي",
+  "profileOtherPatient": "مريض آخر",
+  "profileMyAppointmentsHint": "شوف تفاصيل مواعيدك",
+  "profileNotifications": "إشعارات",
+  "commonSettings": "الإعدادات",
+  "commonAbout": "حول التطبيق",
+  "commonContactUs": "تواصل معنا",
+  "profileLogout": "تسجيل خروج",
+  "profileUpdate": "تحديث",
+  "profileMedicalNote": "ملفك الطبي يظهر بس للعيادة اللي تحجز عندها.",
+  "profileYes": "نعم",
+  "profileNo": "لا",
+  "profileDocuments": "المستندات الطبية (اختياري)",
+  "profileManagePatients": "إدارة المريض",
+  "profileAddPatient": "إضافة مريض",
+  "profilePatientData": "بيانات المريض",
+  "profileRelation": "العلاقة",
+  "profileChoose": "اختر",
+  "profileContact": "بيانات التواصل (اختياري)",
+  "profileMedicalFiles": "الملفات الطبية (اختياري)",
+  "profileSave": "حفظ",
+  "settingsLanguage": "اللغة",
+  "settingsArabic": "العربية",
+  "settingsEnglish": "English",
+  "settingsChangePassword": "تغيير كلمة المرور",
+  "settingsNewPassword": "كلمة المرور الجديدة",
+  "settingsDeleteAccount": "حذف الحساب",
+  "settingsDeleteBody": "حسابك بينحذف نهائياً بعد ٣٠ يوم، وتقدر تسترجعه خلالها. مواعيدك القادمة بتنلغي.",
+  "settingsConfirmDelete": "تأكيد طلب الحذف",
+  "settingsDeletingBody": "طلبت حذف حسابك. خلال ٣٠ يوم من الطلب تقدر ترجعه، بس المواعيد الملغية ما ترجع. بعدها الحذف نهائي، وما تقدر تسترجع أي شي.",
+  "settingsRestore": "استرجاع الحساب",
+  "settingsLogout": "تسجيل الخروج",
+  "settingsHelp": "المساعدة والدعم",
+  "settingsCancellation": "سياسة الإلغاء",
+  "settingsDataDeletion": "طلب حذف البيانات",
+  "settingsAboutUs": "من نحن",
+  "widgetKuwaitCode": "+٩٦٥",
+  "widgetSearch": "بحث",
+  "widgetClose": "إغلاق",
+  "widgetEmergency": "طوارئ",
+  "widgetAttended": "تم الحضور",
+  "widgetNoShow": "لم يتم الحضور",
+  "widgetArrived": "وصل",
+  "widgetNotArrived": "ما وصل",
+  "widgetCancel": "إلغاء",
+  "widgetDiscount": "خصم",
+  "offersSortLabel": "ترتيب: {sort}",
+  "@offersSortLabel": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "commonRemove": "إزالة {label}",
+  "@commonRemove": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicSeeAllCount": "عرض الكل ({count})",
+  "@clinicSeeAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicServicesList": "الخدمات: {services}",
+  "@clinicServicesList": {
+    "placeholders": {
+      "services": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicInsurerLogo": "شعار {name}",
+  "@clinicInsurerLogo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingConfirmedFor": "{name}، تم تأكيد حجزك",
+  "@bookingConfirmedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyGoNowTo": "توجّه الحين لـ {clinic}",
+  "@emergencyGoNowTo": {
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "commonApptHash": "موعد #{number}",
+  "@commonApptHash": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeletingIn": "حسابك بينحذف بعد {days} يوم",
+  "@settingsDeletingIn": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetFilterCount": "فلتر ({count})",
+  "@widgetFilterCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetBookingLabel": "حجز #{number}",
+  "@widgetBookingLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetPatientLine": "المريض: {name}",
+  "@widgetPatientLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetReasonLine": "السبب: {reason}",
+  "@widgetReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetUntil": "لين {date}",
+  "@widgetUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetRange": "من {from} إلى {to} · للحجز من التطبيق",
+  "@widgetRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetPercent": "{number}٪",
+  "@widgetPercent": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUnread": "{count, plural, =2{إشعاران غير مقروءين} other{{countText} إشعارات غير مقروءة}}",
+  "@profileUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentsRetry": "إعادة المحاولة"
+}

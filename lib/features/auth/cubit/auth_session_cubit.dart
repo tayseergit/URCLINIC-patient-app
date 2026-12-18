@@ -2,17 +2,13 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failure.dart';
-import '../domain/entities/account.dart';
-import '../domain/repositories/auth_repository.dart';
+import '../../../data/models/account.dart';
+import '../../../data/repositories/auth_repository.dart';
 
 enum AuthSessionStatus { checking, unauthenticated, authenticated, failed }
 
 class AuthSessionState extends Equatable {
-  const AuthSessionState._({
-    required this.status,
-    this.account,
-    this.failure,
-  });
+  const AuthSessionState._({required this.status, this.account, this.failure});
 
   const AuthSessionState.checking()
     : this._(status: AuthSessionStatus.checking);

@@ -1,10 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:urclinic_patient_app/core/widgets/app_button.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
-import 'auth_widgets.dart';
 
 class AuthSwitchLine extends StatelessWidget {
   const AuthSwitchLine({
@@ -31,11 +29,7 @@ class AuthSwitchLine extends StatelessWidget {
               color: AppColors.inkSoft,
             ),
           ),
-        AppLink(
-          action,
-          fontSize: 13.5,
-          onTap: onTap,
-        ),
+        AppLink(action, fontSize: 13.5, onTap: onTap),
       ],
     );
   }

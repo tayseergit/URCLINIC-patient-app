@@ -16,6 +16,13 @@ class Account extends Equatable {
   final bool emailVerified;
 
   @override
-  List<Object?> get props =>
-      [id, firstName, middleName, familyName, email, phone, emailVerified];
+  List<Object?> get props => [
+    id,
+    firstName,
+    middleName,
+    familyName,
+    email,
+    phone,
+    emailVerified,
+  ];
 }
