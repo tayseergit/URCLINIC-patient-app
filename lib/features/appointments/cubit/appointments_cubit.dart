@@ -95,7 +95,19 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
       developer.log('Cancel failed', error: e, stackTrace: s);
       return false;
     }
-    await selectTab(state.tab);
+    // Drop it from the list already on screen: no reload, no shimmer.
+    if (!isClosed) {
+      emit(
+        AppointmentsState(
+          tab: state.tab,
+          items: [
+            for (final a in state.items)
+              if (a.number != number) a,
+          ],
+          status: AppointmentsStatus.ready,
+        ),
+      );
+    }
     return true;
   }
 }

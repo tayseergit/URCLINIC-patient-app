@@ -44,8 +44,6 @@ class BookingState extends Equatable {
     this.dependants = const [],
     this.selectedDependant,
     this.history = '',
-    this.reportFile,
-    this.permissionDenied = false,
   });
 
   final BookingStatus status;
@@ -70,10 +68,6 @@ class BookingState extends Equatable {
   final List<Dependant> dependants;
   final Dependant? selectedDependant;
   final String history;
-  final String? reportFile;
-
-  /// X3-Denied: camera permission refused.
-  final bool permissionDenied;
 
   List<TimeSlot> get periodSlots => slots
       .where((s) => s.isMorning == (period == SlotPeriod.morning))
@@ -99,8 +93,6 @@ class BookingState extends Equatable {
     List<Dependant>? dependants,
     Dependant? Function()? selectedDependant,
     String? history,
-    String? Function()? reportFile,
-    bool? permissionDenied,
   }) => BookingState(
     status: status ?? this.status,
     offline: offline ?? this.offline,
@@ -120,8 +112,6 @@ class BookingState extends Equatable {
         ? selectedDependant()
         : this.selectedDependant,
     history: history ?? this.history,
-    reportFile: reportFile != null ? reportFile() : this.reportFile,
-    permissionDenied: permissionDenied ?? this.permissionDenied,
   );
 
   @override
@@ -142,8 +132,6 @@ class BookingState extends Equatable {
     dependants,
     selectedDependant,
     history,
-    reportFile,
-    permissionDenied,
   ];
 }
 
@@ -169,9 +157,6 @@ class BookingCubit extends Cubit<BookingState> {
   /// Server id of the department the doctor was chosen from.
   final String? departmentId;
   final DateTime Function() _now;
-
-  /// Mock file attached by any picker source (demo: "xray-report.pdf").
-  static const mockReport = 'xray-report.pdf';
 
   Future<void> load() async {
     emit(const BookingState());
@@ -310,12 +295,6 @@ class BookingCubit extends Cubit<BookingState> {
       emit(state.copyWith(selectedDependant: () => d));
   void setHistory(String v) => emit(state.copyWith(history: v));
 
-  void attachReport() => emit(
-    state.copyWith(reportFile: () => mockReport, permissionDenied: false),
-  );
-  void removeReport() => emit(state.copyWith(reportFile: () => null));
-  void denyPermission() => emit(state.copyWith(permissionDenied: true));
-
   BookingDraft draft({required String department}) {
     final s = state;
     final slot = s.selectedSlot!.time;
@@ -329,7 +308,6 @@ class BookingCubit extends Cubit<BookingState> {
       patientName: s.patientName,
       dependant: s.forDependant ? s.selectedDependant : null,
       medicalHistory: s.history,
-      reportFile: s.reportFile,
     );
   }
 }

@@ -222,6 +222,7 @@
   "commonMyAppointments": "مواعيدي",
   "appointmentsUpcoming": "القادمة",
   "appointmentsCompleted": "مكتمل",
+  "appointmentsEmpty": "ما في مواعيد",
   "appointmentsCancelled": "تم الإلغاء",
   "appointmentsConfirmCancel": "متأكد تبي تلغي الموعد؟",
   "appointmentsCancelAppointment": "إلغاء الموعد",
@@ -439,5 +440,7 @@
   "@bookingDoctorOnLeave": {"placeholders": {"date": {"type": "String"}}},
   "errorsSlotTaken": "هالوقت انحجز، اختر وقت ثاني",
   "errorsEmergencyUnavailable": "الطوارئ غير متاحة الحين",
-  "emergencyAlreadyRequested": "عندك طلب طوارئ قائم"
+  "emergencyAlreadyRequested": "عندك طلب طوارئ قائم",
+  "reportTooLarge": "حجم الملف أكبر من ١٠ ميجابايت",
+  "reportUnsupported": "الصيغة غير مدعومة، اختر PDF أو JPG أو PNG"
 }

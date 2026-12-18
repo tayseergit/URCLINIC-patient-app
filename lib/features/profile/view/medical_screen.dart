@@ -3,14 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_inputs.dart';
-import '../../../core/widgets/app_pickers.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/repositories/profile_repository.dart';
+import '../../reports/widgets/reports_section.dart';
 import '../cubit/profile_cubits.dart';
 import '../../../core/l10n/l10n.dart';
 
@@ -69,21 +68,11 @@ class MedicalScreen extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.s16),
-                  Text(context.l10n.profileDocuments, style: AppText.h2),
-                  for (final f in s.files) ...[
-                    const SizedBox(height: AppSpacing.s10),
-                    AppFileChip(name: f, onRemove: () => cubit.removeFile(f)),
-                  ],
-                  const SizedBox(height: AppSpacing.s10),
-                  AppAddButton(
-                    context.l10n.pickerAddFiles,
-                    onPressed: cubit.addFiles,
-                  ),
-                  const SizedBox(height: AppSpacing.s10),
-                  Text(
-                    context.l10n.pickerFormats,
-                    textAlign: TextAlign.center,
-                    style: AppText.bodySoft,
+                  ReportsSection(
+                    dependantId: null,
+                    title: context.l10n.profileDocuments,
+                    addLabel: context.l10n.pickerAddFiles,
+                    showFormatsHint: true,
                   ),
                 ],
               ),

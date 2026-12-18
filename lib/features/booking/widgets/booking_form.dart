@@ -7,13 +7,10 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/ar_date.dart';
-import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
-import '../../../core/widgets/app_icon.dart';
-import '../../../core/widgets/app_inputs.dart';
-import '../../../core/widgets/app_pickers.dart';
 import '../cubit/booking_cubit.dart';
+import '../../reports/widgets/reports_section.dart';
 import 'booking_day_strip.dart';
 import 'booking_slots.dart';
 import 'dependant_picker.dart';
@@ -24,21 +21,6 @@ class BookingForm extends StatelessWidget {
   const BookingForm({super.key, required this.state});
 
   final BookingState state;
-
-  Future<void> _addReport(BuildContext context) async {
-    final cubit = context.read<BookingCubit>();
-    final source = await showPickSourceSheet(
-      context,
-      title: context.l10n.pickerAddReport,
-    );
-    if (source == null || !context.mounted) return;
-    if (source == PickSource.camera) {
-      final allowed = await showOsPermissionDialog(context);
-      allowed ? cubit.attachReport() : cubit.denyPermission();
-    } else {
-      cubit.attachReport();
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,23 +74,13 @@ class BookingForm extends StatelessWidget {
         const SizedBox(height: AppSpacing.s24),
         HistoryField(value: s.history, onChanged: cubit.setHistory),
         const SizedBox(height: AppSpacing.s24),
-        Text(context.l10n.bookingReportOptional, style: AppText.h2),
-        const SizedBox(height: AppSpacing.s10),
-        if (s.reportFile != null)
-          AppFileChip(name: s.reportFile!, onRemove: cubit.removeReport)
-        else
-          AppAddButton(
-            context.l10n.pickerAddReport,
-            onPressed: () => _addReport(context),
+        // A report belongs to the patient, so it follows who the booking is for.
+        if (!s.forDependant || s.selectedDependant != null)
+          ReportsSection(
+            dependantId: s.forDependant ? s.selectedDependant!.id : null,
+            title: context.l10n.bookingReportOptional,
+            addLabel: context.l10n.pickerAddReport,
           ),
-        if (s.permissionDenied) ...[
-          const SizedBox(height: AppSpacing.s10),
-          AppAlert(
-            icon: AppIcons.info,
-            showIcon: false,
-            text: context.l10n.pickerDenied,
-          ),
-        ],
         const SizedBox(height: AppSpacing.s16),
       ],
     );

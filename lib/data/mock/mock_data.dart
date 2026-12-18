@@ -51,9 +51,6 @@ abstract final class MockData {
     questions: {'هل لديك مرض الضغط؟': null, 'هل أنت مريض سكر؟': null},
   );
 
-  /// H3-Medical-Filled: files after "إضافة ملفات طبية".
-  static const medicalFiles = ['blood-test.pdf', 'prescription.jpg'];
-
   /// H5-Files: files attached from X2-FilesPicker.
   static const patientFiles = ['blood-test.pdf', 'xray-2026.jpg'];
 

@@ -86,6 +86,11 @@ class AppointmentCard extends StatelessWidget {
       context.l10n.widgetNotArrived,
       large: true,
     ),
+    AppointmentStatus.cancelled => AppTag(
+      context.l10n.commonCancelledTag,
+      tone: AppTagTone.emergency,
+      large: true,
+    ),
     _ => null,
   };
 

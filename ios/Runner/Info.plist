@@ -14,6 +14,10 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>NSCameraUsageDescription</key>
+	<string>نحتاج الكاميرا لتصوير تقريرك الطبي وإرفاقه بملفك.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>نحتاج الوصول إلى الصور لإرفاق تقريرك الطبي بملفك.</string>
 	<key>CFBundleName</key>
 	<string>urclinic_patient_app</string>
 	<key>CFBundlePackageType</key>

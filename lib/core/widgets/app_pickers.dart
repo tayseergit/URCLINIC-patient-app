@@ -10,7 +10,7 @@ import '../l10n/l10n.dart';
 enum PickSource { photos, files, camera }
 
 /// X2 sheet: "ألبوم الصور / الملفات / الكاميرا" (`.up-pick`).
-/// Demo only: no real picker; the caller attaches a mock file.
+/// Only the source choice: the caller picks the file (see `ReportPicker`).
 Future<PickSource?> showPickSourceSheet(
   BuildContext context, {
   required String title,
@@ -64,98 +64,6 @@ Future<PickSource?> showPickSourceSheet(
       ],
     ),
   );
-}
-
-/// X3: system-style permission alert (`.up-os`). Returns true on "سماح".
-/// Demo only: imitates the OS dialog, no real permission request.
-Future<bool> showOsPermissionDialog(
-  BuildContext context, {
-  String? title,
-  String? body,
-}) async {
-  final titleText = title ?? context.l10n.pickerPermissionTitle;
-  final bodyText = body ?? context.l10n.pickerPermissionBody;
-  const blue = Color(0xFF007AFF);
-  const line = Color(0xFFC8C8CC);
-  final allowed = await showDialog<bool>(
-    context: context,
-    useRootNavigator: true,
-    barrierDismissible: false,
-    barrierColor: AppColors.overlay,
-    builder: (ctx) {
-      Widget btn(String label, bool value, {bool bold = false}) => Expanded(
-        child: InkWell(
-          onTap: () => Navigator.pop(ctx, value),
-          child: SizedBox(
-            height: AppSizes.touchMin,
-            child: Center(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: blue,
-                  fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      return Center(
-        child: Material(
-          color: const Color(0xFFF2F2F2),
-          borderRadius: BorderRadius.circular(14),
-          clipBehavior: Clip.antiAlias,
-          child: SizedBox(
-            width: 270,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.s16),
-                  child: Column(
-                    spacing: AppSpacing.s2,
-                    children: [
-                      Text(
-                        titleText,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          height: 1.35,
-                          color: Colors.black,
-                        ),
-                      ),
-                      Text(
-                        bodyText,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.45,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1, color: line),
-                IntrinsicHeight(
-                  child: Row(
-                    children: [
-                      btn(context.l10n.pickerDeny, false),
-                      const VerticalDivider(width: 1, color: line),
-                      btn(context.l10n.pickerAllow, true, bold: true),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-  return allowed ?? false;
 }
 
 /// Attached file row (`.up-file`) with remove (x).

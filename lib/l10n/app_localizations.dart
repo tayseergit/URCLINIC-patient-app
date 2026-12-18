@@ -1262,6 +1262,12 @@ abstract class AppLocalizations {
   /// **'مكتمل'**
   String get appointmentsCompleted;
 
+  /// No description provided for @appointmentsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في مواعيد'**
+  String get appointmentsEmpty;
+
   /// No description provided for @appointmentsCancelled.
   ///
   /// In ar, this message translates to:
@@ -1813,6 +1819,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عندك طلب طوارئ قائم'**
   String get emergencyAlreadyRequested;
+
+  /// No description provided for @reportTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الملف أكبر من ١٠ ميجابايت'**
+  String get reportTooLarge;
+
+  /// No description provided for @reportUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيغة غير مدعومة، اختر PDF أو JPG أو PNG'**
+  String get reportUnsupported;
 }
 
 class _AppLocalizationsDelegate

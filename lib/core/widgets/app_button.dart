@@ -21,6 +21,7 @@ class AppButton extends StatelessWidget {
     this.small = false,
     this.expand = true,
     this.disabled = false,
+    this.loading = false,
     this.icon,
   });
 
@@ -34,6 +35,10 @@ class AppButton extends StatelessWidget {
   /// Full width (`.up-btn.full`).
   final bool expand;
   final bool disabled;
+
+  /// Shows a spinner instead of the label and ignores taps. Keeps the
+  /// variant colours (unlike [disabled]).
+  final bool loading;
   final String? icon;
 
   (Color bg, Color fg, Color? border) get _colors => switch (variant) {
@@ -63,7 +68,13 @@ class AppButton extends StatelessWidget {
     final height = small ? AppSizes.controlHSm : AppSizes.controlH;
     final style = AppText.button.copyWith(color: fg, fontSize: small ? 14 : 15);
 
-    final child = Row(
+    final child = loading
+        ? SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.5, color: fg),
+          )
+        : Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: AppSpacing.s8,
@@ -84,7 +95,7 @@ class AppButton extends StatelessWidget {
       ),
       child: InkWell(
         customBorder: const StadiumBorder(),
-        onTap: disabled ? null : (onPressed ?? () {}),
+        onTap: (disabled || loading) ? null : (onPressed ?? () {}),
         child: Container(
           height: height,
           padding: EdgeInsets.symmetric(

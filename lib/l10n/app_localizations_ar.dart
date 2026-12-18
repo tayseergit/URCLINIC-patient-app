@@ -602,6 +602,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appointmentsCompleted => 'مكتمل';
 
   @override
+  String get appointmentsEmpty => 'ما في مواعيد';
+
+  @override
   String get appointmentsCancelled => 'تم الإلغاء';
 
   @override
@@ -921,4 +924,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emergencyAlreadyRequested => 'عندك طلب طوارئ قائم';
+
+  @override
+  String get reportTooLarge => 'حجم الملف أكبر من ١٠ ميجابايت';
+
+  @override
+  String get reportUnsupported => 'الصيغة غير مدعومة، اختر PDF أو JPG أو PNG';
 }

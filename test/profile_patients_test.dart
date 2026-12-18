@@ -15,15 +15,13 @@ Future<void> settle() async {
 
 void main() {
   apiTests();
-  test('H3-Medical-Empty → answers and files (H3-Medical-Filled)', () async {
+  test('H3-Medical-Empty → yes / no answers', () async {
     final c = MedicalCubit(MockProfileRepository());
     await settle();
     expect(c.state.answers.values, everyElement(isNull));
-    expect(c.state.files, isEmpty);
     c.answer('هل لديك مرض الضغط؟', false);
     c.answer('هل أنت مريض سكر؟', true);
-    c.addFiles();
-    expect(c.state.files, ['blood-test.pdf', 'prescription.jpg']);
+    expect(c.state.answers.values, [false, true]);
   });
 
   test(

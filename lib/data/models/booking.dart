@@ -16,7 +16,6 @@ class BookingDraft extends Equatable {
     this.dependant,
     this.departmentId,
     this.medicalHistory = '',
-    this.reportFile,
   });
 
   final Doctor doctor;
@@ -35,7 +34,6 @@ class BookingDraft extends Equatable {
   /// Set when booking for a dependant.
   final Dependant? dependant;
   final String medicalHistory;
-  final String? reportFile;
 
   @override
   List<Object?> get props => [doctor, clinic, dateTime, dependant];

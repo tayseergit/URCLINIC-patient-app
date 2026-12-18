@@ -14,6 +14,8 @@ import '../../../core/widgets/cards/appointment_card.dart';
 import '../../../data/models/appointment.dart';
 import '../../../data/repositories/appointment_repository.dart';
 import '../cubit/appointments_cubit.dart';
+import '../widgets/appointments_empty.dart';
+import '../widgets/appointments_skeleton.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/locale/app_locale_cubit.dart';
 
@@ -48,37 +50,18 @@ class _AppointmentsView extends StatelessWidget {
     final cubit = context.read<AppointmentsCubit>();
     final ok = await showAppDialog<bool>(
       context,
-      builder: (ctx) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s10,
-        children: [
-          Text(
-            context.l10n.appointmentsConfirmCancel,
-            textAlign: TextAlign.center,
-            style: AppText.h2,
-          ),
-          Text(
-            context.l10n.commonApptHash(context.digits(a.number)),
-            textAlign: TextAlign.center,
-            style: AppText.bodySoft,
-          ),
-          AppButton(
-            context.l10n.appointmentsCancelAppointment,
-            variant: AppButtonVariant.red,
-            onPressed: () => Navigator.pop(ctx, true),
-          ),
-          AppButton(
-            context.l10n.commonBack,
-            variant: AppButtonVariant.ghost,
-            onPressed: () => Navigator.pop(ctx, false),
-          ),
-        ],
+      builder: (ctx) => _CancelDialogBody(
+        number: a.number,
+        // Runs while the dialog stays open with its button loading.
+        onConfirm: () => cubit.cancel(a.number),
       ),
     );
-    if (ok != true) return;
-    final done = await cubit.cancel(a.number);
-    if (done && context.mounted) {
+    if (!context.mounted) return;
+    if (ok == false) {
+      showAppToast(context, context.l10n.errorsUnknown);
+      return;
+    }
+    if (ok == true) {
       showAppToast(context, context.l10n.appointmentsCancelledToast);
     }
   }
@@ -125,8 +108,13 @@ class _AppointmentsView extends StatelessWidget {
               ),
               if (s.status == AppointmentsStatus.loading)
                 const Padding(
-                  padding: EdgeInsets.only(top: AppSpacing.s24),
-                  child: Center(child: CircularProgressIndicator()),
+                  padding: EdgeInsets.only(top: AppSpacing.s12),
+                  child: AppointmentsSkeleton(),
+                ),
+              if (s.status == AppointmentsStatus.ready && s.items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.s12),
+                  child: AppointmentsEmpty(),
                 ),
               if (s.status == AppointmentsStatus.failure)
                 Padding(
@@ -149,6 +137,64 @@ class _AppointmentsView extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// G2-CancelConfirm body. Pops `null` when dismissed, `true` when cancelled
+/// and `false` when the request failed.
+class _CancelDialogBody extends StatefulWidget {
+  const _CancelDialogBody({required this.number, required this.onConfirm});
+
+  final int number;
+  final Future<bool> Function() onConfirm;
+
+  @override
+  State<_CancelDialogBody> createState() => _CancelDialogBodyState();
+}
+
+class _CancelDialogBodyState extends State<_CancelDialogBody> {
+  bool _busy = false;
+
+  Future<void> _confirm() async {
+    setState(() => _busy = true);
+    final done = await widget.onConfirm();
+    if (mounted) Navigator.pop(context, done);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_busy,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.s10,
+        children: [
+          Text(
+            context.l10n.appointmentsConfirmCancel,
+            textAlign: TextAlign.center,
+            style: AppText.h2,
+          ),
+          Text(
+            context.l10n.commonApptHash(context.digits(widget.number)),
+            textAlign: TextAlign.center,
+            style: AppText.bodySoft,
+          ),
+          AppButton(
+            context.l10n.appointmentsCancelAppointment,
+            variant: AppButtonVariant.red,
+            loading: _busy,
+            onPressed: _confirm,
+          ),
+          AppButton(
+            context.l10n.commonBack,
+            variant: AppButtonVariant.ghost,
+            disabled: _busy,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
       ),
     );
   }

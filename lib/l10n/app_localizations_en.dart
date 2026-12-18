@@ -611,6 +611,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appointmentsCompleted => 'Completed';
 
   @override
+  String get appointmentsEmpty => 'No appointments';
+
+  @override
   String get appointmentsCancelled => 'Cancelled';
 
   @override
@@ -933,4 +936,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emergencyAlreadyRequested =>
       'You already have an open emergency request';
+
+  @override
+  String get reportTooLarge => 'The file is larger than 10 MB';
+
+  @override
+  String get reportUnsupported =>
+      'This format is not supported, choose a PDF, JPG or PNG';
 }

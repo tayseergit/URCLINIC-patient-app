@@ -21,23 +21,22 @@ class ProfileCubit extends Cubit<UserProfile?> {
 }
 
 class MedicalState extends Equatable {
-  const MedicalState({this.answers = const {}, this.files = const []});
+  const MedicalState({this.answers = const {}});
 
   /// Question → yes / no / unanswered.
   final Map<String, bool?> answers;
-  final List<String> files;
 
   @override
-  List<Object?> get props => [answers, files];
+  List<Object?> get props => [answers];
 }
 
-/// H3 medical file: yes/no answers and documents.
+/// H3 medical file: yes/no answers. The reports have their own cubit.
 class MedicalCubit extends Cubit<MedicalState> {
   MedicalCubit(this._repo, {bool filled = false})
     : super(const MedicalState()) {
     _repo.medical().then((m) {
       if (isClosed) return;
-      emit(MedicalState(answers: m.questions, files: m.files));
+      emit(MedicalState(answers: m.questions));
       if (filled) {
         final q = m.questions.keys.toList();
         // Demo H3-Medical-Filled: الضغط "لا", السكر "نعم".
@@ -45,29 +44,12 @@ class MedicalCubit extends Cubit<MedicalState> {
           answer(q[0], false);
           answer(q[1], true);
         }
-        addFiles();
       }
     });
   }
 
   final ProfileRepository _repo;
 
-  void answer(String question, bool value) => emit(
-    MedicalState(
-      answers: {...state.answers, question: value},
-      files: state.files,
-    ),
-  );
-
-  /// "إضافة ملفات طبية": the demo goes straight to the filled state.
-  void addFiles() => emit(
-    MedicalState(
-      answers: state.answers,
-      files: {...state.files, ..._repo.pickedMedicalFiles()}.toList(),
-    ),
-  );
-
-  void removeFile(String name) => emit(
-    MedicalState(answers: state.answers, files: [...state.files]..remove(name)),
-  );
+  void answer(String question, bool value) =>
+      emit(MedicalState(answers: {...state.answers, question: value}));
 }

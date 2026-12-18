@@ -13,8 +13,7 @@ abstract interface class ProfileRepository {
   Future<Dependant> updateDependant(String id, DependantInput input);
   Future<MedicalProfile> medical();
 
-  /// Mock files a picker returns (X2): medical file (H3) / patient (H5).
-  List<String> pickedMedicalFiles();
+  /// Mock files a picker returns (X2) for the patient form (H5).
   List<String> pickedPatientFiles();
   Future<int> deletionDaysLeft();
 
@@ -65,9 +64,6 @@ class MockProfileRepository implements ProfileRepository {
 
   @override
   Future<MedicalProfile> medical() async => MockData.medical;
-
-  @override
-  List<String> pickedMedicalFiles() => MockData.medicalFiles;
 
   @override
   List<String> pickedPatientFiles() => MockData.patientFiles;

@@ -222,6 +222,7 @@
   "commonMyAppointments": "My appointments",
   "appointmentsUpcoming": "Upcoming",
   "appointmentsCompleted": "Completed",
+  "appointmentsEmpty": "No appointments",
   "appointmentsCancelled": "Cancelled",
   "appointmentsConfirmCancel": "Are you sure you want to cancel the appointment?",
   "appointmentsCancelAppointment": "Cancel appointment",
@@ -439,5 +440,7 @@
   "@bookingDoctorOnLeave": {"placeholders": {"date": {"type": "String"}}},
   "errorsSlotTaken": "This time was just booked, pick another time",
   "errorsEmergencyUnavailable": "Emergency is not available right now",
-  "emergencyAlreadyRequested": "You already have an open emergency request"
+  "emergencyAlreadyRequested": "You already have an open emergency request",
+  "reportTooLarge": "The file is larger than 10 MB",
+  "reportUnsupported": "This format is not supported, choose a PDF, JPG or PNG"
 }
