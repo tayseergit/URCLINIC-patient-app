@@ -424,5 +424,8 @@
       }
     }
   },
-  "appointmentsRetry": "Try again"
+  "appointmentsRetry": "Try again",
+  "errorViewOffline": "No internet connection",
+  "errorViewUnknown": "Something went wrong, try again",
+  "commonRetry": "Try again"
 }

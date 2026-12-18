@@ -12,9 +12,17 @@ import '../../../core/l10n/l10n.dart';
 /// Photo gallery (`.up-gallery`): swipeable placeholders, back button,
 /// "١ / ٤" counter and dots.
 class ClinicGallery extends StatefulWidget {
-  const ClinicGallery({super.key, required this.count, this.onBack});
+  const ClinicGallery({
+    super.key,
+    required this.count,
+    this.urls = const [],
+    this.onBack,
+  });
 
   final int count;
+
+  /// Image of each page; empty = blue placeholder pages.
+  final List<String> urls;
   final VoidCallback? onBack;
 
   @override
@@ -40,10 +48,17 @@ class _ClinicGalleryState extends State<ClinicGallery> {
               PageView.builder(
                 itemCount: n,
                 onPageChanged: (i) => setState(() => _index = i),
-                itemBuilder: (_, _) => const ColoredBox(
-                  color: AppColors.blueDeep,
-                  child: SizedBox.expand(),
-                ),
+                itemBuilder: (_, i) => i < widget.urls.length
+                    ? Image.network(
+                        widget.urls[i],
+                        fit: BoxFit.cover,
+                        // Same placeholder while loading and when it fails.
+                        loadingBuilder: (_, child, progress) => progress == null
+                            ? child
+                            : const _GalleryPlaceholder(),
+                        errorBuilder: (_, _, _) => const _GalleryPlaceholder(),
+                      )
+                    : const _GalleryPlaceholder(),
               ),
               PositionedDirectional(
                 top: AppSpacing.s12,
@@ -94,9 +109,32 @@ class _ClinicGalleryState extends State<ClinicGallery> {
   }
 }
 
+/// Light-blue page with a tooth, shown when a gallery image is missing.
+class _GalleryPlaceholder extends StatelessWidget {
+  const _GalleryPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: AppColors.blueSoft,
+      child: Center(
+        child: AppIcon(
+          AppIcons.tooth,
+          size: 44,
+          strokeWidth: 1.4,
+          color: AppColors.placeholder,
+        ),
+      ),
+    );
+  }
+}
+
 /// Logo tile overlapping the gallery (`.up-clogo`).
 class ClinicLogo extends StatelessWidget {
-  const ClinicLogo({super.key});
+  const ClinicLogo({super.key, this.url});
+
+  /// Null = tooth placeholder.
+  final String? url;
 
   @override
   Widget build(BuildContext context) {
@@ -116,13 +154,27 @@ class ClinicLogo extends StatelessWidget {
             color: AppColors.card,
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
+          clipBehavior: Clip.antiAlias,
           alignment: Alignment.center,
-          child: const AppIcon(
-            AppIcons.tooth,
-            size: 32,
-            strokeWidth: 1.4,
-            color: AppColors.placeholder,
-          ),
+          child: url == null
+              ? const AppIcon(
+                  AppIcons.tooth,
+                  size: 32,
+                  strokeWidth: 1.4,
+                  color: AppColors.placeholder,
+                )
+              : Image.network(
+                  url!,
+                  width: double.infinity,
+                  height: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const AppIcon(
+                    AppIcons.tooth,
+                    size: 32,
+                    strokeWidth: 1.4,
+                    color: AppColors.placeholder,
+                  ),
+                ),
         ),
       ),
     );

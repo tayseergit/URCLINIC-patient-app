@@ -8,6 +8,7 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_inputs.dart';
 import '../../../core/widgets/app_overlays.dart';
 import '../../../core/widgets/app_surfaces.dart';
+import '../../../core/utils/external_launcher.dart';
 import '../../../data/models/clinic.dart';
 import '../../../core/l10n/l10n.dart';
 
@@ -64,6 +65,9 @@ Future<void> showAddressSheet(BuildContext context, Clinic clinic) {
           context.l10n.clinicGoogleMaps,
           variant: AppButtonVariant.soft,
           icon: AppIcons.map,
+          onPressed: clinic.mapsUrl == null
+              ? null
+              : () => ExternalLauncher.maps(clinic.mapsUrl!),
         ),
       ],
     ),

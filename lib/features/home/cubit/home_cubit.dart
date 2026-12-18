@@ -4,8 +4,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:urclinic_patient_app/data/repositories/home_repository.dart';
 
+import '../../../core/error/failure.dart';
+import '../../../data/models/appointment.dart';
 import '../../../data/models/clinic.dart';
 import '../../../data/models/home_feed.dart';
+import '../../../data/repositories/appointment_repository.dart';
 import '../../../data/repositories/clinic_repository.dart';
 
 enum HomeStatus { loading, ready, failure }
@@ -57,13 +60,15 @@ class HomeState extends Equatable {
     this.sort = HomeSort.az,
     this.insuranceCompanies = const [],
     this.status = HomeStatus.loading,
+    this.offline = false,
   });
 
   final HomeFeed? feed;
   final HomeStatus status;
 
-  /// First load still running: the screen shows the skeleton.
-  bool get isLoading => status == HomeStatus.loading && feed == null;
+  /// The load failed because there is no internet connection (vs. an
+  /// unknown error). Only meaningful when [status] is [HomeStatus.failure].
+  final bool offline;
 
   /// Options of "يقبل التأمين" in the filter.
   final List<String> insuranceCompanies;
@@ -95,69 +100,87 @@ class HomeState extends Equatable {
     HomeSort? sort,
     List<String>? insuranceCompanies,
     HomeStatus? status,
+    bool? offline,
   }) => HomeState(
     feed: feed ?? this.feed,
     filter: filter ?? this.filter,
     sort: sort ?? this.sort,
     insuranceCompanies: insuranceCompanies ?? this.insuranceCompanies,
     status: status ?? this.status,
+    offline: offline ?? this.offline,
   );
 
   @override
-  List<Object?> get props => [feed, filter, sort, insuranceCompanies, status];
+  List<Object?> get props => [
+    feed,
+    filter,
+    sort,
+    insuranceCompanies,
+    status,
+    offline,
+  ];
 }
 
 /// B1 home + B2 sort + B3 filter.
+///
+/// The home is all or nothing: it stays in [HomeStatus.loading] until every
+/// request it needs has finished, then it is either ready or a failure.
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit(this._clinics, this._adverts) : super(const HomeState()) {
+  HomeCubit(this._clinics, this._adverts, this._appointments)
+    : super(const HomeState()) {
     load();
   }
 
   final ClinicRepository _clinics;
   final HomeRepository _adverts;
+  final AppointmentRepository _appointments;
 
-  /// One GET /branches feeds banners, offers, "الأكثر بحثاً" and clinics.
-  /// Pull-to-refresh keeps the current content and updates it silently.
+  /// Loads everything the screen shows. The first load (and a retry after a
+  /// failure) shows the skeleton; a refresh keeps the current content and a
+  /// failed refresh leaves it untouched.
   Future<void> load() async {
-    final base = await _clinics.homeFeed();
-    final insurers = await _clinics.insuranceCompanies();
+    final hasContent = state.feed != null;
+    if (!hasContent) {
+      emit(state.copyWith(status: HomeStatus.loading, offline: false));
+    }
 
-    HomeRemote? remote;
     try {
-      remote = await _adverts.fetchHome();
+      final base = await _clinics.homeFeed();
+      final insurers = await _clinics.insuranceCompanies();
+      // Both run together. GET /branches is required: its error is the
+      // one reported. The next appointment never throws (see below).
+      final nextFuture = _nextAppointment();
+      final remote = await _adverts.fetchHome();
+      final next = await nextFuture;
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(
+          feed: _withRemote(state.feed ?? base, remote, next),
+          insuranceCompanies: insurers,
+          status: HomeStatus.ready,
+        ),
+      );
     } catch (e, s) {
       // Not addError(): in debug Bloc rethrows it as an uncaught error.
       developer.log('Home load failed', error: e, stackTrace: s);
-    }
-    if (isClosed) return;
-
-    final current =
-        state.feed ??
-        base.withRemote(
-          banners: const [],
-          offers: const [],
-          mostSearched: const [],
-          clinics: const [],
-        );
-
-    if (remote == null) {
+      if (isClosed || hasContent) return;
       emit(
-        state.copyWith(
-          feed: current,
-          insuranceCompanies: insurers,
-          status: HomeStatus.failure,
-        ),
+        state.copyWith(status: HomeStatus.failure, offline: isNetworkError(e)),
       );
-      return;
     }
+  }
 
-    emit(
-      state.copyWith(
-        feed: _withRemote(current, remote),
-        insuranceCompanies: insurers,
-        status: HomeStatus.ready,
-      ),
-    );
+  /// The next upcoming appointment, or null when there is none or it could
+  /// not be loaded: only its card is hidden, the home still shows.
+  Future<Appointment?> _nextAppointment() async {
+    try {
+      final items = await _appointments.list(AppointmentsTab.upcoming);
+      return items.firstOrNull;
+    } catch (e, s) {
+      developer.log('Next appointment failed', error: e, stackTrace: s);
+      return null;
+    }
   }
 
   /// Language switch: shows the server texts already loaded in [lang].
@@ -166,24 +189,31 @@ class HomeCubit extends Cubit<HomeState> {
     final feed = state.feed;
     final remote = _adverts.localized(lang);
     if (feed == null || remote == null) return;
-    emit(state.copyWith(feed: _withRemote(feed, remote)));
+    final next =
+        _appointments.localized(AppointmentsTab.upcoming, lang)?.firstOrNull ??
+        feed.nextAppointment;
+    emit(state.copyWith(feed: _withRemote(feed, remote, next)));
   }
 
-  HomeFeed _withRemote(HomeFeed current, HomeRemote remote) =>
-      current.withRemote(
-        banners: [
-          for (final a in remote.adverts)
-            if (a.type == 'banner')
-              HomeBanner(
-                clinicId: '${a.branchId}',
-                clinicLabel: '',
-                imageUrl: a.imageUrl,
-              ),
-        ],
-        offers: remote.offers,
-        mostSearched: remote.mostSearched,
-        clinics: remote.clinics,
-      );
+  HomeFeed _withRemote(
+    HomeFeed current,
+    HomeRemote remote,
+    Appointment? next,
+  ) => current.withRemote(
+    nextAppointment: next,
+    banners: [
+      for (final a in remote.adverts)
+        if (a.type == 'banner')
+          HomeBanner(
+            clinicId: '${a.branchId}',
+            clinicLabel: '',
+            imageUrl: a.imageUrl,
+          ),
+    ],
+    offers: remote.offers,
+    mostSearched: remote.mostSearched,
+    clinics: remote.clinics,
+  );
 
   int countFor(HomeFilter f) =>
       state.feed?.clinics.where(f.matches).length ?? 0;

@@ -34,7 +34,11 @@ class Clinic extends Equatable {
     this.emergency = false,
     this.acceptsInsurance = false,
     this.photoCount = 0,
+    this.logoUrl,
+    this.photoUrls = const [],
     this.address,
+    this.phone,
+    this.mapsUrl,
     this.departments = const [],
     this.workingHours = const [],
     this.insurers = const [],
@@ -58,7 +62,15 @@ class Clinic extends Equatable {
   final bool emergency;
   final bool acceptsInsurance;
   final int photoCount;
+
+  /// Logo and gallery images (API only; empty = placeholder).
+  final String? logoUrl;
+  final List<String> photoUrls;
   final String? address;
+
+  /// Branch phone and Google Maps link (API only).
+  final String? phone;
+  final String? mapsUrl;
   final List<Department> departments;
   final List<WorkingDay> workingHours;
   final List<String> insurers;

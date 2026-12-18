@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/error/failure.dart';
 import '../../../data/models/appointment.dart';
 import '../../../data/repositories/appointment_repository.dart';
 
@@ -13,14 +14,18 @@ class AppointmentsState extends Equatable {
     this.tab = AppointmentsTab.upcoming,
     this.items = const [],
     this.status = AppointmentsStatus.loading,
+    this.offline = false,
   });
 
   final AppointmentsTab tab;
   final List<Appointment> items;
   final AppointmentsStatus status;
 
+  /// Failure caused by no internet connection (vs. an unknown error).
+  final bool offline;
+
   @override
-  List<Object?> get props => [tab, items, status];
+  List<Object?> get props => [tab, items, status, offline];
 }
 
 /// G1 "مواعيدي" tabs + G2 cancel.
@@ -55,7 +60,13 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
     } catch (e, s) {
       developer.log('Appointments load failed', error: e, stackTrace: s);
       if (!isClosed && state.tab == tab) {
-        emit(AppointmentsState(tab: tab, status: AppointmentsStatus.failure));
+        emit(
+          AppointmentsState(
+            tab: tab,
+            status: AppointmentsStatus.failure,
+            offline: isNetworkError(e),
+          ),
+        );
       }
     }
   }

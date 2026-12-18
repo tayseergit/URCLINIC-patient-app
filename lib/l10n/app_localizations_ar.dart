@@ -877,4 +877,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appointmentsRetry => 'إعادة المحاولة';
+
+  @override
+  String get errorViewOffline => 'ما في اتصال بالإنترنت';
+
+  @override
+  String get errorViewUnknown => 'صار خطأ، حاول مرة ثانية';
+
+  @override
+  String get commonRetry => 'إعادة المحاولة';
 }

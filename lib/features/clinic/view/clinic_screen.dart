@@ -14,7 +14,12 @@ import '../../../data/models/clinic.dart';
 import '../../../data/repositories/clinic_repository.dart';
 import '../../emergency/widgets/emergency_sheet.dart';
 import '../../home/widgets/home_widgets.dart';
+import '../../../core/locale/app_locale_cubit.dart';
+import '../../../core/widgets/app_error_view.dart';
+import '../../../core/widgets/app_header.dart';
+import '../../../core/utils/external_launcher.dart';
 import '../cubit/clinic_cubit.dart';
+import '../widgets/clinic_skeleton.dart';
 import '../widgets/clinic_sheets.dart';
 import '../widgets/clinic_widgets.dart';
 import '../../../core/l10n/l10n.dart';
@@ -29,7 +34,16 @@ class ClinicScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (c) => ClinicCubit(c.read<ClinicRepository>(), clinicId),
-      child: const _ClinicView(),
+      // The server sends both languages: switch the shown texts without a
+      // new request when the app language changes.
+      child: Builder(
+        builder: (context) => BlocListener<AppLocaleCubit, Locale>(
+          listenWhen: (a, b) => a.languageCode != b.languageCode,
+          listener: (context, locale) =>
+              context.read<ClinicCubit>().relocalize(locale.languageCode),
+          child: const _ClinicView(),
+        ),
+      ),
     );
   }
 }
@@ -43,8 +57,13 @@ class _ClinicView extends StatelessWidget {
       body: SafeArea(
         child: BlocBuilder<ClinicCubit, ClinicState>(
           builder: (context, state) {
+            if (state.status == ClinicStatus.loading) {
+              return const ClinicSkeleton();
+            }
             final clinic = state.clinic;
-            if (clinic == null) return const SizedBox.shrink();
+            if (clinic == null) {
+              return _ClinicFailure(offline: state.offline);
+            }
             void clinicOffers() => context.push(
               '${AppRoutes.clinicOffers}?id=${clinic.id}'
               '&name=${Uri.encodeComponent(clinic.name)}',
@@ -107,12 +126,13 @@ class _ClinicView extends StatelessWidget {
           children: [
             ClinicGallery(
               count: clinic.photoCount,
+              urls: clinic.photoUrls,
               onBack: () => context.pop(),
             ),
-            const PositionedDirectional(
+            PositionedDirectional(
               start: AppSpacing.s16 - 4,
               bottom: -40,
-              child: ClinicLogo(),
+              child: ClinicLogo(url: clinic.logoUrl),
             ),
           ],
         ),
@@ -140,6 +160,9 @@ class _ClinicView extends StatelessWidget {
               child: ClinicAction(
                 icon: AppIcons.phoneFill,
                 label: context.l10n.clinicCall,
+                onTap: clinic.phone == null
+                    ? null
+                    : () => ExternalLauncher.call(clinic.phone!),
               ),
             ),
             Expanded(
@@ -156,14 +179,47 @@ class _ClinicView extends StatelessWidget {
                 onTap: () => showHoursSheet(context, clinic),
               ),
             ),
-            Expanded(
-              child: ClinicAction(
-                icon: AppIcons.shield,
-                label: context.l10n.commonInsurance2,
-                onTap: () => showInsuranceSheet(context, clinic),
+            // Shown only when the clinic has insurance companies to list.
+            if (clinic.insurers.isNotEmpty)
+              Expanded(
+                child: ClinicAction(
+                  icon: AppIcons.shield,
+                  label: context.l10n.commonInsurance2,
+                  onTap: () => showInsuranceSheet(context, clinic),
+                ),
               ),
-            ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ClinicFailure extends StatelessWidget {
+  const _ClinicFailure({required this.offline});
+
+  final bool offline;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppIconButton(
+            icon: AppIcons.back,
+            semanticLabel: context.l10n.commonBack,
+            size: 46,
+            background: AppColors.card,
+            color: AppColors.navy,
+            onTap: () => context.pop(),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s24),
+        AppErrorView(
+          offline: offline,
+          onRetry: () => context.read<ClinicCubit>().load(),
         ),
       ],
     );

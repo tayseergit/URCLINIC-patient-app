@@ -55,3 +55,7 @@ class Failure implements Exception {
     );
   }
 }
+
+/// True when [error] means the server could not be reached (no response).
+bool isNetworkError(Object error) =>
+    error is DioException && error.response == null;

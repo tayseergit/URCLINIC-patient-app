@@ -151,6 +151,12 @@ abstract final class AppIcons {
       '<circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>';
   static const camera =
       '<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>';
+  static const wifiOff =
+      '<path d="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7'
+      'M19 12.9a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 '
+      '0 0 10.7 5.1M3 3l18 18"/>';
+  static const alertCircle =
+      '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>';
   static const mail =
       '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>';
 }

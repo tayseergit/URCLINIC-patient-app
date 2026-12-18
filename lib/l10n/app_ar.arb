@@ -424,5 +424,8 @@
       }
     }
   },
-  "appointmentsRetry": "إعادة المحاولة"
+  "appointmentsRetry": "إعادة المحاولة",
+  "errorViewOffline": "ما في اتصال بالإنترنت",
+  "errorViewUnknown": "صار خطأ، حاول مرة ثانية",
+  "commonRetry": "إعادة المحاولة"
 }

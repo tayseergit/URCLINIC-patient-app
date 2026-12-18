@@ -71,6 +71,7 @@ lib/
 | `.up-card` `.up-sec` `.up-kv` `.up-list` `.up-item` `.up-note` `.up-avatar` `.up-thumb` | app_surfaces.dart |
 | `.up-tag` `.up-seg` `.up-box` `.up-radio` `.up-tog` | `AppTag` `AppSegmented` `AppCheckbox` `AppRadio` `AppToggle` (app_controls.dart) |
 | `.up-sheet` `.up-x` `.up-dlg` `.up-toast` | `showAppSheet` `AppCloseButton` `showAppDialog` `showAppToast` (app_overlays.dart) |
+| (لا يوجد في الديمو): خطأ الاتصال والخطأ العام | `AppErrorView(offline:, onRetry:)` (app_error_view.dart) |
 | `.up-coupon` `.up-clinic` `.up-appt` | `OfferCoupon` `ClinicTile` `AppointmentCard` (widgets/cards/) |
 
 - **`onPressed: null` في `AppButton` وباقي المكونات = زر بلا فعل لكن شكله فعّال**، تماماً مثل الديمو. للمظهر المعطّل استخدم `disabled: true`.

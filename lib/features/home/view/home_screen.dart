@@ -6,15 +6,14 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_filters.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../core/widgets/cards/clinic_tile.dart';
 import '../../../core/widgets/cards/offer_coupon.dart';
-import '../../../data/models/appointment.dart';
 import '../../../data/repositories/appointment_repository.dart';
 import '../../../data/repositories/clinic_repository.dart';
 import '../../../data/repositories/home_repository.dart';
-import '../../appointments/cubit/appointments_cubit.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/home_banners.dart';
 import '../widgets/home_clinics_header.dart';
@@ -31,24 +30,18 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (c) =>
-              HomeCubit(c.read<ClinicRepository>(), c.read<HomeRepository>()),
-        ),
-        BlocProvider(
-          create: (c) => AppointmentsCubit(c.read<AppointmentRepository>()),
-        ),
-      ],
+    return BlocProvider(
+      create: (c) => HomeCubit(
+        c.read<ClinicRepository>(),
+        c.read<HomeRepository>(),
+        c.read<AppointmentRepository>(),
+      ),
       // The server sends both languages: switch the shown texts without a
       // new request when the app language changes (the tab stays alive).
       child: BlocListener<AppLocaleCubit, Locale>(
         listenWhen: (a, b) => a.languageCode != b.languageCode,
-        listener: (context, locale) {
-          context.read<HomeCubit>().relocalize(locale.languageCode);
-          context.read<AppointmentsCubit>().relocalize(locale.languageCode);
-        },
+        listener: (context, locale) =>
+            context.read<HomeCubit>().relocalize(locale.languageCode),
         child: const _HomeView(),
       ),
     );
@@ -68,9 +61,19 @@ class _HomeView extends StatelessWidget {
             children: [
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: state.isLoading
-                    ? const HomeSkeleton(key: ValueKey('skeleton'))
-                    : _HomeBody(key: const ValueKey('body'), state: state),
+                child: switch (state.status) {
+                  HomeStatus.loading => const HomeSkeleton(
+                    key: ValueKey('skeleton'),
+                  ),
+                  HomeStatus.failure => _HomeFailure(
+                    key: const ValueKey('failure'),
+                    offline: state.offline,
+                  ),
+                  HomeStatus.ready => _HomeBody(
+                    key: const ValueKey('body'),
+                    state: state,
+                  ),
+                },
               ),
               // Keeps scrolled content from running under the status bar.
               Positioned(
@@ -88,6 +91,27 @@ class _HomeView extends StatelessWidget {
   }
 }
 
+class _HomeFailure extends StatelessWidget {
+  const _HomeFailure({super.key, required this.offline});
+
+  final bool offline;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s16),
+          child: AppErrorView(
+            offline: offline,
+            onRetry: () => context.read<HomeCubit>().load(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _HomeBody extends StatelessWidget {
   const _HomeBody({super.key, required this.state});
 
@@ -100,16 +124,11 @@ class _HomeBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final feed = state.feed!;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final next = context.watch<AppointmentsCubit>().state.items.firstOrNull;
+    final next = feed.nextAppointment;
     return Stack(
       children: [
         RefreshIndicator(
-          onRefresh: () => Future.wait([
-            context.read<HomeCubit>().load(),
-            context.read<AppointmentsCubit>().selectTab(
-              AppointmentsTab.upcoming,
-            ),
-          ]),
+          onRefresh: () => context.read<HomeCubit>().load(),
           edgeOffset: MediaQuery.paddingOf(context).top,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),

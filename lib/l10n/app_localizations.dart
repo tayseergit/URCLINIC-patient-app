@@ -1729,6 +1729,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إعادة المحاولة'**
   String get appointmentsRetry;
+
+  /// No description provided for @errorViewOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في اتصال بالإنترنت'**
+  String get errorViewOffline;
+
+  /// No description provided for @errorViewUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار خطأ، حاول مرة ثانية'**
+  String get errorViewUnknown;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get commonRetry;
 }
 
 class _AppLocalizationsDelegate

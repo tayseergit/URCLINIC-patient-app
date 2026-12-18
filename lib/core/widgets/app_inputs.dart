@@ -180,8 +180,8 @@ class AppAlert extends StatelessWidget {
     final fg = danger
         ? AppColors.redInk
         : info
-            ? AppColors.navy
-            : AppColors.amber;
+        ? AppColors.navy
+        : AppColors.amber;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.s14,
@@ -191,8 +191,8 @@ class AppAlert extends StatelessWidget {
         color: danger
             ? AppColors.redSoft
             : info
-                ? AppColors.blueSoft
-                : AppColors.amberSoft,
+            ? AppColors.blueSoft
+            : AppColors.amberSoft,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(

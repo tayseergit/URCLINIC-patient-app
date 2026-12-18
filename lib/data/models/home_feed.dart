@@ -45,7 +45,9 @@ class HomeFeed extends Equatable {
   final List<Clinic> mostSearched;
   final List<Clinic> clinics;
 
+  /// [nextAppointment] is null when the user has none or it failed to load.
   HomeFeed withRemote({
+    required Appointment? nextAppointment,
     required List<HomeBanner> banners,
     required List<Offer> offers,
     required List<Clinic> mostSearched,

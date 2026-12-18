@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:urclinic_patient_app/data/mock/mock_data.dart';
 import 'package:urclinic_patient_app/data/models/advert.dart';
 import 'package:urclinic_patient_app/data/models/clinic.dart';
+import 'package:urclinic_patient_app/data/repositories/appointment_repository.dart';
 import 'package:urclinic_patient_app/data/repositories/clinic_repository.dart';
 import 'package:urclinic_patient_app/data/repositories/home_repository.dart';
 import 'package:urclinic_patient_app/features/home/cubit/home_cubit.dart';
@@ -26,7 +27,11 @@ void main() {
   final repo = MockClinicRepository();
 
   test('B3: "عرض النتائج (٥)" empty, "(٢)" emergency + discounts', () async {
-    final cubit = HomeCubit(repo, _FakeHomeRepository());
+    final cubit = HomeCubit(
+      repo,
+      _FakeHomeRepository(),
+      MockAppointmentRepository(),
+    );
     await cubit.load();
     expect(cubit.countFor(const HomeFilter()), 5);
     expect(

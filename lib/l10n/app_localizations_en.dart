@@ -887,4 +887,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appointmentsRetry => 'Try again';
+
+  @override
+  String get errorViewOffline => 'No internet connection';
+
+  @override
+  String get errorViewUnknown => 'Something went wrong, try again';
+
+  @override
+  String get commonRetry => 'Try again';
 }

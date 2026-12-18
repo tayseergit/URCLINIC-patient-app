@@ -17,6 +17,10 @@ abstract interface class ClinicRepository {
   /// Offers shown on the clinic page (D1) and the total count.
   Future<(List<Offer>, int)> branchOffers(String clinicId);
   Future<Clinic> clinic(String id);
+
+  /// The clinic and offers already loaded for [id], shown in [lang] with no
+  /// request. Null when nothing was loaded (always null for the mock).
+  (Clinic, List<Offer>)? localizedBranch(String id, String lang);
   Future<List<Clinic>> mapBranches();
   Future<List<Doctor>> doctors({required String clinicId, String? department});
   Future<Doctor> doctor(String id);
@@ -57,6 +61,9 @@ class MockClinicRepository implements ClinicRepository {
   /// The demo opens the same clinic page from every card.
   @override
   Future<Clinic> clinic(String id) async => MockData.clinic1;
+
+  @override
+  (Clinic, List<Offer>)? localizedBranch(String id, String lang) => null;
 
   @override
   Future<List<Clinic>> mapBranches() async => MockData.mapBranches;

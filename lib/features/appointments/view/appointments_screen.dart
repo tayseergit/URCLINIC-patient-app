@@ -6,6 +6,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_overlays.dart';
@@ -130,12 +131,10 @@ class _AppointmentsView extends StatelessWidget {
               if (s.status == AppointmentsStatus.failure)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.s24),
-                  child: Center(
-                    child: AppButton(
-                      context.l10n.appointmentsRetry,
-                      onPressed: () =>
-                          context.read<AppointmentsCubit>().selectTab(s.tab),
-                    ),
+                  child: AppErrorView(
+                    offline: s.offline,
+                    onRetry: () =>
+                        context.read<AppointmentsCubit>().selectTab(s.tab),
                   ),
                 ),
               for (final a in s.items) ...[
