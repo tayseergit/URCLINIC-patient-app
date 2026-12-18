@@ -31,7 +31,7 @@ abstract final class MockData {
       firstName: 'مريض',
       secondName: 'تابع',
       lastName: 'تجريبي ١',
-      relation: 'أبناء',
+      relationship: Relationship.child,
       birthDate: DateTime(2018, 3, 14),
       gender: Gender.male,
       phone: '5555 0456',
@@ -42,7 +42,7 @@ abstract final class MockData {
       firstName: 'مريض',
       secondName: 'تابع',
       lastName: 'تجريبي ٢',
-      relation: 'أم',
+      relationship: Relationship.parent,
       gender: Gender.female,
     ),
   ];
@@ -56,19 +56,6 @@ abstract final class MockData {
 
   /// H5-Files: files attached from X2-FilesPicker.
   static const patientFiles = ['blood-test.pdf', 'xray-2026.jpg'];
-
-  /// H5-RelationOpen menu.
-  static const relations = [
-    'زوج',
-    'زوجة',
-    'أم',
-    'أب',
-    'أبناء',
-    'أحفاد',
-    'إخوة',
-    'أجداد',
-    'عامل منزلي',
-  ];
 
   /// I6 content page (placeholder text from the demo): heading → paragraphs.
   static const _lorem =

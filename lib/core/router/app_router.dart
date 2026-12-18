@@ -82,13 +82,19 @@ final _screens = <String, GoRouterWidgetBuilder>{
 
   // E · Booking
   AppRoutes.doctors: (_, s) => DoctorsScreen(
+    clinicId: s.uri.queryParameters['clinic'] ?? MockData.clinic1.id,
+    departmentId: _deptId(s),
     department: s.uri.queryParameters['dept'] ?? MockData.doctor1.specialty,
   ),
   AppRoutes.doctor: (_, s) => DoctorScreen(
+    clinicId: s.uri.queryParameters['clinic'] ?? MockData.clinic1.id,
+    departmentId: _deptId(s),
     doctorId: s.uri.queryParameters['id'] ?? MockData.doctor1.id,
     department: s.uri.queryParameters['dept'],
   ),
   AppRoutes.booking: (_, s) => BookingScreen(
+    clinicId: s.uri.queryParameters['clinic'] ?? MockData.clinic1.id,
+    departmentId: _deptId(s),
     doctorId: s.uri.queryParameters['doctor'] ?? MockData.doctor1.id,
     department: s.uri.queryParameters['dept'] ?? MockData.doctor1.specialty,
   ),
@@ -105,10 +111,10 @@ final _screens = <String, GoRouterWidgetBuilder>{
     draft: s.extra as EmergencyDraft? ?? _fallbackEmergency(),
   ),
   AppRoutes.emergencySuccess: (_, s) {
-    final (draft, appt) =
-        s.extra as (EmergencyDraft, Appointment)? ??
-        (_fallbackEmergency(), MockData.upcoming[0]);
-    return EmergencySuccessScreen(draft: draft, appointment: appt);
+    final (draft, receipt) =
+        s.extra as (EmergencyDraft, EmergencyReceipt)? ??
+        (_fallbackEmergency(), _fallbackReceipt());
+    return EmergencySuccessScreen(draft: draft, receipt: receipt);
   },
 
   // G · Appointments & notifications
@@ -150,6 +156,12 @@ final _screens = <String, GoRouterWidgetBuilder>{
   ),
 };
 
+/// `deptId` of the doctors / doctor / booking routes; null when absent.
+String? _deptId(GoRouterState s) {
+  final id = s.uri.queryParameters['deptId'];
+  return id == null || id.isEmpty ? null : id;
+}
+
 const _demoQuery = 'أسنان';
 const _chipsFilter = SearchFilter(
   specialties: {'تقويم الأسنان'},
@@ -161,6 +173,12 @@ const _chipsFilter = SearchFilter(
 EmergencyDraft _fallbackEmergency() => EmergencyDraft(
   clinic: MockData.clinic1,
   patientName: MockData.user.displayName,
+);
+
+/// Demo emergency request (#3057) when F3 is opened without one.
+EmergencyReceipt _fallbackReceipt() => EmergencyReceipt(
+  number: MockData.upcoming[0].number,
+  createdAt: MockData.upcoming[0].dateTime,
 );
 
 /// Demo booking (E4/E5) when a screen is opened without a draft,

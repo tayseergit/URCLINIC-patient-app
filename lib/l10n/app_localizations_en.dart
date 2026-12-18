@@ -896,4 +896,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRetry => 'Try again';
+
+  @override
+  String get relationParent => 'Parent';
+
+  @override
+  String get relationSibling => 'Sibling';
+
+  @override
+  String get relationChild => 'Child';
+
+  @override
+  String get relationOther => 'Other relative';
+
+  @override
+  String get bookingLeaveLabel => 'Leave';
+
+  @override
+  String get bookingNoTimesDay => 'No times on this day';
+
+  @override
+  String get bookingNoTimesPeriod => 'No times in this period';
+
+  @override
+  String bookingDoctorOnLeave(String date) {
+    return 'The doctor is on leave until $date';
+  }
+
+  @override
+  String get errorsSlotTaken => 'This time was just booked, pick another time';
+
+  @override
+  String get errorsEmergencyUnavailable =>
+      'Emergency is not available right now';
+
+  @override
+  String get emergencyAlreadyRequested =>
+      'You already have an open emergency request';
 }

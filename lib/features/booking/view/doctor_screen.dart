@@ -2,107 +2,110 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_dimens.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_header.dart';
-import '../../../core/widgets/app_icon.dart';
-import '../../../core/widgets/app_pickers.dart';
-import '../../../core/widgets/app_surfaces.dart';
-import '../../../data/models/doctor.dart';
-import '../../../data/repositories/clinic_repository.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/locale/app_locale_cubit.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_error_view.dart';
+import '../../../core/widgets/app_pickers.dart';
+import '../../../data/repositories/clinic_repository.dart';
+import '../cubit/doctor_cubit.dart';
+import '../widgets/doctor_details.dart';
+import '../widgets/doctor_skeleton.dart';
 
-class DoctorCubit extends Cubit<Doctor?> {
-  DoctorCubit(ClinicRepository repo, String id) : super(null) {
-    repo.doctor(id).then(emit);
-  }
-}
-
-/// E2-Doctor. "انستقرام" has no action in the demo.
+/// E2-Doctor.
 class DoctorScreen extends StatelessWidget {
-  const DoctorScreen({super.key, required this.doctorId, this.department});
+  const DoctorScreen({
+    super.key,
+    required this.clinicId,
+    required this.doctorId,
+    required this.departmentId,
+    this.department,
+  });
 
+  final String clinicId;
   final String doctorId;
+  final String? departmentId;
   final String? department;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (c) => DoctorCubit(c.read<ClinicRepository>(), doctorId),
-      child: BlocBuilder<DoctorCubit, Doctor?>(
-        builder: (context, d) => Scaffold(
-          bottomNavigationBar: AppBottomBar(
-            child: AppButton(
-              context.l10n.bookingBookAppointmentNow,
-              onPressed: () => context.push(
-                '${AppRoutes.booking}?doctor=$doctorId'
-                '&dept=${Uri.encodeComponent(department ?? d?.specialty ?? '')}',
-              ),
-            ),
-          ),
-          body: SafeArea(
-            bottom: false,
-            child: d == null
-                ? const SizedBox.shrink()
-                : ListView(
-                    padding: const EdgeInsets.all(AppSpacing.s16),
-                    children: [
-                      AppHeader(title: context.l10n.bookingDoctorDetails),
-                      const SizedBox(height: AppSpacing.s16),
-                      Column(
-                        spacing: AppSpacing.s8,
-                        children: [
-                          const AppAvatar(large: true),
-                          Text(
-                            d.name,
-                            style: AppText.title.copyWith(fontSize: 20),
-                          ),
-                          Text(
-                            d.title,
-                            style: AppText.body.copyWith(
-                              color: AppColors.muted,
-                            ),
-                          ),
-                          if (d.hasInstagram)
-                            AppButton(
-                              context.l10n.bookingInstagram,
-                              small: true,
-                              expand: false,
-                              variant: AppButtonVariant.soft,
-                              icon: AppIcons.instagram,
-                            ),
-                        ],
-                      ),
-                      if (d.about != null)
-                        _section(context.l10n.bookingAboutMe, d.about!),
-                      _section(context.l10n.commonSpecialty, d.specialty),
-                      if (d.qualifications.isNotEmpty)
-                        _section(
-                          context.l10n.bookingQualification,
-                          d.qualifications.join('\n'),
-                        ),
-                    ],
-                  ),
+      create: (c) => DoctorCubit(
+        c.read<ClinicRepository>(),
+        clinicId: clinicId,
+        doctorId: doctorId,
+      ),
+      // The server sends both languages: switch the shown texts without a
+      // new request when the app language changes.
+      child: Builder(
+        builder: (context) => BlocListener<AppLocaleCubit, Locale>(
+          listenWhen: (a, b) => a.languageCode != b.languageCode,
+          listener: (context, locale) =>
+              context.read<DoctorCubit>().relocalize(locale.languageCode),
+          child: _DoctorView(
+            clinicId: clinicId,
+            doctorId: doctorId,
+            departmentId: departmentId,
+            department: department,
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _section(String title, String body) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.s16),
-    child: AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s10,
-        children: [
-          Text(title, style: AppText.h2.copyWith(fontWeight: FontWeight.w600)),
-          Text(body, style: AppText.bodySoft),
-        ],
-      ),
-    ),
-  );
+class _DoctorView extends StatelessWidget {
+  const _DoctorView({
+    required this.clinicId,
+    required this.doctorId,
+    required this.departmentId,
+    required this.department,
+  });
+
+  final String clinicId;
+  final String doctorId;
+  final String? departmentId;
+  final String? department;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<DoctorCubit, DoctorState>(
+      builder: (context, s) {
+        final doctor = s.doctor;
+        return Scaffold(
+          bottomNavigationBar: doctor == null
+              ? null
+              : AppBottomBar(
+                  child: AppButton(
+                    context.l10n.bookingBookAppointmentNow,
+                    onPressed: () => context.push(
+                      '${AppRoutes.booking}?clinic=$clinicId'
+                      '&deptId=${departmentId ?? ''}'
+                      '&doctor=$doctorId'
+                      '&dept=${Uri.encodeComponent(department ?? doctor.specialty)}',
+                    ),
+                  ),
+                ),
+          body: SafeArea(
+            bottom: false,
+            child: switch (s.status) {
+              DoctorStatus.loading => const DoctorSkeleton(),
+              DoctorStatus.failure => Padding(
+                padding: const EdgeInsets.all(AppSpacing.s16),
+                child: Center(
+                  child: AppErrorView(
+                    offline: s.offline,
+                    onRetry: context.read<DoctorCubit>().load,
+                  ),
+                ),
+              ),
+              DoctorStatus.ready => DoctorDetails(doctor: doctor!),
+            },
+          ),
+        );
+      },
+    );
+  }
 }

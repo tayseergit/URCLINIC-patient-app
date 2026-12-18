@@ -1,25 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_dimens.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_controls.dart';
-import '../../../core/widgets/app_header.dart';
-import '../../../core/widgets/app_icon.dart';
-import '../../../core/widgets/app_surfaces.dart';
-import '../../../data/models/patient.dart';
-import '../../../data/repositories/profile_repository.dart';
 import '../../../core/l10n/l10n.dart';
-
-class PatientsCubit extends Cubit<List<Dependant>> {
-  PatientsCubit(ProfileRepository repo) : super(const []) {
-    repo.dependants().then((d) {
-      if (!isClosed) emit(d);
-    });
-  }
-}
+import '../../../core/theme/app_dimens.dart';
+import '../../../core/widgets/app_error_view.dart';
+import '../../../core/widgets/app_header.dart';
+import '../../../data/repositories/profile_repository.dart';
+import '../cubit/patients_cubit.dart';
+import '../widgets/patients_list.dart';
+import '../widgets/patients_skeleton.dart';
 
 /// H4 "إدارة المريض": dependants → H6, "إضافة مريض" → H5.
 class PatientsScreen extends StatelessWidget {
@@ -31,36 +20,23 @@ class PatientsScreen extends StatelessWidget {
       create: (c) => PatientsCubit(c.read<ProfileRepository>()),
       child: Scaffold(
         body: SafeArea(
-          child: BlocBuilder<PatientsCubit, List<Dependant>>(
-            builder: (context, list) => ListView(
+          child: BlocBuilder<PatientsCubit, PatientsState>(
+            builder: (context, s) => ListView(
               padding: const EdgeInsets.all(AppSpacing.s16),
               children: [
                 AppHeader(title: context.l10n.profileManagePatients),
                 const SizedBox(height: AppSpacing.s16),
-                if (list.isNotEmpty) ...[
-                  AppList(
-                    children: [
-                      for (final d in list)
-                        AppListItem(
-                          title: d.displayName,
-                          icon: AppIcons.user,
-                          trailing: AppTag(
-                            d.relation,
-                            tone: AppTagTone.dependant,
-                          ),
-                          onTap: () => context.push(
-                            '${AppRoutes.patientData}?id=${d.id}',
-                          ),
-                        ),
-                    ],
+                switch (s.status) {
+                  PatientsStatus.loading => const PatientsSkeleton(),
+                  PatientsStatus.failure => AppErrorView(
+                    offline: s.offline,
+                    onRetry: context.read<PatientsCubit>().load,
                   ),
-                  const SizedBox(height: AppSpacing.s16),
-                ],
-                AppButton(
-                  context.l10n.profileAddPatient,
-                  icon: AppIcons.plus,
-                  onPressed: () => context.push(AppRoutes.addPatient),
-                ),
+                  PatientsStatus.ready => PatientsList(
+                    items: s.items,
+                    onChanged: context.read<PatientsCubit>().load,
+                  ),
+                },
               ],
             ),
           ),

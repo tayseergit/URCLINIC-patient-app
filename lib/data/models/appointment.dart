@@ -75,5 +75,18 @@ class Appointment extends Equatable {
   bool get isForDependant => dependantName != null;
 
   @override
-  List<Object?> get props => [number, status];
+  List<Object?> get props => [
+    number,
+    status,
+    isEmergency,
+    dateTime,
+    clinicLabel,
+    doctorName,
+    specialty,
+    area,
+    patientName,
+    dependantName,
+    cancelledBy,
+    cancelReason,
+  ];
 }

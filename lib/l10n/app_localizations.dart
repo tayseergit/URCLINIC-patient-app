@@ -1747,6 +1747,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إعادة المحاولة'**
   String get commonRetry;
+
+  /// No description provided for @relationParent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أب أو أم'**
+  String get relationParent;
+
+  /// No description provided for @relationSibling.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخ أو أخت'**
+  String get relationSibling;
+
+  /// No description provided for @relationChild.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابن أو ابنة'**
+  String get relationChild;
+
+  /// No description provided for @relationOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريب آخر'**
+  String get relationOther;
+
+  /// No description provided for @bookingLeaveLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجازة'**
+  String get bookingLeaveLabel;
+
+  /// No description provided for @bookingNoTimesDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في أوقات بهاليوم'**
+  String get bookingNoTimesDay;
+
+  /// No description provided for @bookingNoTimesPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في أوقات بهالفترة'**
+  String get bookingNoTimesPeriod;
+
+  /// No description provided for @bookingDoctorOnLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبيب في إجازة لين {date}'**
+  String bookingDoctorOnLeave(String date);
+
+  /// No description provided for @errorsSlotTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالوقت انحجز، اختر وقت ثاني'**
+  String get errorsSlotTaken;
+
+  /// No description provided for @errorsEmergencyUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطوارئ غير متاحة الحين'**
+  String get errorsEmergencyUnavailable;
+
+  /// No description provided for @emergencyAlreadyRequested.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك طلب طوارئ قائم'**
+  String get emergencyAlreadyRequested;
 }
 
 class _AppLocalizationsDelegate

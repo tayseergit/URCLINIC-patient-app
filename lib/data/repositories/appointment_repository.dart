@@ -1,5 +1,6 @@
 import '../mock/mock_data.dart';
 import '../models/appointment.dart';
+import '../models/booking.dart';
 
 abstract interface class AppointmentRepository {
   Future<List<Appointment>> list(AppointmentsTab tab);
@@ -10,11 +11,15 @@ abstract interface class AppointmentRepository {
   Future<Appointment> byNumber(int number);
   Future<void> cancel(int number);
 
-  /// Returns the new appointment (E5).
-  Future<Appointment> book();
+  /// Books [request] and returns the new appointment number (E5).
+  Future<int> book(BookingRequest request);
 
-  /// Returns the emergency booking (F3).
-  Future<Appointment> bookEmergency();
+  /// Creates (or returns the already open) emergency request at branch
+  /// [clinicId], for the account holder or for dependant [dependantId] (F3).
+  Future<EmergencyReceipt> bookEmergency({
+    required String clinicId,
+    String? dependantId,
+  });
 }
 
 /// In-memory for the session: a cancelled appointment leaves "القادمة"
@@ -64,8 +69,14 @@ class MockAppointmentRepository implements AppointmentRepository {
   }
 
   @override
-  Future<Appointment> book() async => MockData.upcoming[1];
+  Future<int> book(BookingRequest request) async => MockData.upcoming[1].number;
 
   @override
-  Future<Appointment> bookEmergency() async => MockData.upcoming[0];
+  Future<EmergencyReceipt> bookEmergency({
+    required String clinicId,
+    String? dependantId,
+  }) async => EmergencyReceipt(
+    number: MockData.upcoming[0].number,
+    createdAt: MockData.upcoming[0].dateTime,
+  );
 }

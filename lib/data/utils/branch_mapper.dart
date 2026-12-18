@@ -1,5 +1,6 @@
 import '../../core/utils/ar_date.dart';
 import '../models/clinic.dart';
+import '../models/doctor.dart';
 import '../models/offer.dart';
 import 'server_text.dart';
 
@@ -95,6 +96,7 @@ abstract final class BranchMapper {
       departments: [
         for (final d in _departments(branch))
           Department(
+            id: '${d['id']}',
             name: serverText(d['name'], lang),
             services: [
               for (final s in d['services'] as List? ?? const [])
@@ -103,6 +105,102 @@ abstract final class BranchMapper {
           ),
       ],
       workingHours: _workingHours(profile?['hours'] as List?, lang),
+    );
+  }
+
+  /// Doctors of the branch; [departmentId] keeps only those working in it.
+  static List<Doctor> doctors(
+    Map<String, dynamic> branch,
+    String lang, {
+    String baseUrl = '',
+    String? departmentId,
+  }) {
+    final departments = _departments(branch);
+    final departmentNames = {
+      for (final d in departments) d['id'] as int: serverText(d['name'], lang),
+    };
+    final serviceNames = {
+      for (final d in departments)
+        for (final s in d['services'] as List? ?? const [])
+          s['id'] as int: serverText(s['name'], lang),
+    };
+
+    return [
+      for (final d in branch['doctors'] as List? ?? const [])
+        if (departmentId == null ||
+            [for (final s in d['specialities'] as List) '$s']
+                .contains(departmentId))
+          _doctor(
+            d as Map<String, dynamic>,
+            lang,
+            baseUrl,
+            departmentNames,
+            serviceNames,
+          ),
+    ];
+  }
+
+  static Doctor _doctor(
+    Map<String, dynamic> d,
+    String lang,
+    String baseUrl,
+    Map<int, String> departmentNames,
+    Map<int, String> serviceNames,
+  ) {
+    String joined(Iterable<String> items) =>
+        items.where((e) => e.isNotEmpty).join(lang == 'ar' ? '، ' : ', ');
+    final about = serverText(d['about'], lang);
+    return Doctor(
+      id: '${d['id']}',
+      name: serverText(d['name'], lang),
+      title: serverText(d['title'], lang),
+      specialty: joined([
+        for (final id in d['specialities'] as List? ?? const [])
+          departmentNames[id] ?? '',
+      ]),
+      services: [
+        for (final id in d['services'] as List? ?? const [])
+          if (serviceNames[id]?.isNotEmpty ?? false) serviceNames[id]!,
+      ],
+      about: about.isEmpty ? null : about,
+      qualifications: [
+        for (final c in d['certificates'] as List? ?? const [])
+          serverText(c['name'], lang),
+      ],
+      hasInstagram: (d['instagram'] as String? ?? '').isNotEmpty,
+      photoUrl: _url(d['photo'], baseUrl),
+      departmentIds: [
+        for (final s in d['specialities'] as List? ?? const []) '$s',
+      ],
+      schedule: _schedule(d),
+    );
+  }
+
+  /// `weekly` (7 weekdays from Sunday) and the `leave` exceptions.
+  static DoctorSchedule _schedule(Map<String, dynamic> d) {
+    final weekly = [
+      for (final w in d['weekly'] as List? ?? const [])
+        WeekdayTimes(
+          enabled: w['enabled'] == true,
+          times: [for (final t in w['times'] as List? ?? const []) '$t'],
+        ),
+    ];
+    final leaves = <DateRange>[];
+    for (final e in d['exceptions'] as List? ?? const []) {
+      final from = DateTime.tryParse('${e['from']}');
+      final to = DateTime.tryParse('${e['to']}');
+      if (e['kind'] == 'leave' && from != null && to != null) {
+        leaves.add(DateRange(from, to));
+      }
+    }
+    return DoctorSchedule(
+      weekly: weekly.length == DateTime.daysPerWeek
+          ? weekly
+          : List.filled(
+              DateTime.daysPerWeek,
+              const WeekdayTimes(enabled: false),
+            ),
+      leaves: leaves,
     );
   }
 

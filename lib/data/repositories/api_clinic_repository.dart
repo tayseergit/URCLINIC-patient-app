@@ -1,56 +1,161 @@
 import 'package:dio/dio.dart';
 
 import '../models/clinic.dart';
+import '../models/doctor.dart';
 import '../models/offer.dart';
 import '../utils/branch_mapper.dart';
 import 'clinic_repository.dart';
 
-/// Clinic page data from GET /branches/{id}. Doctors, slots, search and the
-/// map are not connected yet and still come from the mock.
+/// Branch data from GET /branches/{id}: the clinic page, its offers and its
+/// doctors all come from that one response. Slots, search and the map are not
+/// connected yet and still come from the mock.
 class ApiClinicRepository extends MockClinicRepository {
   ApiClinicRepository(this._dio);
 
   final Dio _dio;
 
   // The raw branch is kept so a language switch re-maps it with no request,
-  // and so [clinic] and [branchOffers] share one request.
+  // and so every screen of one clinic shares a single request.
   final _raw = <String, Map<String, dynamic>>{};
   final _lang = <String, String>{};
 
-  Future<void> _fetch(String id) async {
-    final r = await _dio.get<Map<String, dynamic>>('/branches/$id');
-    _raw[id] = r.data ?? const {};
-    _lang[id] = r.requestOptions.headers['X-Locale'] == 'en' ? 'en' : 'ar';
+  /// Server ids are numbers; the mock flows (booking demo) still use ids
+  /// like `c1`, which stay on the mock.
+  static bool _isServerId(String id) => int.tryParse(id) != null;
+
+  Future<Map<String, dynamic>> _branch(
+    String id, {
+    bool refresh = false,
+  }) async {
+    if (refresh || !_raw.containsKey(id)) {
+      final r = await _dio.get<Map<String, dynamic>>('/branches/$id');
+      _raw[id] = r.data ?? const {};
+      _lang[id] = r.requestOptions.headers['X-Locale'] == 'en' ? 'en' : 'ar';
+    }
+    return _raw[id]!;
   }
 
+  String get _base => _dio.options.baseUrl;
+
   @override
-  Future<Clinic> clinic(String id) async {
-    await _fetch(id);
-    return BranchMapper.clinic(
-      _raw[id]!,
-      _lang[id]!,
-      baseUrl: _dio.options.baseUrl,
-    );
+  Future<Clinic> clinic(String id, {bool refresh = true}) async {
+    if (!_isServerId(id)) return super.clinic(id);
+    final branch = await _branch(id, refresh: refresh);
+    return BranchMapper.clinic(branch, _lang[id]!, baseUrl: _base);
   }
 
   @override
   Future<(List<Offer>, int)> branchOffers(String clinicId) async {
-    if (!_raw.containsKey(clinicId)) await _fetch(clinicId);
-    final offers = BranchMapper.offers(_raw[clinicId]!, _lang[clinicId]!);
+    if (!_isServerId(clinicId)) return super.branchOffers(clinicId);
+    final offers = BranchMapper.offers(
+      await _branch(clinicId),
+      _lang[clinicId]!,
+    );
     return (offers, offers.length);
   }
 
   @override
   Future<List<Offer>> clinicOffers(String clinicId) async =>
-      (await branchOffers(clinicId)).$1;
+      _isServerId(clinicId)
+      ? (await branchOffers(clinicId)).$1
+      : super.clinicOffers(clinicId);
+
+  @override
+  Future<List<Doctor>> doctors({
+    required String clinicId,
+    String? departmentId,
+  }) async {
+    if (!_isServerId(clinicId)) {
+      return super.doctors(clinicId: clinicId, departmentId: departmentId);
+    }
+    final branch = await _branch(clinicId);
+    return BranchMapper.doctors(
+      branch,
+      _lang[clinicId]!,
+      baseUrl: _base,
+      departmentId: departmentId,
+    );
+  }
+
+  @override
+  Future<Doctor> doctor({required String clinicId, required String id}) async {
+    if (!_isServerId(clinicId)) return super.doctor(clinicId: clinicId, id: id);
+    final branch = await _branch(clinicId);
+    return BranchMapper.doctors(
+      branch,
+      _lang[clinicId]!,
+      baseUrl: _base,
+    ).firstWhere((d) => d.id == id);
+  }
+
+  @override
+  Future<List<TimeSlot>> slots({
+    required String clinicId,
+    required String doctorId,
+    required DateTime day,
+  }) async {
+    if (!_isServerId(clinicId)) {
+      return super.slots(clinicId: clinicId, doctorId: doctorId, day: day);
+    }
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/branches/$clinicId/doctors/$doctorId/times',
+      queryParameters: {'day': _isoDate(day)},
+    );
+    final slots = <TimeSlot>[];
+    for (final t in r.data?['times'] as List? ?? const []) {
+      final parts = '${t['time']}'.split(':');
+      slots.add(
+        TimeSlot(
+          DateTime(
+            day.year,
+            day.month,
+            day.day,
+            int.parse(parts[0]),
+            int.parse(parts[1]),
+          ),
+          booked: t['available'] != true,
+        ),
+      );
+    }
+    return slots..sort((a, b) => a.time.compareTo(b.time));
+  }
+
+  static String _isoDate(DateTime d) =>
+      DateTime(d.year, d.month, d.day).toIso8601String().substring(0, 10);
 
   @override
   (Clinic, List<Offer>)? localizedBranch(String id, String lang) {
     final branch = _raw[id];
     if (branch == null) return null;
     return (
-      BranchMapper.clinic(branch, lang, baseUrl: _dio.options.baseUrl),
+      BranchMapper.clinic(branch, lang, baseUrl: _base),
       BranchMapper.offers(branch, lang),
     );
   }
+
+  @override
+  List<Doctor>? localizedDoctors({
+    required String clinicId,
+    required String lang,
+    String? departmentId,
+  }) {
+    final branch = _raw[clinicId];
+    if (branch == null) return null;
+    return BranchMapper.doctors(
+      branch,
+      lang,
+      baseUrl: _base,
+      departmentId: departmentId,
+    );
+  }
+
+  @override
+  Doctor? localizedDoctor({
+    required String clinicId,
+    required String id,
+    required String lang,
+  }) => localizedDoctors(
+    clinicId: clinicId,
+    lang: lang,
+  )?.where((d) => d.id == id).firstOrNull;
 }

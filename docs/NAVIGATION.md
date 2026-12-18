@@ -671,3 +671,19 @@
 |  | إضافة ملفات طبية ألبوم الصور الملفات الكاميرا… | H5-AddPatient |
 
 <!-- /GENERATED:BUTTONS -->
+
+## وسائط الروابط بعد ربط الـ API
+
+المعرّفات حقيقية (أرقام السيرفر) وتمر في الرابط. إن غاب `clinic` تُستعمل بيانات الديمو (`c1`).
+
+| المسار | الوسائط |
+|---|---|
+| `/clinic` | `id` = رقم الفرع |
+| `/doctors` | `clinic` + `deptId` (رقم القسم) + `dept` (اسمه للعنوان) |
+| `/doctor` | `clinic` + `id` (الطبيب) + `deptId` + `dept` |
+| `/booking` | `clinic` + `doctor` + `deptId` + `dept` |
+| `/booking/summary` | `extra`: `BookingDraft`. يرجع `true` إذا انحجز الوقت (يعيد النموذج تحميل الأوقات) |
+| `/booking/success` | `extra`: `(BookingDraft, رقم الموعد)` |
+| `/emergency/summary` | `extra`: `EmergencyDraft` |
+| `/emergency/success` | `extra`: `(EmergencyDraft, EmergencyReceipt)` |
+| `/patients/add` · `/patients/data` | يرجعان `true` عند الحفظ، فتُحدَّث القائمة التي فتحتهما (المرضى، الحجز، الطوارئ) |

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:urclinic_patient_app/data/repositories/api_appointment_repository.dart';
 import 'package:urclinic_patient_app/data/repositories/api_clinic_repository.dart';
+import 'package:urclinic_patient_app/data/repositories/api_profile_repository.dart';
 import 'package:urclinic_patient_app/data/repositories/home_repository.dart';
 
 import 'core/l10n/l10n.dart';
@@ -72,7 +73,8 @@ class UrclinicPatientApp extends StatelessWidget {
           create: (_) => MockNotificationRepository(),
         ),
         RepositoryProvider<ProfileRepository>(
-          create: (_) => MockProfileRepository(),
+          create: (context) =>
+              ApiProfileRepository(context.read<ApiClient>().dio),
         ),
       ],
       child: MultiBlocProvider(

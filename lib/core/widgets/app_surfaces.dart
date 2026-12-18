@@ -250,28 +250,48 @@ class AppNote extends StatelessWidget {
 
 /// Placeholder avatar (`.up-avatar`): 60px (or 96px `xl`).
 class AppAvatar extends StatelessWidget {
-  const AppAvatar({super.key, this.large = false, this.icon = AppIcons.user});
+  const AppAvatar({
+    super.key,
+    this.large = false,
+    this.icon = AppIcons.user,
+    this.imageUrl,
+  });
 
   final bool large;
   final String icon;
 
+  /// Photo shown over the placeholder; the placeholder stays while it loads
+  /// or if it fails.
+  final String? imageUrl;
+
   @override
   Widget build(BuildContext context) {
     final size = large ? 96.0 : 60.0;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: AppColors.blueSoft,
-        borderRadius: BorderRadius.circular(large ? AppRadius.xl : 20),
-      ),
-      alignment: Alignment.center,
+    final placeholder = Center(
       child: AppIcon(
         icon,
         color: AppColors.placeholder,
         size: large ? 44 : AppSizes.icon,
         strokeWidth: large ? 1.4 : 1.8,
       ),
+    );
+    return Container(
+      width: size,
+      height: size,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.blueSoft,
+        borderRadius: BorderRadius.circular(large ? AppRadius.xl : 20),
+      ),
+      child: imageUrl == null
+          ? placeholder
+          : Image.network(
+              imageUrl!,
+              fit: BoxFit.cover,
+              loadingBuilder: (_, child, progress) =>
+                  progress == null ? child : placeholder,
+              errorBuilder: (_, _, _) => placeholder,
+            ),
     );
   }
 }

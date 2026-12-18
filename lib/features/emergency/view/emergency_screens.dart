@@ -2,27 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/utils/ar_date.dart';
+import '../../../core/utils/external_launcher.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/app_overlays.dart';
 import '../../../core/widgets/app_pickers.dart';
 import '../../../core/widgets/app_surfaces.dart';
-import '../../../data/models/appointment.dart';
 import '../../../data/models/booking.dart';
 import '../../../data/repositories/appointment_repository.dart';
-import '../../../core/l10n/l10n.dart';
-
-String _patientName(EmergencyDraft d) =>
-    d.dependant?.displayName ?? d.patientName;
-
-AppTag _emergencyTag(BuildContext context) =>
-    AppTag(context.l10n.commonEmergency, tone: AppTagTone.emergency);
+import '../cubit/emergency_summary_cubit.dart';
+import '../widgets/emergency_success_card.dart';
+import '../widgets/emergency_summary_card.dart';
 
 /// F2-Summary. No header back button; "رجوع" in the bar returns to F1.
 class EmergencySummaryScreen extends StatelessWidget {
@@ -30,73 +26,101 @@ class EmergencySummaryScreen extends StatelessWidget {
 
   final EmergencyDraft draft;
 
-  Future<void> _confirm(BuildContext context) async {
-    final appt = await context.read<AppointmentRepository>().bookEmergency();
-    if (context.mounted) {
-      context.go(AppRoutes.emergencySuccess, extra: (draft, appt));
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (c) =>
+          EmergencySummaryCubit(c.read<AppointmentRepository>(), draft),
+      child: _SummaryView(draft: draft),
+    );
+  }
+}
+
+class _SummaryView extends StatelessWidget {
+  const _SummaryView({required this.draft});
+
+  final EmergencyDraft draft;
+
+  void _onState(BuildContext context, EmergencySummaryState s) {
+    switch (s.status) {
+      case EmergencySummaryStatus.success:
+        final receipt = s.receipt!;
+        if (receipt.alreadyRequested) {
+          showAppToast(context, context.l10n.emergencyAlreadyRequested);
+        }
+        context.go(AppRoutes.emergencySuccess, extra: (draft, receipt));
+      case EmergencySummaryStatus.failure:
+        showAppToast(
+          context,
+          s.unavailable
+              ? context.l10n.errorsEmergencyUnavailable
+              : s.failure!.message(context.l10n),
+        );
+      case EmergencySummaryStatus.idle:
+      case EmergencySummaryStatus.submitting:
+        break;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: AppBottomBar(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.s10,
-          children: [
-            AppButton(
-              context.l10n.bookingConfirm,
-              variant: AppButtonVariant.red,
-              onPressed: () => _confirm(context),
-            ),
-            AppButton(
-              context.l10n.commonBack,
-              variant: AppButtonVariant.ghost,
-              onPressed: () => context.pop(),
-            ),
-          ],
+    return BlocConsumer<EmergencySummaryCubit, EmergencySummaryState>(
+      listenWhen: (a, b) => a.status != b.status,
+      listener: _onState,
+      builder: (context, s) => Scaffold(
+        bottomNavigationBar: AppBottomBar(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.s10,
+            children: [
+              AppButton(
+                context.l10n.bookingConfirm,
+                variant: AppButtonVariant.red,
+                onPressed: context.read<EmergencySummaryCubit>().confirm,
+                disabled: s.isSubmitting,
+              ),
+              AppButton(
+                context.l10n.commonBack,
+                variant: AppButtonVariant.ghost,
+                onPressed: () => context.pop(),
+              ),
+            ],
+          ),
         ),
-      ),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.s16),
-          children: [
-            AppHeader(
-              title: context.l10n.emergencySummaryTitle,
-              showBack: false,
-            ),
-            const SizedBox(height: AppSpacing.s16),
-            AppCard(
-              child: AppKeyValue([
-                (context.l10n.emergencyType, _emergencyTag(context)),
-                (context.l10n.commonTime, context.l10n.emergencyNow),
-                (context.l10n.commonClinic, draft.clinic.label),
-                (context.l10n.bookingArea, draft.clinic.area ?? ''),
-                (context.l10n.commonPatient, _patientName(draft)),
-              ]),
-            ),
-          ],
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            children: [
+              AppHeader(
+                title: context.l10n.emergencySummaryTitle,
+                showBack: false,
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              EmergencySummaryCard(draft: draft),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// F3-GoToClinic. "الموقع" / "اتصل بالعيادة" have no action in the demo.
+/// F3-GoToClinic. "الموقع" opens the clinic in Google Maps and "اتصل
+/// بالعيادة" opens the phone app (no action when the clinic has no link).
 class EmergencySuccessScreen extends StatelessWidget {
   const EmergencySuccessScreen({
     super.key,
     required this.draft,
-    required this.appointment,
+    required this.receipt,
   });
 
   final EmergencyDraft draft;
-  final Appointment appointment;
+  final EmergencyReceipt receipt;
 
   @override
   Widget build(BuildContext context) {
+    final clinic = draft.clinic;
     return Scaffold(
       bottomNavigationBar: AppBottomBar(
         child: AppButton(
@@ -127,7 +151,7 @@ class EmergencySuccessScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   Text(
-                    context.l10n.emergencyGoNowTo(draft.clinic.label),
+                    context.l10n.emergencyGoNowTo(clinic.label),
                     textAlign: TextAlign.center,
                     style: AppText.body.copyWith(
                       fontSize: 15,
@@ -138,31 +162,7 @@ class EmergencySuccessScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.s16),
-            AppCard(
-              child: AppKeyValue([
-                (
-                  context.l10n.emergencyNumber,
-                  '#${context.digits(appointment.number)}',
-                ),
-                (context.l10n.emergencyType, _emergencyTag(context)),
-                (
-                  context.l10n.emergencyBookedAt,
-                  ArDate.fullDateTime(
-                    appointment.dateTime,
-                    lang: context.languageCode,
-                  ),
-                ),
-                (context.l10n.commonPatient, _patientName(draft)),
-                (context.l10n.emergencyClinicName, draft.clinic.label),
-                (
-                  context.l10n.emergencyStatus,
-                  AppTag(
-                    context.l10n.commonGoToClinic,
-                    tone: AppTagTone.emergency,
-                  ),
-                ),
-              ]),
-            ),
+            EmergencySuccessCard(draft: draft, receipt: receipt),
             const SizedBox(height: AppSpacing.s16),
             Column(
               spacing: AppSpacing.s10,
@@ -171,11 +171,17 @@ class EmergencySuccessScreen extends StatelessWidget {
                   context.l10n.emergencyLocation,
                   variant: AppButtonVariant.soft,
                   icon: AppIcons.pin,
+                  onPressed: clinic.mapsUrl == null
+                      ? null
+                      : () => ExternalLauncher.maps(clinic.mapsUrl!),
                 ),
                 AppButton(
                   context.l10n.emergencyCallClinic,
                   variant: AppButtonVariant.ghost,
                   icon: AppIcons.phoneFill,
+                  onPressed: clinic.phone == null
+                      ? null
+                      : () => ExternalLauncher.call(clinic.phone!),
                 ),
               ],
             ),

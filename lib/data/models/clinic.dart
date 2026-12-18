@@ -1,13 +1,15 @@
 import 'package:equatable/equatable.dart';
 
 class Department extends Equatable {
-  const Department({required this.name, required this.services});
+  const Department({required this.name, required this.services, this.id = ''});
 
+  /// Server id (empty for the mock); the doctors list is filtered by it.
+  final String id;
   final String name;
   final List<String> services;
 
   @override
-  List<Object?> get props => [name, services];
+  List<Object?> get props => [id, name, services];
 }
 
 class WorkingDay extends Equatable {
@@ -82,6 +84,27 @@ class Clinic extends Equatable {
   /// "عيادة تجريبية ١ – فرع السالمية"
   String get label => branch == null ? name : '$name – $branch';
 
+  /// Every shown field: a language switch changes the texts, not the id, and
+  /// the screens must redraw.
   @override
-  List<Object?> get props => [id];
+  List<Object?> get props => [
+    id,
+    name,
+    branch,
+    area,
+    offerLine,
+    emergency,
+    acceptsInsurance,
+    photoCount,
+    logoUrl,
+    photoUrls,
+    address,
+    phone,
+    mapsUrl,
+    departments,
+    workingHours,
+    insurers,
+    mapX,
+    mapY,
+  ];
 }

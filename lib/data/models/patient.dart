@@ -2,6 +2,19 @@ import 'package:equatable/equatable.dart';
 
 enum Gender { male, female }
 
+/// How a dependant is related to the account holder (API `relationship`).
+enum Relationship {
+  parent,
+  sibling,
+  child,
+  other;
+
+  static Relationship fromCode(String? code) => values.firstWhere(
+    (r) => r.name == code,
+    orElse: () => Relationship.other,
+  );
+}
+
 class UserProfile extends Equatable {
   const UserProfile({
     required this.firstName,
@@ -38,7 +51,8 @@ class Dependant extends Equatable {
     required this.firstName,
     required this.secondName,
     required this.lastName,
-    required this.relation,
+    required this.relationship,
+    this.civilId,
     this.birthDate,
     this.gender,
     this.phone,
@@ -50,8 +64,8 @@ class Dependant extends Equatable {
   final String secondName;
   final String lastName;
 
-  /// "أبناء", "أم", ...
-  final String relation;
+  final Relationship relationship;
+  final String? civilId;
   final DateTime? birthDate;
   final Gender? gender;
   final String? phone;
@@ -61,7 +75,18 @@ class Dependant extends Equatable {
   String get displayName => '$firstName $secondName $lastName';
 
   @override
-  List<Object?> get props => [id];
+  List<Object?> get props => [
+    id,
+    firstName,
+    secondName,
+    lastName,
+    relationship,
+    civilId,
+    birthDate,
+    gender,
+    phone,
+    files,
+  ];
 }
 
 class MedicalProfile extends Equatable {
@@ -73,4 +98,36 @@ class MedicalProfile extends Equatable {
 
   @override
   List<Object?> get props => [questions, files];
+}
+
+/// What the add / edit patient form sends (POST / PUT /dependants).
+class DependantInput extends Equatable {
+  const DependantInput({
+    required this.firstName,
+    required this.secondName,
+    required this.lastName,
+    required this.civilId,
+    required this.birthDate,
+    required this.gender,
+    required this.relationship,
+  });
+
+  final String firstName;
+  final String secondName;
+  final String lastName;
+  final String civilId;
+  final DateTime birthDate;
+  final Gender gender;
+  final Relationship relationship;
+
+  @override
+  List<Object?> get props => [
+    firstName,
+    secondName,
+    lastName,
+    civilId,
+    birthDate,
+    gender,
+    relationship,
+  ];
 }

@@ -9,9 +9,12 @@ void main() {
     final c = BookingCubit(
       MockClinicRepository(),
       MockProfileRepository(),
+      clinicId: 'c1',
       doctorId: 'd1',
+      // The demo's "today": Sunday 6 December 2026.
+      now: () => DateTime(2026, 12, 6),
     );
-    for (var i = 0; i < 10 && c.state.selectedDay == null; i++) {
+    for (var i = 0; i < 20 && c.state.slotsStatus != SlotsStatus.ready; i++) {
       await Future<void>.delayed(Duration.zero);
     }
     return c;
@@ -19,7 +22,7 @@ void main() {
 
   test('E3-Day: opens on الأحد ٦ ديسمبر, "التالي" disabled', () async {
     final c = await loaded();
-    expect(ArDate.weekdayDayMonth(c.state.selectedDay!), 'الأحد ٦ ديسمبر');
+    expect(ArDate.weekdayDayMonth(c.state.selectedDay!.date), 'الأحد ٦ ديسمبر');
     expect(c.state.periodSlots.length, 7); // morning: 7 slots, 2 booked
     expect(c.state.canContinue, isFalse);
   });

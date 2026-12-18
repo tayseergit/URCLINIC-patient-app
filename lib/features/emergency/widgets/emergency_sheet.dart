@@ -13,6 +13,7 @@ import '../../../data/models/clinic.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../cubit/emergency_cubit.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/l10n/relationship_label.dart';
 
 /// F1-Me / F1-Dependant: "حجز طوارئ" sheet over the clinic page.
 ///
@@ -63,12 +64,19 @@ class _EmergencySheetBody extends StatelessWidget {
                   selected: d == s.dependant,
                   background: AppColors.page,
                   onTap: () => cubit.selectDependant(d),
-                  trailing: AppTag(d.relation, tone: AppTagTone.dependant),
+                  trailing: AppTag(
+                    d.relationship.label(context.l10n),
+                    tone: AppTagTone.dependant,
+                  ),
                 ),
               AppAddButton(
                 context.l10n.bookingAddPatient,
-                onPressed: () =>
-                    context.push('${AppRoutes.addPatient}?from=emergency'),
+                onPressed: () async {
+                  final saved = await context.push<bool>(
+                    '${AppRoutes.addPatient}?from=emergency',
+                  );
+                  if (saved == true) cubit.reloadDependants();
+                },
               ),
             ],
           ),

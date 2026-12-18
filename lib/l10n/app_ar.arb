@@ -427,5 +427,17 @@
   "appointmentsRetry": "إعادة المحاولة",
   "errorViewOffline": "ما في اتصال بالإنترنت",
   "errorViewUnknown": "صار خطأ، حاول مرة ثانية",
-  "commonRetry": "إعادة المحاولة"
+  "commonRetry": "إعادة المحاولة",
+  "relationParent": "أب أو أم",
+  "relationSibling": "أخ أو أخت",
+  "relationChild": "ابن أو ابنة",
+  "relationOther": "قريب آخر",
+  "bookingLeaveLabel": "إجازة",
+  "bookingNoTimesDay": "ما في أوقات بهاليوم",
+  "bookingNoTimesPeriod": "ما في أوقات بهالفترة",
+  "bookingDoctorOnLeave": "الطبيب في إجازة لين {date}",
+  "@bookingDoctorOnLeave": {"placeholders": {"date": {"type": "String"}}},
+  "errorsSlotTaken": "هالوقت انحجز، اختر وقت ثاني",
+  "errorsEmergencyUnavailable": "الطوارئ غير متاحة الحين",
+  "emergencyAlreadyRequested": "عندك طلب طوارئ قائم"
 }

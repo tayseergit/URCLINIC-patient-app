@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -7,9 +9,14 @@ import '../../../data/repositories/profile_repository.dart';
 /// H1 / H2: the account holder.
 class ProfileCubit extends Cubit<UserProfile?> {
   ProfileCubit(ProfileRepository repo) : super(null) {
-    repo.profile().then((p) {
-      if (!isClosed) emit(p);
-    });
+    repo
+        .profile()
+        .then((p) {
+          if (!isClosed) emit(p);
+        })
+        .catchError((Object e, StackTrace s) {
+          developer.log('Profile load failed', error: e, stackTrace: s);
+        });
   }
 }
 

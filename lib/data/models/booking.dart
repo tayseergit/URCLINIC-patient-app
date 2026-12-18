@@ -14,6 +14,7 @@ class BookingDraft extends Equatable {
     required this.dateTime,
     required this.patientName,
     this.dependant,
+    this.departmentId,
     this.medicalHistory = '',
     this.reportFile,
   });
@@ -23,6 +24,9 @@ class BookingDraft extends Equatable {
 
   /// "تقويم الأسنان"
   final String department;
+
+  /// Server id of the department (the booking's `specialityId`).
+  final String? departmentId;
   final DateTime dateTime;
 
   /// Account holder ("مريم تجريبي").
@@ -35,6 +39,38 @@ class BookingDraft extends Equatable {
 
   @override
   List<Object?> get props => [doctor, clinic, dateTime, dependant];
+}
+
+/// What POST /appointments sends. [idempotencyKey] stays the same when the
+/// same booking is retried, so the server never books it twice.
+class BookingRequest extends Equatable {
+  const BookingRequest({
+    required this.clinicId,
+    required this.doctorId,
+    required this.dateTime,
+    required this.idempotencyKey,
+    this.departmentId,
+    this.dependantId,
+  });
+
+  final String clinicId;
+  final String doctorId;
+  final DateTime dateTime;
+  final String idempotencyKey;
+  final String? departmentId;
+
+  /// Null = the account holder.
+  final String? dependantId;
+
+  @override
+  List<Object?> get props => [
+    clinicId,
+    doctorId,
+    dateTime,
+    idempotencyKey,
+    departmentId,
+    dependantId,
+  ];
 }
 
 /// Emergency booking choice (F1 sheet), carried to F2 summary / F3 success.
@@ -55,4 +91,24 @@ class EmergencyDraft extends Equatable {
 
   @override
   List<Object?> get props => [clinic, patientName, dependant];
+}
+
+/// The emergency request the server created (F3).
+class EmergencyReceipt extends Equatable {
+  const EmergencyReceipt({
+    required this.number,
+    required this.createdAt,
+    this.alreadyRequested = false,
+  });
+
+  /// "#3057"
+  final int number;
+  final DateTime createdAt;
+
+  /// The server returned a request that was already open (HTTP 200) instead
+  /// of creating a new one.
+  final bool alreadyRequested;
+
+  @override
+  List<Object?> get props => [number, createdAt, alreadyRequested];
 }

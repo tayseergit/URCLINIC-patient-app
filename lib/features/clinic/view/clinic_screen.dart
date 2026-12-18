@@ -102,7 +102,8 @@ class _ClinicView extends StatelessWidget {
                   DepartmentCard(
                     department: d,
                     onChoose: () => context.push(
-                      '${AppRoutes.doctors}?dept=${Uri.encodeComponent(d.name)}',
+                      '${AppRoutes.doctors}?clinic=${clinic.id}&deptId=${d.id}'
+                      '&dept=${Uri.encodeComponent(d.name)}',
                     ),
                   ),
                   const SizedBox(height: AppSpacing.s10),

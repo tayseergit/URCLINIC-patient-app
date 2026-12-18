@@ -27,6 +27,16 @@ class Offer extends Equatable {
   /// Department used by the offers filter, e.g. "تقويم الأسنان".
   final String? specialty;
 
+  /// Every shown field: a language switch changes the texts, not the id.
   @override
-  List<Object?> get props => [id];
+  List<Object?> get props => [
+    id,
+    percent,
+    title,
+    clinicId,
+    clinicLabel,
+    startDate,
+    endDate,
+    specialty,
+  ];
 }

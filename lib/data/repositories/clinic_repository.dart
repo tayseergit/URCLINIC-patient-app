@@ -16,16 +16,39 @@ abstract interface class ClinicRepository {
 
   /// Offers shown on the clinic page (D1) and the total count.
   Future<(List<Offer>, int)> branchOffers(String clinicId);
-  Future<Clinic> clinic(String id);
+
+  /// [refresh] false reuses the branch already loaded for [id], if any.
+  Future<Clinic> clinic(String id, {bool refresh = true});
 
   /// The clinic and offers already loaded for [id], shown in [lang] with no
   /// request. Null when nothing was loaded (always null for the mock).
   (Clinic, List<Offer>)? localizedBranch(String id, String lang);
   Future<List<Clinic>> mapBranches();
-  Future<List<Doctor>> doctors({required String clinicId, String? department});
-  Future<Doctor> doctor(String id);
-  Future<List<DateTime>> bookingDays(String doctorId);
-  Future<List<TimeSlot>> slots(String doctorId, DateTime day);
+  Future<List<Doctor>> doctors({
+    required String clinicId,
+    String? departmentId,
+  });
+  Future<Doctor> doctor({required String clinicId, required String id});
+
+  /// The doctors / doctor already loaded, shown in [lang] with no request.
+  /// Null when nothing was loaded (always null for the mock).
+  List<Doctor>? localizedDoctors({
+    required String clinicId,
+    required String lang,
+    String? departmentId,
+  });
+  Doctor? localizedDoctor({
+    required String clinicId,
+    required String id,
+    required String lang,
+  });
+
+  /// Times of [doctorId] on [day] (GET /times); booked ones are `booked`.
+  Future<List<TimeSlot>> slots({
+    required String clinicId,
+    required String doctorId,
+    required DateTime day,
+  });
 
   /// C1 results for [query] and [filter].
   Future<List<SearchResult>> search(String query, SearchFilter filter);
@@ -60,7 +83,8 @@ class MockClinicRepository implements ClinicRepository {
 
   /// The demo opens the same clinic page from every card.
   @override
-  Future<Clinic> clinic(String id) async => MockData.clinic1;
+  Future<Clinic> clinic(String id, {bool refresh = true}) async =>
+      MockData.clinic1;
 
   @override
   (Clinic, List<Offer>)? localizedBranch(String id, String lang) => null;
@@ -71,21 +95,40 @@ class MockClinicRepository implements ClinicRepository {
   @override
   Future<List<Doctor>> doctors({
     required String clinicId,
-    String? department,
+    String? departmentId,
   }) async => MockData.doctors;
+
+  @override
+  List<Doctor>? localizedDoctors({
+    required String clinicId,
+    required String lang,
+    String? departmentId,
+  }) => null;
+
+  @override
+  Doctor? localizedDoctor({
+    required String clinicId,
+    required String id,
+    required String lang,
+  }) => null;
 
   /// The demo opens the same doctor page from every card.
   @override
-  Future<Doctor> doctor(String id) async => MockData.doctor1;
+  Future<Doctor> doctor({required String clinicId, required String id}) async =>
+      MockData.doctor1;
 
+  /// The demo's times moved onto the requested [day].
   @override
-  Future<List<DateTime>> bookingDays(String doctorId) async =>
-      MockData.bookingDays;
-
-  @override
-  Future<List<TimeSlot>> slots(String doctorId, DateTime day) async => [
-    ...MockData.morningSlots,
-    ...MockData.eveningSlots,
+  Future<List<TimeSlot>> slots({
+    required String clinicId,
+    required String doctorId,
+    required DateTime day,
+  }) async => [
+    for (final s in [...MockData.morningSlots, ...MockData.eveningSlots])
+      TimeSlot(
+        DateTime(day.year, day.month, day.day, s.time.hour, s.time.minute),
+        booked: s.booked,
+      ),
   ];
 
   // Mock: any filter gives the demo's filtered list (C1-Chips);

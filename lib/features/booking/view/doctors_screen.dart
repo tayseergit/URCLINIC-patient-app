@@ -2,58 +2,52 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/locale/app_locale_cubit.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_header.dart';
-import '../../../core/widgets/app_surfaces.dart';
-import '../../../data/models/doctor.dart';
 import '../../../data/repositories/clinic_repository.dart';
-import '../../../core/l10n/l10n.dart';
-
-/// Loads the doctors of a department (E1).
-class DoctorsCubit extends Cubit<List<Doctor>> {
-  DoctorsCubit(ClinicRepository repo, {String? department}) : super(const []) {
-    repo.doctors(clinicId: 'c1', department: department).then(emit);
-  }
-}
+import '../cubit/doctors_cubit.dart';
+import '../widgets/doctor_card.dart';
+import '../widgets/doctors_skeleton.dart';
 
 /// E1-Doctors: doctors of a department with "احجز الآن" / "عن الطبيب".
 class DoctorsScreen extends StatelessWidget {
-  const DoctorsScreen({super.key, required this.department});
+  const DoctorsScreen({
+    super.key,
+    required this.clinicId,
+    required this.departmentId,
+    required this.department,
+  });
 
+  final String clinicId;
+
+  /// Server id of the department; null shows every doctor (mock flows).
+  final String? departmentId;
+
+  /// Department name, shown as the title.
   final String department;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (c) =>
-          DoctorsCubit(c.read<ClinicRepository>(), department: department),
-      child: Scaffold(
-        body: SafeArea(
-          child: BlocBuilder<DoctorsCubit, List<Doctor>>(
-            builder: (context, doctors) => ListView(
-              padding: const EdgeInsets.all(AppSpacing.s16),
-              children: [
-                AppHeader(title: department),
-                for (final d in doctors) ...[
-                  const SizedBox(height: AppSpacing.s16),
-                  _DoctorCard(
-                    doctor: d,
-                    onBook: () => context.push(
-                      '${AppRoutes.booking}?doctor=${d.id}'
-                      '&dept=${Uri.encodeComponent(department)}',
-                    ),
-                    onAbout: () => context.push(
-                      '${AppRoutes.doctor}?id=${d.id}'
-                      '&dept=${Uri.encodeComponent(department)}',
-                    ),
-                  ),
-                ],
-              ],
-            ),
+      create: (c) => DoctorsCubit(
+        c.read<ClinicRepository>(),
+        clinicId: clinicId,
+        departmentId: departmentId,
+      ),
+      // The server sends both languages: switch the shown texts without a
+      // new request when the app language changes.
+      child: Builder(
+        builder: (context) => BlocListener<AppLocaleCubit, Locale>(
+          listenWhen: (a, b) => a.languageCode != b.languageCode,
+          listener: (context, locale) =>
+              context.read<DoctorsCubit>().relocalize(locale.languageCode),
+          child: _DoctorsView(
+            clinicId: clinicId,
+            departmentId: departmentId,
+            department: department,
           ),
         ),
       ),
@@ -61,70 +55,58 @@ class DoctorsScreen extends StatelessWidget {
   }
 }
 
-class _DoctorCard extends StatelessWidget {
-  const _DoctorCard({required this.doctor, this.onBook, this.onAbout});
+class _DoctorsView extends StatelessWidget {
+  const _DoctorsView({
+    required this.clinicId,
+    required this.departmentId,
+    required this.department,
+  });
 
-  final Doctor doctor;
-  final VoidCallback? onBook;
-  final VoidCallback? onAbout;
+  final String clinicId;
+  final String? departmentId;
+  final String department;
+
+  /// Query shared by the doctor and booking routes.
+  String get _query =>
+      'clinic=$clinicId&deptId=${departmentId ?? ''}'
+      '&dept=${Uri.encodeComponent(department)}';
 
   @override
   Widget build(BuildContext context) {
-    final line = AppText.body.copyWith(
-      fontSize: 13,
-      height: 1.65,
-      color: AppColors.inkSoft,
-    );
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s10,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.s12,
+    return Scaffold(
+      body: SafeArea(
+        child: BlocBuilder<DoctorsCubit, DoctorsState>(
+          builder: (context, s) => ListView(
+            padding: const EdgeInsets.all(AppSpacing.s16),
             children: [
-              const AppAvatar(),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.s2,
+              AppHeader(title: department),
+              const SizedBox(height: AppSpacing.s16),
+              switch (s.status) {
+                DoctorsStatus.loading => const DoctorsSkeleton(),
+                DoctorsStatus.failure => AppErrorView(
+                  offline: s.offline,
+                  onRetry: context.read<DoctorsCubit>().load,
+                ),
+                DoctorsStatus.ready => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.s16,
                   children: [
-                    Text(doctor.name, style: AppText.bodyStrong),
-                    Text(doctor.title, style: line),
-                    if (doctor.services.isNotEmpty)
-                      Text(
-                        context.l10n.clinicServicesList(
-                          context.joinList(doctor.services),
+                    for (final d in s.doctors)
+                      DoctorCard(
+                        doctor: d,
+                        onBook: () => context.push(
+                          '${AppRoutes.booking}?$_query&doctor=${d.id}',
                         ),
-                        style: line,
+                        onAbout: () => context.push(
+                          '${AppRoutes.doctor}?$_query&id=${d.id}',
+                        ),
                       ),
                   ],
                 ),
-              ),
+              },
             ],
           ),
-          Row(
-            spacing: AppSpacing.s8,
-            children: [
-              Expanded(
-                child: AppButton(
-                  context.l10n.bookingBookNow,
-                  small: true,
-                  onPressed: onBook,
-                ),
-              ),
-              Expanded(
-                child: AppButton(
-                  context.l10n.bookingAboutDoctor,
-                  small: true,
-                  variant: AppButtonVariant.soft,
-                  onPressed: onAbout,
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

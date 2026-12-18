@@ -5,12 +5,17 @@ abstract interface class ProfileRepository {
   Future<UserProfile> profile();
   Future<List<Dependant>> dependants();
   Future<Dependant> dependant(String id);
+
+  /// Adds a dependant and returns it with its new id (POST /dependants).
+  Future<Dependant> addDependant(DependantInput input);
+
+  /// Edits a dependant (PUT /dependants/{id}).
+  Future<Dependant> updateDependant(String id, DependantInput input);
   Future<MedicalProfile> medical();
 
   /// Mock files a picker returns (X2): medical file (H3) / patient (H5).
   List<String> pickedMedicalFiles();
   List<String> pickedPatientFiles();
-  List<String> relations();
   Future<int> deletionDaysLeft();
 
   /// I6 page body: (heading, paragraphs).
@@ -20,11 +25,39 @@ abstract interface class ProfileRepository {
 }
 
 class MockProfileRepository implements ProfileRepository {
+  final _dependants = [...MockData.dependants];
+
   @override
   Future<UserProfile> profile() async => MockData.user;
 
   @override
-  Future<List<Dependant>> dependants() async => MockData.dependants;
+  Future<List<Dependant>> dependants() async => List.unmodifiable(_dependants);
+
+  @override
+  Future<Dependant> addDependant(DependantInput input) async {
+    final d = _fromInput('dep${_dependants.length + 1}', input);
+    _dependants.add(d);
+    return d;
+  }
+
+  @override
+  Future<Dependant> updateDependant(String id, DependantInput input) async {
+    final d = _fromInput(id, input);
+    final i = _dependants.indexWhere((e) => e.id == id);
+    if (i >= 0) _dependants[i] = d;
+    return d;
+  }
+
+  static Dependant _fromInput(String id, DependantInput i) => Dependant(
+    id: id,
+    firstName: i.firstName,
+    secondName: i.secondName,
+    lastName: i.lastName,
+    relationship: i.relationship,
+    civilId: i.civilId,
+    birthDate: i.birthDate,
+    gender: i.gender,
+  );
 
   /// The demo opens the first dependant's data from every row (H6).
   @override
@@ -38,9 +71,6 @@ class MockProfileRepository implements ProfileRepository {
 
   @override
   List<String> pickedPatientFiles() => MockData.patientFiles;
-
-  @override
-  List<String> relations() => MockData.relations;
 
   @override
   Future<int> deletionDaysLeft() async => MockData.deletionDaysLeft;

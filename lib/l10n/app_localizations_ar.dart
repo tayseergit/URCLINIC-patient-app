@@ -886,4 +886,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonRetry => 'إعادة المحاولة';
+
+  @override
+  String get relationParent => 'أب أو أم';
+
+  @override
+  String get relationSibling => 'أخ أو أخت';
+
+  @override
+  String get relationChild => 'ابن أو ابنة';
+
+  @override
+  String get relationOther => 'قريب آخر';
+
+  @override
+  String get bookingLeaveLabel => 'إجازة';
+
+  @override
+  String get bookingNoTimesDay => 'ما في أوقات بهاليوم';
+
+  @override
+  String get bookingNoTimesPeriod => 'ما في أوقات بهالفترة';
+
+  @override
+  String bookingDoctorOnLeave(String date) {
+    return 'الطبيب في إجازة لين $date';
+  }
+
+  @override
+  String get errorsSlotTaken => 'هالوقت انحجز، اختر وقت ثاني';
+
+  @override
+  String get errorsEmergencyUnavailable => 'الطوارئ غير متاحة الحين';
+
+  @override
+  String get emergencyAlreadyRequested => 'عندك طلب طوارئ قائم';
 }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../models/appointment.dart';
+import '../models/booking.dart';
 import '../utils/server_text.dart';
 import 'appointment_repository.dart';
 
@@ -11,8 +12,6 @@ class ApiAppointmentRepository implements AppointmentRepository {
 
   final Dio _dio;
 
-  /// Booking is not connected yet; it still uses the mock.
-  final _mock = MockAppointmentRepository();
   final _branches = <int, Future<Map<String, dynamic>?>>{};
 
   // Loaded data kept in both languages so a language switch re-maps it
@@ -89,11 +88,44 @@ class ApiAppointmentRepository implements AppointmentRepository {
     await _dio.post<void>('/appointments/$number/cancel');
   }
 
+  /// POST /appointments. The same [BookingRequest.idempotencyKey] and body
+  /// can be sent again after a failure without booking twice.
   @override
-  Future<Appointment> book() => _mock.book();
+  Future<int> book(BookingRequest request) async {
+    final at = request.dateTime;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final r = await _dio.post<Map<String, dynamic>>(
+      '/appointments',
+      data: {
+        'branchId': int.parse(request.clinicId),
+        'doctorId': int.parse(request.doctorId),
+        'day': '${at.year}-${two(at.month)}-${two(at.day)}',
+        'time': '${two(at.hour)}:${two(at.minute)}',
+        'specialityId': ?int.tryParse(request.departmentId ?? ''),
+        'dependantId': ?int.tryParse(request.dependantId ?? ''),
+      },
+      options: Options(headers: {'Idempotency-Key': request.idempotencyKey}),
+    );
+    return r.data!['id'] as int;
+  }
 
+  /// POST /branches/{id}/emergency: 201 = created, 200 = a request was
+  /// already open. The server sends no time, so it is the phone's clock.
   @override
-  Future<Appointment> bookEmergency() => _mock.bookEmergency();
+  Future<EmergencyReceipt> bookEmergency({
+    required String clinicId,
+    String? dependantId,
+  }) async {
+    final r = await _dio.post<Map<String, dynamic>>(
+      '/branches/$clinicId/emergency',
+      data: {'dependantId': ?int.tryParse(dependantId ?? '')},
+    );
+    return EmergencyReceipt(
+      number: r.data!['id'] as int,
+      createdAt: DateTime.now(),
+      alreadyRequested: r.statusCode == 200,
+    );
+  }
 
   static String? _nullIfEmpty(String v) => v.isEmpty ? null : v;
 

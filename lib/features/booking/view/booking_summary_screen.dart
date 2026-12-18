@@ -2,85 +2,81 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/utils/ar_date.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
+import '../../../core/widgets/app_overlays.dart';
 import '../../../core/widgets/app_pickers.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/models/booking.dart';
 import '../../../data/repositories/appointment_repository.dart';
-import '../../../core/l10n/l10n.dart';
+import '../cubit/booking_summary_cubit.dart';
+import '../widgets/booking_success_card.dart';
+import '../widgets/booking_summary_card.dart';
 
-/// "المريض" value: name, plus relation tag for a dependant.
-Widget _patientValue(BookingDraft d) {
-  final dep = d.dependant;
-  final name = Text(
-    dep?.displayName ?? d.patientName,
-    style: AppText.body.copyWith(fontWeight: FontWeight.w600),
-  );
-  if (dep == null) return name;
-  return Wrap(
-    spacing: AppSpacing.s6,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      name,
-      AppTag(dep.relation, tone: AppTagTone.dependant),
-    ],
-  );
-}
-
-/// E4-Summary / E4-Summary-Dependant
+/// E4-Summary / E4-Summary-Dependant. "تأكيد الحجز" books; if the time was
+/// taken meanwhile it goes back to the form with a message.
 class BookingSummaryScreen extends StatelessWidget {
   const BookingSummaryScreen({super.key, required this.draft});
 
   final BookingDraft draft;
 
-  Future<void> _confirm(BuildContext context) async {
-    final appt = await context.read<AppointmentRepository>().book();
-    if (context.mounted) {
-      context.go(AppRoutes.bookingSuccess, extra: (draft, appt.number));
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (c) =>
+          BookingSummaryCubit(c.read<AppointmentRepository>(), draft),
+      child: _SummaryView(draft: draft),
+    );
+  }
+}
+
+class _SummaryView extends StatelessWidget {
+  const _SummaryView({required this.draft});
+
+  final BookingDraft draft;
+
+  void _onState(BuildContext context, BookingSummaryState s) {
+    switch (s.status) {
+      case BookingSummaryStatus.success:
+        context.go(AppRoutes.bookingSuccess, extra: (draft, s.number!));
+      case BookingSummaryStatus.failure:
+        showAppToast(context, s.failure!.message(context.l10n));
+        // Back to the form, which shows the times again.
+        if (s.slotTaken) context.pop(true);
+      case BookingSummaryStatus.idle:
+      case BookingSummaryStatus.submitting:
+        break;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: AppBottomBar(
-        child: AppButton(
-          context.l10n.bookingConfirm,
-          onPressed: () => _confirm(context),
+    return BlocConsumer<BookingSummaryCubit, BookingSummaryState>(
+      listenWhen: (a, b) => a.status != b.status,
+      listener: _onState,
+      builder: (context, s) => Scaffold(
+        bottomNavigationBar: AppBottomBar(
+          child: AppButton(
+            context.l10n.bookingConfirm,
+            onPressed: context.read<BookingSummaryCubit>().confirm,
+            disabled: s.isSubmitting,
+          ),
         ),
-      ),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.s16),
-          children: [
-            AppHeader(title: context.l10n.bookingSummaryTitle),
-            const SizedBox(height: AppSpacing.s16),
-            AppCard(
-              child: AppKeyValue([
-                (
-                  context.l10n.bookingDate,
-                  ArDate.fullDate(draft.dateTime, lang: context.languageCode),
-                ),
-                (
-                  context.l10n.commonTime,
-                  ArDate.time(draft.dateTime, lang: context.languageCode),
-                ),
-                (context.l10n.bookingDepartment, draft.department),
-                (context.l10n.commonDoctor, draft.doctor.name),
-                (context.l10n.commonClinic, draft.clinic.label),
-                (context.l10n.bookingArea, draft.clinic.area ?? ''),
-                (context.l10n.commonPatient, _patientValue(draft)),
-              ]),
-            ),
-          ],
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            children: [
+              AppHeader(title: context.l10n.bookingSummaryTitle),
+              const SizedBox(height: AppSpacing.s16),
+              BookingSummaryCard(draft: draft),
+            ],
+          ),
         ),
       ),
     );
@@ -139,27 +135,7 @@ class BookingSuccessScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.s16),
-            AppCard(
-              child: AppKeyValue([
-                (context.l10n.commonPatient, _patientValue(draft)),
-                (context.l10n.commonClinic, draft.clinic.label),
-                (context.l10n.commonDoctor, draft.doctor.name),
-                (context.l10n.commonSpecialty, draft.department),
-                (
-                  context.l10n.bookingDate,
-                  ArDate.fullDate(draft.dateTime, lang: context.languageCode),
-                ),
-                (
-                  context.l10n.commonTime,
-                  ArDate.time(draft.dateTime, lang: context.languageCode),
-                ),
-                (context.l10n.commonAddress, draft.clinic.address ?? ''),
-                (
-                  context.l10n.commonAppointmentNo,
-                  '#${context.digits(number)}',
-                ),
-              ]),
-            ),
+            BookingSuccessCard(draft: draft, number: number),
           ],
         ),
       ),

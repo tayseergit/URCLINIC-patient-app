@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -36,6 +38,24 @@ class EmergencyCubit extends Cubit<EmergencyState> {
     final user = await _profile.profile();
     final dependants = await _profile.dependants();
     emit(EmergencyState(patientName: user.displayName, dependants: dependants));
+  }
+
+  /// After a patient was added from the form: refreshes the list and selects
+  /// the new one (the last in the list).
+  Future<void> reloadDependants() async {
+    try {
+      final dependants = await _profile.dependants();
+      if (isClosed || dependants.isEmpty) return;
+      emit(
+        EmergencyState(
+          patientName: state.patientName,
+          dependants: dependants,
+          dependant: dependants.last,
+        ),
+      );
+    } catch (e, s) {
+      developer.log('Dependants reload failed', error: e, stackTrace: s);
+    }
   }
 
   void selectMe() => emit(

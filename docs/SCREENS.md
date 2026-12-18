@@ -222,3 +222,18 @@
 | [X4-Offline](demo/X4-Offline.dc.html) | «ما في اتصال بالإنترنت» مع «إعادة المحاولة» | حالة | ⏸️ |
 | [X4-ServerError](demo/X4-ServerError.dc.html) | «صار خطأ، حاول مرة ثانية» وقت فتح صفحة | حالة | ⏸️ |
 | [X4-ActionError](demo/X4-ActionError.dc.html) | «صار خطأ، حاول مرة ثانية» بعد فعل | حالة | ⏸️ |
+
+## ربط الـ API (patient-v1.yaml)
+
+| الشاشة | المصدر | الحالة |
+|---|---|---|
+| B1 الرئيسية | `GET /branches` + `GET /appointments` (الموعد القادم، إن فشل أُخفيت بطاقته فقط) | ✅ |
+| D1 العيادة (الأقسام، الأوقات، الصور، الاتصال، الخريطة) | `GET /branches/{id}` | ✅ (الصور تحتاج إصلاح السيرفر) |
+| E1/E2 الأطباء | `Branch.doctors` من نفس طلب الفرع، مفلترة بالقسم | ✅ |
+| E3 الأيام والأوقات | `weekly` و`exceptions` (إجازة) من الطبيب + `GET /branches/{id}/doctors/{id}/times?day=` | ✅ |
+| E4/E5 الحجز | `POST /appointments` مع `Idempotency-Key`؛ `slot_taken` يرجع للنموذج | ✅ |
+| F1-F3 الطوارئ | `POST /branches/{id}/emergency` (201 جديد، 200 طلب قائم، 409 غير متاح) | ✅ |
+| H4-H6 المرضى التابعون | `GET/POST /dependants` و`PUT /dependants/{id}` (الرقم المدني حقل جديد، والعلاقة 4 قيم) | ✅ |
+| B4 العروض · C1/C2 البحث · C3 الخريطة · G4 الإشعارات | ما زالت mock | ⏳ |
+
+الأخطاء: كل شاشة تجلب بيانات لها `status` وSkeleton، وعند الفشل `AppErrorView` (لا اتصال / خطأ عام).

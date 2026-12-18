@@ -427,5 +427,17 @@
   "appointmentsRetry": "Try again",
   "errorViewOffline": "No internet connection",
   "errorViewUnknown": "Something went wrong, try again",
-  "commonRetry": "Try again"
+  "commonRetry": "Try again",
+  "relationParent": "Parent",
+  "relationSibling": "Sibling",
+  "relationChild": "Child",
+  "relationOther": "Other relative",
+  "bookingLeaveLabel": "Leave",
+  "bookingNoTimesDay": "No times on this day",
+  "bookingNoTimesPeriod": "No times in this period",
+  "bookingDoctorOnLeave": "The doctor is on leave until {date}",
+  "@bookingDoctorOnLeave": {"placeholders": {"date": {"type": "String"}}},
+  "errorsSlotTaken": "This time was just booked, pick another time",
+  "errorsEmergencyUnavailable": "Emergency is not available right now",
+  "emergencyAlreadyRequested": "You already have an open emergency request"
 }
