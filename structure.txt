@@ -8,6 +8,9 @@ D:\FLUTTER_PROJECT\URCLINIC\APPS\URCLINIC-PATIENT-APP\LIB
 |   +---error
 |   |       failure.dart
 |   |       
+|   +---locale
+|   |       app_locale_cubit.dart
+|   |       
 |   +---network
 |   |       api_client.dart
 |   |       api_config.dart
@@ -17,10 +20,12 @@ D:\FLUTTER_PROJECT\URCLINIC\APPS\URCLINIC-PATIENT-APP\LIB
 |   |       app_routes.dart
 |   |       
 |   +---storage
+|   |       locale_storage.dart
 |   |       token_storage.dart
 |   |       
 |   +---strings
 |   |       app_strings.dart
+|   |       auth_localizations.dart
 |   |       
 |   +---theme
 |   |       app_colors.dart
@@ -67,7 +72,6 @@ D:\FLUTTER_PROJECT\URCLINIC\APPS\URCLINIC-PATIENT-APP\LIB
 |   |       
 |   \---repositories
 |           appointment_repository.dart
-|           auth_repository.dart
 |           clinic_repository.dart
 |           notification_repository.dart
 |           profile_repository.dart
@@ -83,11 +87,13 @@ D:\FLUTTER_PROJECT\URCLINIC\APPS\URCLINIC-PATIENT-APP\LIB
     |           
     +---auth
     |   +---cubit
+    |   |       auth_session_cubit.dart
     |   |       forgot_password_cubit.dart
     |   |       login_cubit.dart
     |   |       login_state.dart
     |   |       otp_cubit.dart
     |   |       signup_cubit.dart
+    |   |       signup_validator.dart
     |   |       
     |   +---data
     |   |   +---datasources
@@ -109,9 +115,11 @@ D:\FLUTTER_PROJECT\URCLINIC\APPS\URCLINIC-PATIENT-APP\LIB
     |   |           auth_repository.dart
     |   |           
     |   +---view
+    |   |       auth_session_gate.dart
     |   |       enable_notifications_screen.dart
     |   |       forgot_password_screen.dart
     |   |       login_screen.dart
+    |   |       otp_route_args.dart
     |   |       otp_screen.dart
     |   |       signup_screen.dart
     |   |       
@@ -297,6 +305,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/
+    - assets/i18n/
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 

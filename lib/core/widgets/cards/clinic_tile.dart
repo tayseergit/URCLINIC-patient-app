@@ -41,12 +41,12 @@ class ClinicTile extends StatelessWidget {
                       clinic.offerLine!,
                       style: AppText.caption.copyWith(color: AppColors.orange),
                     ),
-                  if (clinic.hasEmergency || clinic.acceptsInsurance)
+                  if (clinic.emergency || clinic.acceptsInsurance)
                     Wrap(
                       spacing: AppSpacing.s6,
                       runSpacing: AppSpacing.s6,
                       children: [
-                        if (clinic.hasEmergency)
+                        if (clinic.emergency)
                           const AppTag(
                             WidgetStrings.emergency247,
                             tone: AppTagTone.emergency,

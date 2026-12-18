@@ -95,7 +95,7 @@ abstract final class MockData {
     branch: 'فرع السالمية',
     area: 'السالمية',
     offerLine: 'خصم ٢٠٪ على تنظيف الأسنان',
-    hasEmergency: true,
+    emergency: true,
     acceptsInsurance: true,
     photoCount: 4,
     address: 'السالمية، شارع تجريبي ١، قطعة ٣، مبنى ١٢، الدور الثاني',
@@ -153,7 +153,7 @@ abstract final class MockData {
     name: 'عيادة تجريبية ٣',
     branch: 'فرع الجابرية',
     area: 'الجابرية',
-    hasEmergency: true,
+    emergency: true,
     mapX: 206 / 390,
     mapY: 580 / 844,
   );
@@ -173,7 +173,7 @@ abstract final class MockData {
     branch: 'فرع الجهراء',
     area: 'الجهراء',
     offerLine: 'خصم ٢٥٪ على تقويم شفاف',
-    hasEmergency: true,
+    emergency: true,
   );
 
   static const clinic6 = Clinic(id: 'c6', name: 'عيادة تجريبية ٦');

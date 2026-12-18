@@ -59,7 +59,7 @@ class _ClinicView extends StatelessWidget {
               children: [
                 _header(context, clinic),
                 const SizedBox(height: AppSpacing.s24),
-                if (clinic.hasEmergency) ...[
+                if (clinic.emergency) ...[
                   EmergencyCard(
                     onBook: () => showEmergencySheet(context, clinic),
                   ),

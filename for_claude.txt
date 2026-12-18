@@ -1,0 +1,643 @@
+===== data\models\appointment.dart =====
+import 'package:equatable/equatable.dart';
+
+enum AppointmentStatus {
+  /// "مؤكد"
+  confirmed,
+
+  /// Emergency: "توجّه للعيادة"
+  goToClinic,
+
+  /// Completed with no status tag.
+  completed,
+
+  /// "تم الحضور"
+  attended,
+
+  /// "لم يتم الحضور"
+  noShow,
+
+  /// Emergency: "وصل"
+  arrived,
+
+  /// Emergency: "ما وصل"
+  notArrived,
+
+  /// "ملغي"
+  cancelled,
+}
+
+enum CancelledBy {
+  /// "ألغته العيادة"
+  clinic,
+
+  /// "ألغيته أنت"
+  you,
+
+  /// "انلغى بسبب حذف الحساب"
+  accountDeletion,
+}
+
+enum AppointmentsTab { upcoming, completed, cancelled }
+
+class Appointment extends Equatable {
+  const Appointment({
+    required this.number,
+    required this.dateTime,
+    required this.clinicLabel,
+    required this.status,
+    this.isEmergency = false,
+    this.doctorName,
+    this.specialty,
+    this.area,
+    this.patientName = 'مريم تجريبي',
+    this.dependantName,
+    this.cancelledBy,
+    this.cancelReason,
+  });
+
+  final int number;
+  final bool isEmergency;
+  final DateTime dateTime;
+  final String clinicLabel;
+  final String? doctorName;
+  final String? specialty;
+  final String? area;
+
+  /// Account holder name.
+  final String patientName;
+
+  /// Set when the appointment is for a dependant.
+  final String? dependantName;
+  final AppointmentStatus status;
+  final CancelledBy? cancelledBy;
+  final String? cancelReason;
+
+  bool get isForDependant => dependantName != null;
+
+  @override
+  List<Object?> get props => [number, status];
+}
+
+===== data\repositories\appointment_repository.dart =====
+import '../mock/mock_data.dart';
+import '../models/appointment.dart';
+
+abstract interface class AppointmentRepository {
+  Future<List<Appointment>> list(AppointmentsTab tab);
+  Future<Appointment> byNumber(int number);
+  Future<void> cancel(int number);
+
+  /// Returns the new appointment (E5).
+  Future<Appointment> book();
+
+  /// Returns the emergency booking (F3).
+  Future<Appointment> bookEmergency();
+}
+
+/// In-memory for the session: a cancelled appointment leaves "القادمة"
+/// (G1-CancelToast) and shows under "تم الإلغاء" as "ألغيته أنت".
+class MockAppointmentRepository implements AppointmentRepository {
+  final _upcoming = [...MockData.upcoming];
+  final _cancelled = [...MockData.cancelled];
+
+  @override
+  Future<List<Appointment>> list(AppointmentsTab tab) async => switch (tab) {
+    AppointmentsTab.upcoming => List.unmodifiable(_upcoming),
+    AppointmentsTab.completed => MockData.completed,
+    AppointmentsTab.cancelled => List.unmodifiable(_cancelled),
+  };
+
+  @override
+  Future<Appointment> byNumber(int number) async => [
+    ..._upcoming,
+    ...MockData.completed,
+    ..._cancelled,
+  ].firstWhere((a) => a.number == number);
+
+  @override
+  Future<void> cancel(int number) async {
+    final i = _upcoming.indexWhere((a) => a.number == number);
+    if (i < 0) return;
+    final a = _upcoming.removeAt(i);
+    _cancelled.insert(
+      0,
+      Appointment(
+        number: a.number,
+        isEmergency: a.isEmergency,
+        dateTime: a.dateTime,
+        clinicLabel: a.clinicLabel,
+        doctorName: a.doctorName,
+        specialty: a.specialty,
+        area: a.area,
+        patientName: a.patientName,
+        dependantName: a.dependantName,
+        status: AppointmentStatus.cancelled,
+        cancelledBy: CancelledBy.you,
+      ),
+    );
+  }
+
+  @override
+  Future<Appointment> book() async => MockData.upcoming[1];
+
+  @override
+  Future<Appointment> bookEmergency() async => MockData.upcoming[0];
+}
+
+===== features\appointments\cubit\appointments_cubit.dart =====
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../data/models/appointment.dart';
+import '../../../data/repositories/appointment_repository.dart';
+
+class AppointmentsState extends Equatable {
+  const AppointmentsState({
+    this.tab = AppointmentsTab.upcoming,
+    this.items = const [],
+  });
+
+  final AppointmentsTab tab;
+  final List<Appointment> items;
+
+  @override
+  List<Object?> get props => [tab, items];
+}
+
+/// G1 "مواعيدي" tabs + G2 cancel.
+class AppointmentsCubit extends Cubit<AppointmentsState> {
+  AppointmentsCubit(
+    this._repo, {
+    AppointmentsTab tab = AppointmentsTab.upcoming,
+  }) : super(AppointmentsState(tab: tab)) {
+    selectTab(tab);
+  }
+
+  final AppointmentRepository _repo;
+
+  Future<void> selectTab(AppointmentsTab tab) async {
+    final items = await _repo.list(tab);
+    if (!isClosed) emit(AppointmentsState(tab: tab, items: items));
+  }
+
+  Future<void> cancel(int number) async {
+    await _repo.cancel(number);
+    await selectTab(state.tab);
+  }
+}
+
+===== features\appointments\view\appointments_screen.dart =====
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/router/app_routes.dart';
+import '../../../core/strings/app_strings.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_header.dart';
+import '../../../core/widgets/app_overlays.dart';
+import '../../../core/widgets/cards/appointment_card.dart';
+import '../../../data/models/appointment.dart';
+import '../../../data/repositories/appointment_repository.dart';
+import '../cubit/appointments_cubit.dart';
+
+/// G1 "مواعيدي" (tab root). "تواصل معنا" and tapping a card have no action
+/// in the demo; "إلغاء" opens G2.
+class AppointmentsScreen extends StatelessWidget {
+  const AppointmentsScreen({super.key, this.tab = AppointmentsTab.upcoming});
+
+  final AppointmentsTab tab;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (c) =>
+          AppointmentsCubit(c.read<AppointmentRepository>(), tab: tab),
+      child: const _AppointmentsView(),
+    );
+  }
+}
+
+class _AppointmentsView extends StatelessWidget {
+  const _AppointmentsView();
+
+  /// G2-CancelConfirm → G1-CancelToast.
+  Future<void> _confirmCancel(BuildContext context, Appointment a) async {
+    final cubit = context.read<AppointmentsCubit>();
+    final ok = await showAppDialog<bool>(
+      context,
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.s10,
+        children: [
+          Text(
+            AppointmentsStrings.confirmCancel,
+            textAlign: TextAlign.center,
+            style: AppText.h2,
+          ),
+          Text(
+            AppointmentsStrings.apptNumber(a.number),
+            textAlign: TextAlign.center,
+            style: AppText.bodySoft,
+          ),
+          AppButton(
+            AppointmentsStrings.cancelAppointment,
+            variant: AppButtonVariant.red,
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
+          AppButton(
+            AppointmentsStrings.back,
+            variant: AppButtonVariant.ghost,
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await cubit.cancel(a.number);
+    if (context.mounted) {
+      showAppToast(context, AppointmentsStrings.cancelledToast);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: BlocBuilder<AppointmentsCubit, AppointmentsState>(
+          builder: (context, s) => ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s16,
+              AppSpacing.s16,
+              AppSpacing.s16,
+              120,
+            ),
+            children: [
+              const AppHeader(
+                title: AppointmentsStrings.title,
+                showBack: false,
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              AppSegmented<AppointmentsTab>(
+                selected: s.tab,
+                // The tab lives in the URL (keyed route), so every link to
+                // G1 opens on its own tab ("القادمة" unless ?tab=…).
+                onChanged: (t) => context.go(
+                  t == AppointmentsTab.upcoming
+                      ? AppRoutes.appointments
+                      : '${AppRoutes.appointments}?tab=${t.name}',
+                ),
+                options: const [
+                  (AppointmentsTab.upcoming, AppointmentsStrings.upcoming),
+                  (AppointmentsTab.completed, AppointmentsStrings.completed),
+                  (AppointmentsTab.cancelled, AppointmentsStrings.cancelled),
+                ],
+              ),
+              for (final a in s.items) ...[
+                const SizedBox(height: AppSpacing.s12),
+                AppointmentCard(
+                  appointment: a,
+                  onCancel: a.status == AppointmentStatus.confirmed
+                      ? () => _confirmCancel(context, a)
+                      : null,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+===== features\appointments\view\appointment_details_screen.dart =====
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/strings/app_strings.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/utils/ar_date.dart';
+import '../../../core/utils/arabic_digits.dart';
+import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_header.dart';
+import '../../../core/widgets/app_surfaces.dart';
+import '../../../data/models/appointment.dart';
+import '../../../data/repositories/appointment_repository.dart';
+
+class AppointmentDetailsCubit extends Cubit<Appointment?> {
+  AppointmentDetailsCubit(AppointmentRepository repo, int number)
+    : super(null) {
+    repo.byNumber(number).then((a) {
+      if (!isClosed) emit(a);
+    });
+  }
+}
+
+/// G3 "تفاصيل الموعد" (G3-Confirmed / G3-YouCancelled), opened from
+/// notifications.
+class AppointmentDetailsScreen extends StatelessWidget {
+  const AppointmentDetailsScreen({super.key, required this.number});
+
+  final int number;
+
+  static String? _cancelNote(Appointment a) => switch (a.cancelledBy) {
+    CancelledBy.clinic => AppointmentsStrings.byClinic,
+    CancelledBy.you => AppointmentsStrings.byYou,
+    CancelledBy.accountDeletion => AppointmentsStrings.byDeletion,
+    null => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (c) =>
+          AppointmentDetailsCubit(c.read<AppointmentRepository>(), number),
+      child: Scaffold(
+        body: SafeArea(
+          child: BlocBuilder<AppointmentDetailsCubit, Appointment?>(
+            builder: (context, a) => ListView(
+              padding: const EdgeInsets.all(AppSpacing.s16),
+              children: [
+                const AppHeader(title: AppointmentsStrings.details),
+                if (a != null) ...[
+                  const SizedBox(height: AppSpacing.s16),
+                  AppCard(
+                    child: AppKeyValue([
+                      (AppointmentsStrings.number, '#${a.number.arDigits}'),
+                      (
+                        AppointmentsStrings.dateTime,
+                        ArDate.fullDateTime(a.dateTime),
+                      ),
+                      if (a.specialty != null)
+                        (AppointmentsStrings.specialty, a.specialty!),
+                      if (a.doctorName != null)
+                        (AppointmentsStrings.doctor, a.doctorName!),
+                      (AppointmentsStrings.clinic, a.clinicLabel),
+                      (
+                        AppointmentsStrings.status,
+                        a.status == AppointmentStatus.cancelled
+                            ? const AppTag(
+                                AppointmentsStrings.cancelledTag,
+                                tone: AppTagTone.emergency,
+                              )
+                            : const AppTag(
+                                AppointmentsStrings.confirmed,
+                                tone: AppTagTone.info,
+                              ),
+                      ),
+                      (
+                        AppointmentsStrings.patient,
+                        a.dependantName ?? a.patientName,
+                      ),
+                    ]),
+                  ),
+                  if (_cancelNote(a) case final note?) ...[
+                    const SizedBox(height: AppSpacing.s16),
+                    Text(note, style: AppText.caption.copyWith(fontSize: 13.5)),
+                  ],
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+===== core\widgets\cards\appointment_card.dart =====
+import 'package:flutter/material.dart';
+
+import '../../strings/app_strings.dart';
+
+import '../../../data/models/appointment.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_dimens.dart';
+import '../../theme/app_text.dart';
+import '../../utils/ar_date.dart';
+import '../app_button.dart';
+import '../app_controls.dart';
+
+/// Appointment card (`.up-appt`) as in G1 (upcoming / completed / cancelled).
+class AppointmentCard extends StatelessWidget {
+  const AppointmentCard({
+    super.key,
+    required this.appointment,
+    this.onCancel,
+    this.onContact,
+    this.onTap,
+  });
+
+  final Appointment appointment;
+  final VoidCallback? onCancel;
+  final VoidCallback? onContact;
+  final VoidCallback? onTap;
+
+  Appointment get a => appointment;
+
+  Color get _bar {
+    if (a.status == AppointmentStatus.cancelled || a.isEmergency) {
+      return AppColors.red;
+    }
+    return switch (a.status) {
+      AppointmentStatus.attended => AppColors.green,
+      AppointmentStatus.noShow => AppColors.controlLine,
+      _ => AppColors.blue,
+    };
+  }
+
+  /// Tag at the top end.
+  AppTag? get _topTag {
+    if (a.isEmergency) {
+      return const AppTag(
+        WidgetStrings.emergency,
+        tone: AppTagTone.emergency,
+        large: true,
+      );
+    }
+    return switch (a.status) {
+      AppointmentStatus.confirmed => const AppTag(
+        WidgetStrings.confirmed,
+        tone: AppTagTone.info,
+        large: true,
+      ),
+      AppointmentStatus.attended => const AppTag(
+        WidgetStrings.attended,
+        tone: AppTagTone.ok,
+        large: true,
+      ),
+      AppointmentStatus.noShow => const AppTag(
+        WidgetStrings.noShow,
+        large: true,
+      ),
+      AppointmentStatus.cancelled => const AppTag(
+        WidgetStrings.cancelled,
+        tone: AppTagTone.emergency,
+        large: true,
+      ),
+      _ => null,
+    };
+  }
+
+  /// Emergency status tag under the clinic.
+  AppTag? get _emergencyTag => switch (a.status) {
+    AppointmentStatus.goToClinic => const AppTag(
+      WidgetStrings.goToClinic,
+      tone: AppTagTone.emergency,
+      large: true,
+    ),
+    AppointmentStatus.arrived => const AppTag(
+      WidgetStrings.arrived,
+      tone: AppTagTone.ok,
+      large: true,
+    ),
+    AppointmentStatus.notArrived => const AppTag(
+      WidgetStrings.notArrived,
+      large: true,
+    ),
+    _ => null,
+  };
+
+  String? get _cancelledByText => switch (a.cancelledBy) {
+    CancelledBy.clinic => WidgetStrings.byClinic,
+    CancelledBy.you => WidgetStrings.byYou,
+    CancelledBy.accountDeletion => WidgetStrings.byDeletion,
+    null => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final label = WidgetStrings.apptLabel(a.isEmergency, a.number);
+    final whoStyle = AppText.body.copyWith(
+      fontSize: 13.5,
+      color: AppColors.inkSoft,
+    );
+    final upcoming = a.status == AppointmentStatus.confirmed;
+
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.s10,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(label, style: AppText.caption)),
+            ?_topTag,
+          ],
+        ),
+        Text(
+          ArDate.fullDateTime(a.dateTime),
+          style: AppText.h2.copyWith(fontWeight: FontWeight.w600),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.s2,
+          children: [
+            if (a.doctorName != null) Text(a.doctorName!, style: whoStyle),
+            Text(a.clinicLabel, style: whoStyle),
+            if (a.dependantName != null)
+              Text(
+                WidgetStrings.patient(a.dependantName!),
+                style: whoStyle.copyWith(
+                  color: AppColors.dependant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+          ],
+        ),
+        if (a.isEmergency && _emergencyTag != null) _emergencyTag!,
+        if (_cancelledByText != null)
+          Text(_cancelledByText!, style: AppText.caption),
+        if (a.cancelReason != null)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s12,
+              vertical: AppSpacing.s10,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.redSoft,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Text(
+              WidgetStrings.reason(a.cancelReason!),
+              style: AppText.body.copyWith(
+                fontSize: 13,
+                height: 1.65,
+                color: AppColors.redInk,
+              ),
+            ),
+          ),
+        // Emergency bookings have no actions in the demo.
+        if (!a.isEmergency)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.s2),
+            child: Row(
+              spacing: AppSpacing.s8,
+              children: [
+                if (upcoming)
+                  Expanded(
+                    child: AppButton(
+                      WidgetStrings.cancel,
+                      small: true,
+                      variant: AppButtonVariant.redOutline,
+                      onPressed: onCancel,
+                    ),
+                  ),
+                Expanded(
+                  child: AppButton(
+                    WidgetStrings.contactUs,
+                    small: true,
+                    variant: AppButtonVariant.ghost,
+                    onPressed: onContact,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+
+    final r = BorderRadius.circular(AppRadius.lg);
+    return Material(
+      color: AppColors.card,
+      borderRadius: r,
+      child: InkWell(
+        borderRadius: r,
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.s24,
+                AppSpacing.s16,
+                AppSpacing.s16,
+                AppSpacing.s16,
+              ),
+              child: body,
+            ),
+            PositionedDirectional(
+              start: 10,
+              top: 18,
+              bottom: 18,
+              child: Container(
+                width: 4,
+                decoration: BoxDecoration(
+                  color: _bar,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

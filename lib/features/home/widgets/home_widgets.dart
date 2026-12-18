@@ -109,7 +109,19 @@ class HomeBannerCard extends StatelessWidget {
           child: SizedBox(
             width: 315,
             height: AppSizes.bannerH,
-            child: ph
+            child: banner.imageUrl != null
+    ? ClipRRect(
+        borderRadius: r,
+        child: Image.network(
+          banner.imageUrl!,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => const Center(
+            child: AppIcon(AppIcons.tooth, size: 44,
+                color: AppColors.placeholder),
+          ),
+        ),
+      )
+    : ph
                 ? const Center(
                     child: AppIcon(
                       AppIcons.tooth,

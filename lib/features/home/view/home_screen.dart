@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:urclinic_patient_app/data/models/appointment.dart';
+import 'package:urclinic_patient_app/data/repositories/appointment_repository.dart';
+import 'package:urclinic_patient_app/data/repositories/home_repository.dart';
+import 'package:urclinic_patient_app/data/repositories/most_searched_repository.dart';
+import 'package:urclinic_patient_app/features/appointments/cubit/appointments_cubit.dart';
+import 'package:urclinic_patient_app/features/home/cubit/most_searched_cubit.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/locale/app_locale_cubit.dart';
@@ -25,8 +31,19 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (c) => HomeCubit(c.read<ClinicRepository>()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (c) =>
+              HomeCubit(c.read<ClinicRepository>(), c.read<HomeRepository>()),
+        ),
+        BlocProvider(
+          create: (c) => AppointmentsCubit(c.read<AppointmentRepository>()),
+        ),
+        BlocProvider(
+  create: (c) => MostSearchedCubit(c.read<MostSearchedRepository>()),
+),
+      ],
       child: const _HomeView(),
     );
   }
@@ -46,92 +63,117 @@ class _HomeView extends StatelessWidget {
         builder: (context, state) {
           final text = context.read<AppLocaleCubit>().text;
           final feed = state.feed;
+          final mostSearched = context.watch<MostSearchedCubit>().state;
           if (feed == null) return const SizedBox.shrink();
           return Stack(
             children: [
-              ListView(
-                padding: EdgeInsets.only(
-                  top: MediaQuery.paddingOf(context).top + AppSpacing.s24,
-                  bottom: bottomInset + 84,
-                ),
-                children: [
-                  _padded(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.s16,
-                      children: [
-                        _greeting(
-                          context,
-                          feed.greeting,
-                          feed.firstName,
-                          feed.hasUnreadNotifications,
-                        ),
-                        AppSearchBox(
-                          placeholder: text('home.searchHint'),
-                          onTap: () => context.push(AppRoutes.search),
-                        ),
-                        if (feed.nextAppointment != null)
-                          NextAppointmentCard(
-                            appointment: feed.nextAppointment!,
-                            onTap: () => context.go(AppRoutes.appointments),
+              RefreshIndicator(
+                onRefresh: () => Future.wait([
+                  context.read<HomeCubit>().load(),
+                  context.read<AppointmentsCubit>().selectTab(
+                    AppointmentsTab.upcoming,
+                  ),
+                  context.read<MostSearchedCubit>().load(),
+                ]),
+                edgeOffset: MediaQuery.paddingOf(context).top,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.only(
+                    top: MediaQuery.paddingOf(context).top + AppSpacing.s24,
+                    bottom: bottomInset + 84,
+                  ),
+                  children: [
+                    _padded(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: AppSpacing.s16,
+                        children: [
+                          _greeting(
+                            context,
+                            feed.greeting,
+                            feed.firstName,
+                            feed.hasUnreadNotifications,
                           ),
-                      ],
+                          AppSearchBox(
+                            placeholder: text('home.searchHint'),
+                            onTap: () => context.push(AppRoutes.search),
+                          ),
+                          if (context
+                                  .watch<AppointmentsCubit>()
+                                  .state
+                                  .items
+                                  .firstOrNull
+                              case final next?)
+                            NextAppointmentCard(
+                              appointment: next,
+                              onTap: () => context.go(AppRoutes.appointments),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.s24),
-                  _Banners(
-                    banners: feed.banners,
-                    onTap: (b) => _openClinic(context, b.clinicId),
-                  ),
-                  const SizedBox(height: AppSpacing.s24),
-                  _padded(
-                    AppSectionHeader(
-                      text('home.offers'),
-                      action: text('home.seeAll'),
-                      onAction: () => context.push(AppRoutes.offers),
+                    _Banners(
+                      banners: feed.banners,
+                      onTap: (b) => _openClinic(context, b.clinicId),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.s10),
-                  _hScroll(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.s6,
-                    ),
-                    children: [
-                      for (final o in feed.offers)
-                        OfferCoupon(
-                          offer: o,
-                          onTap: () => _openClinic(context, o.clinicId),
+                    const SizedBox(height: AppSpacing.s10),
+
+                    if (feed.offers.isNotEmpty) ...[
+                      _padded(
+                        AppSectionHeader(
+                          text('home.offers'),
+                          action: text('home.seeAll'),
+                          onAction: () => context.push(AppRoutes.offers),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.s24),
-                  _padded(Text(text('home.mostSearched'), style: AppText.h2)),
-                  const SizedBox(height: AppSpacing.s10),
-                  _hScroll(
-                    stretch: false,
-                    children: [
-                      for (final c in feed.mostSearched)
-                        MostSearchedItem(
-                          clinic: c,
-                          onTap: () => _openClinic(context, c.id),
+                      ),
+                      const SizedBox(height: AppSpacing.s10),
+
+                      _hScroll(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.s6,
                         ),
+                        children: [
+                          for (final o in feed.offers)
+                            OfferCoupon(
+                              offer: o,
+                              onTap: () => _openClinic(context, o.clinicId),
+                            ),
+                        ],
+                      ),
                     ],
-                  ),
-                  const SizedBox(height: AppSpacing.s24),
-                  _padded(_clinicsHeader(context, state)),
-                  const SizedBox(height: AppSpacing.s10),
-                  _padded(
-                    AppList(
+                    const SizedBox(height: AppSpacing.s10),
+                                      if (mostSearched.isNotEmpty) ...[
+                    _padded(
+                      Text(text('home.mostSearched'), style: AppText.h2),
+                    ),
+                    const SizedBox(height: AppSpacing.s10),
+                    _hScroll(
+                      stretch: false,
                       children: [
-                        for (final c in state.clinics)
-                          ClinicTile(
+                        for (final c in mostSearched)
+                          MostSearchedItem(
                             clinic: c,
                             onTap: () => _openClinic(context, c.id),
                           ),
                       ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.s24),
+                  ],
+                    const SizedBox(height: AppSpacing.s24),
+                    _padded(_clinicsHeader(context, state)),
+                    const SizedBox(height: AppSpacing.s10),
+                    _padded(
+                      AppList(
+                        children: [
+                          for (final c in state.clinics)
+                            ClinicTile(
+                              clinic: c,
+                              onTap: () => _openClinic(context, c.id),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
               PositionedDirectional(
                 end: AppSpacing.s16,
@@ -311,6 +353,7 @@ class _BannersState extends State<_Banners> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.banners.isEmpty) return const SizedBox.shrink();
     return Column(
       spacing: AppSpacing.s10,
       children: [

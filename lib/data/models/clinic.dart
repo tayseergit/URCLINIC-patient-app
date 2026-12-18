@@ -31,7 +31,7 @@ class Clinic extends Equatable {
     this.branch,
     this.area,
     this.offerLine,
-    this.hasEmergency = false,
+    this.emergency = false,
     this.acceptsInsurance = false,
     this.photoCount = 0,
     this.address,
@@ -55,7 +55,7 @@ class Clinic extends Equatable {
 
   /// Orange line under the clinic in lists, e.g. "خصم ٢٠٪ على تنظيف الأسنان".
   final String? offerLine;
-  final bool hasEmergency;
+  final bool emergency;
   final bool acceptsInsurance;
   final int photoCount;
   final String? address;

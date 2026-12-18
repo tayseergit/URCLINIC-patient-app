@@ -1,9 +1,11 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:urclinic_patient_app/data/repositories/api_appointment_repository.dart';
+import 'package:urclinic_patient_app/data/repositories/home_repository.dart';
+import 'package:urclinic_patient_app/data/repositories/most_searched_repository.dart';
 
 import 'core/locale/app_locale_cubit.dart';
 import 'core/router/app_router.dart';
@@ -31,24 +33,20 @@ class UrclinicPatientApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
-      providers: [
-        // API authentication
-        RepositoryProvider<TokenStorage>(
-          create: (_) => TokenStorage(),
-        ),
-        RepositoryProvider<LocaleStorage>(
-          create: (_) => LocaleStorage(),
-        ),
+           providers: [
+        RepositoryProvider<TokenStorage>(create: (_) => TokenStorage()),
+        RepositoryProvider<LocaleStorage>(create: (_) => LocaleStorage()),
         RepositoryProvider<ApiClient>(
           create: (context) => ApiClient(
             context.read<TokenStorage>(),
             context.read<LocaleStorage>(),
           ),
         ),
+
+        // تعتمد على ApiClient، لذلك تأتي بعده
         RepositoryProvider<AuthRemoteDataSource>(
-          create: (context) => AuthRemoteDataSource(
-            context.read<ApiClient>().dio,
-          ),
+          create: (context) =>
+              AuthRemoteDataSource(context.read<ApiClient>().dio),
         ),
         RepositoryProvider<AuthRepository>(
           create: (context) => AuthRepositoryImpl(
@@ -56,13 +54,21 @@ class UrclinicPatientApp extends StatelessWidget {
             context.read<TokenStorage>(),
           ),
         ),
-
-        // Other repositories
-        RepositoryProvider<ClinicRepository>(
-          create: (_) => MockClinicRepository(),
+        RepositoryProvider<HomeRepository>(
+          create: (context) => HomeRepository(context.read<ApiClient>().dio),
+        ),
+        RepositoryProvider<MostSearchedRepository>(
+          create: (context) =>
+              MostSearchedRepository(context.read<ApiClient>().dio),
         ),
         RepositoryProvider<AppointmentRepository>(
-          create: (_) => MockAppointmentRepository(),
+          create: (context) =>
+              ApiAppointmentRepository(context.read<ApiClient>().dio),
+        ),
+
+        // Other repositories (mock)
+        RepositoryProvider<ClinicRepository>(
+          create: (_) => MockClinicRepository(),
         ),
         RepositoryProvider<NotificationRepository>(
           create: (_) => MockNotificationRepository(),
@@ -70,15 +76,12 @@ class UrclinicPatientApp extends StatelessWidget {
         RepositoryProvider<ProfileRepository>(
           create: (_) => MockProfileRepository(),
         ),
-      ],
-      child: MultiBlocProvider(
+      ],  child: MultiBlocProvider(
         providers: [
           BlocProvider<AppLocaleCubit>.value(value: localeCubit),
           BlocProvider<AuthSessionCubit>(
             create: (context) {
-              final session = AuthSessionCubit(
-                context.read<AuthRepository>(),
-              );
+              final session = AuthSessionCubit(context.read<AuthRepository>());
               context.read<ApiClient>().onSessionExpired = session.expire;
               unawaited(session.restoreSession());
               return session;

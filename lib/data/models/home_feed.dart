@@ -5,20 +5,24 @@ import 'clinic.dart';
 import 'offer.dart';
 
 class HomeBanner extends Equatable {
-  const HomeBanner({
-    required this.clinicId,
-    required this.clinicLabel,
-    this.text,
-  });
+const HomeBanner({
+  required this.clinicId,
+  required this.clinicLabel,
+  this.text,
+  this.imageUrl,
+});
+
+final String? imageUrl;
+
+@override
+List<Object?> get props => [clinicId, text, imageUrl];
 
   final String clinicId;
   final String clinicLabel;
 
   /// Null = image placeholder banner.
   final String? text;
-
-  @override
-  List<Object?> get props => [clinicId, text];
+ 
 }
 
 class HomeFeed extends Equatable {
@@ -43,6 +47,22 @@ class HomeFeed extends Equatable {
   final List<Clinic> mostSearched;
   final List<Clinic> clinics;
 
+    HomeFeed withRemote({
+    required List<HomeBanner> banners,
+    required List<Offer> offers,
+    required List<Clinic> clinics,
+    
+  }) => HomeFeed(
+    greeting: greeting,
+    firstName: firstName,
+    hasUnreadNotifications: hasUnreadNotifications,
+    nextAppointment: nextAppointment,
+    banners: banners,
+    offers: offers,
+    mostSearched: mostSearched,
+    clinics: clinics,
+    
+  );
   @override
   List<Object?> get props => [
     greeting,
@@ -53,7 +73,6 @@ class HomeFeed extends Equatable {
     clinics,
   ];
 }
-
 enum SearchResultType { doctor, clinic, specialty, service }
 
 class SearchResult extends Equatable {

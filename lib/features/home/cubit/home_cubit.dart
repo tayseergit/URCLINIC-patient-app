@@ -1,5 +1,8 @@
+import 'dart:developer' as developer;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:urclinic_patient_app/data/repositories/home_repository.dart';
 
 import '../../../data/models/clinic.dart';
 import '../../../data/models/home_feed.dart';
@@ -27,7 +30,7 @@ class HomeFilter extends Equatable {
       (emergency ? 1 : 0) + (discounts ? 1 : 0) + (insurers.isEmpty ? 0 : 1);
 
   bool matches(Clinic c) =>
-      (!emergency || c.hasEmergency) &&
+      (!emergency || c.emergency) &&
       (!discounts || c.offerLine != null) &&
       (insurers.isEmpty || c.acceptsInsurance);
 
@@ -97,22 +100,58 @@ class HomeState extends Equatable {
 
 /// B1 home + B2 sort + B3 filter.
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit(this._clinics) : super(const HomeState()) {
+  HomeCubit(this._clinics, this._adverts) : super(const HomeState()) {
     load();
   }
 
   final ClinicRepository _clinics;
+  final HomeRepository _adverts;
 
   Future<void> load() async {
-    emit(
-      state.copyWith(
-        feed: await _clinics.homeFeed(),
-        insuranceCompanies: await _clinics.insuranceCompanies(),
-      ),
-    );
+    final feed = await _clinics.homeFeed();
+    final insurers = await _clinics.insuranceCompanies();
+    if (isClosed) return;
+
+    if (state.feed == null) {
+      emit(
+        state.copyWith(
+          feed: feed.withRemote(
+            banners: const [],
+            offers: const [],
+            clinics: const [],
+          ),
+          insuranceCompanies: insurers,
+        ),
+      );
+    }
+
+    try {
+      final data = await _adverts.fetchHome();
+      if (isClosed) return;
+      final banners = [
+        for (final a in data.adverts)
+          if (a.type == 'banner')
+            HomeBanner(
+              clinicId: '${a.branchId}',
+              clinicLabel: '',
+              imageUrl: a.imageUrl,
+            ),
+      ];
+      emit(
+        state.copyWith(
+          feed: state.feed!.withRemote(
+            banners: banners,
+            offers: data.offers,
+            clinics: data.clinics,
+          ),
+        ),
+      );
+    } catch (e, s) {
+      // Not addError(): in debug Bloc rethrows it as an uncaught error.
+      developer.log('Home load failed', error: e, stackTrace: s);
+    }
   }
 
-  /// Results count for a draft filter ("عرض النتائج (n)").
   int countFor(HomeFilter f) =>
       state.feed?.clinics.where(f.matches).length ?? 0;
 

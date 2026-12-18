@@ -25,6 +25,7 @@ class AppointmentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      key: ValueKey(tab),
       create: (c) =>
           AppointmentsCubit(c.read<AppointmentRepository>(), tab: tab),
       child: const _AppointmentsView(),
@@ -69,11 +70,10 @@ class _AppointmentsView extends StatelessWidget {
       ),
     );
     if (ok != true) return;
-    await cubit.cancel(a.number);
-    if (context.mounted) {
+    final done = await cubit.cancel(a.number);
+    if (done && context.mounted) {
       showAppToast(context, AppointmentsStrings.cancelledToast);
-    }
-  }
+    }  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +109,22 @@ class _AppointmentsView extends StatelessWidget {
                   (AppointmentsTab.cancelled, AppointmentsStrings.cancelled),
                 ],
               ),
+              if (s.status == AppointmentsStatus.loading)
+  const Padding(
+    padding: EdgeInsets.only(top: AppSpacing.s24),
+    child: Center(child: CircularProgressIndicator()),
+  ),
+if (s.status == AppointmentsStatus.failure)
+  Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.s24),
+    child: Center(
+      child: AppButton(
+        'إعادة المحاولة',
+        onPressed: () =>
+            context.read<AppointmentsCubit>().selectTab(s.tab),
+      ),
+    ),
+  ),
               for (final a in s.items) ...[
                 const SizedBox(height: AppSpacing.s12),
                 AppointmentCard(
