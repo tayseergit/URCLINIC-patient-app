@@ -51,7 +51,7 @@ lib/
 - `flutter analyze` بدون أخطاء ولا تحذيرات قبل كل commit.
 
 ## مخالفات معروفة (للإصلاح لاحقاً عند لمس الملف)
-- **منطق داخل view:** `notifications_screen` (`_load`, `markAllRead`)، `booking_summary_screen` و`emergency_screens` (`AppointmentRepository.book`)، `search_screen` (`searchFilterOptions`)، `settings_screens` (`ProfileRepository`).
+- **منطق داخل view:** `booking_summary_screen` و`emergency_screens` (`AppointmentRepository.book`)، `search_screen` (`searchFilterOptions`)، `settings_screens` (`ProfileRepository`).
 - **ودجات داخل `view/`:** `booking_screen` (6)، `settings_screens` (5)، `map_screen` (5)، `search_screen` (4)، `signup_screen` (`_Group`, `_NameField`)، وغيرها.
-- **مجلدات ناقصة:** `widgets/` في appointments, booking, map, notifications, patients, profile. و`cubit/` في map وsettings.
-- ✅ تم: auth وhome.
+- **مجلدات ناقصة:** `widgets/` في appointments, booking, map, patients, profile. و`cubit/` في map وsettings.
+- ✅ تم: auth وhome وnotifications (مربوطة بالـ API).

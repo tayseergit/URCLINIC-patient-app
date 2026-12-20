@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_filters.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
@@ -11,6 +12,7 @@ import '../../../core/widgets/cards/offer_coupon.dart';
 import '../../../data/repositories/clinic_repository.dart';
 import '../cubit/offers_cubit.dart';
 import '../widgets/offers_filter_sheet.dart';
+import '../widgets/offers_skeleton.dart';
 import '../../../core/l10n/l10n.dart';
 import '../widgets/offers_sort_label.dart';
 
@@ -46,6 +48,19 @@ class _OffersView extends StatelessWidget {
         child: BlocBuilder<OffersCubit, OffersState>(
           builder: (context, state) {
             final offers = state.offers;
+            if (state.status != OffersStatus.ready) {
+              return ListView(
+                padding: const EdgeInsets.all(AppSpacing.s16),
+                children: [
+                  AppHeader(title: context.l10n.offersTitle),
+                  const SizedBox(height: AppSpacing.s16),
+                  if (state.status == OffersStatus.loading)
+                    const OffersSkeleton()
+                  else
+                    AppErrorView(offline: state.offline, onRetry: cubit.load),
+                ],
+              );
+            }
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.s16),
               children: [

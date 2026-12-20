@@ -179,14 +179,6 @@ abstract final class MockData {
     clinic6,
   ];
 
-  /// B3 filter "يقبل التأمين" companies.
-  static const insuranceCompanies = [
-    'شركة تأمين تجريبية ١',
-    'شركة تأمين تجريبية ٢',
-    'شركة تأمين تجريبية ٣',
-    'شركة تأمين تجريبية ٤',
-  ];
-
   /// B5 offers filter "التخصصات".
   static const offerSpecialties = [
     'تقويم الأسنان',
@@ -461,83 +453,88 @@ abstract final class MockData {
   ];
 
   // -------------------------------------------------------- notifications
-  static const notifications = [
+  static final notifications = [
     AppNotification(
-      id: 'n1',
+      id: 1,
       type: NotificationType.clinicCancelled,
       title: 'تم إلغاء الموعد',
       body:
           'موعدك رقم ١٢٤٠ يوم الاثنين ٧ ديسمبر الساعة ٩:٤٥ صباحاً في عيادة '
           'تجريبية ١ – فرع السالمية تم إلغاؤه. السبب: الطبيب ما راح يكون موجود '
           'بهاليوم، تقدر تحجز يوم ثاني.',
-      ago: 'قبل ٣ دقائق',
+      createdAt: _ago(minutes: 3),
       appointmentNumber: 1240,
     ),
     AppNotification(
-      id: 'n2',
+      id: 2,
       type: NotificationType.bookingConfirmed,
       title: 'تم تأكيد حجزك',
       body:
           'موعدك رقم ١٢٤٨ يوم الأحد ٦ ديسمبر الساعة ٥:٣٠ مساءً في عيادة '
           'تجريبية ١ – فرع السالمية',
-      ago: 'قبل ساعتين',
+      createdAt: _ago(hours: 2),
       appointmentNumber: 1248,
       deepLink: '/appointment?number=1248',
     ),
     AppNotification(
-      id: 'n3',
+      id: 3,
       type: NotificationType.reminder2h,
       title: 'موعدك بعد ساعتين',
       body:
           'مرحبا مريم، موعدك اليوم الخميس ٣ ديسمبر الساعة ٧:١٠ مساءً مع د. '
           'طبيب تجريبي ١ في عيادة تجريبية ١ – فرع السالمية.',
-      ago: 'قبل يوم',
+      createdAt: _ago(days: 1),
       read: true,
       appointmentNumber: 1170,
       deepLink: '/appointment?number=1248',
     ),
     AppNotification(
-      id: 'n4',
+      id: 4,
       type: NotificationType.reminder24h,
       title: 'تذكير بموعدك',
       body:
           'مرحبا مريم، موعدك غداً الخميس ٣ ديسمبر الساعة ٧:١٠ مساءً مع د. '
           'طبيب تجريبي ١ في عيادة تجريبية ١ – فرع السالمية.',
-      ago: 'قبل يومين',
+      createdAt: _ago(days: 2),
       read: true,
       appointmentNumber: 1170,
       deepLink: '/appointment?number=1248',
     ),
     AppNotification(
-      id: 'n5',
+      id: 5,
       type: NotificationType.admin,
       title: 'عنوان تجريبي من الإدارة',
       body: 'نص تجريبي تكتبه الإدارة للعروض والأخبار.',
-      ago: 'قبل ٣ أيام',
+      createdAt: _ago(days: 3),
       read: true,
       deepLink: '/home',
     ),
     AppNotification(
-      id: 'n6',
+      id: 6,
       type: NotificationType.cancelled,
       title: 'تم إلغاء الموعد',
       body: 'موعدك رقم ١٢١٥ يوم الأربعاء ٢ ديسمبر الساعة ٤:٣٠ مساءً تم إلغاؤه.',
-      ago: 'قبل ٤ أيام',
+      createdAt: _ago(days: 4),
       read: true,
       appointmentNumber: 1215,
       deepLink: '/appointment?number=1215',
     ),
     AppNotification(
-      id: 'n7',
+      id: 7,
       type: NotificationType.cancelled,
       title: 'تم إلغاء الموعد',
       body: 'موعدك رقم ١١٩٨ يوم الخميس ١٥ أكتوبر الساعة ٦:٠٠ مساءً تم إلغاؤه.',
-      ago: 'قبل ٥٠ يوم',
+      createdAt: _ago(days: 50),
       read: true,
       appointmentNumber: 1198,
       deepLink: '/account/pending-deletion',
     ),
   ];
+
+  static DateTime _ago({int days = 0, int hours = 0, int minutes = 0}) =>
+      DateTime.now().subtract(
+        Duration(days: days, hours: hours, minutes: minutes),
+      );
 
   // ---------------------------------------------------------------- home
   static final homeFeed = HomeFeed(

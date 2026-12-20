@@ -4,6 +4,7 @@ import 'package:urclinic_patient_app/data/models/home_feed.dart';
 import 'package:urclinic_patient_app/data/repositories/appointment_repository.dart';
 import 'package:urclinic_patient_app/data/repositories/clinic_repository.dart';
 import 'package:urclinic_patient_app/data/repositories/notification_repository.dart';
+import 'package:urclinic_patient_app/features/notifications/cubit/notifications_cubit.dart';
 import 'package:urclinic_patient_app/features/appointments/cubit/appointments_cubit.dart';
 import 'package:urclinic_patient_app/features/search/cubit/search_cubit.dart';
 
@@ -82,17 +83,30 @@ void main() {
       expect(c.state.items.first.cancelledBy, CancelledBy.you);
     });
 
-    test('G4: 2 unread, "اقرأ الكل", demo links', () async {
+    test('G4: 2 unread, mark seen, "اقرأ الكل", demo links', () async {
       final repo = MockNotificationRepository();
-      final items = await repo.list();
+      final items = (await repo.list()).items;
       expect(items.length, 7);
       expect(items.where((n) => !n.read).length, 2);
       expect(items.first.deepLink, isNull);
       expect(items[1].deepLink, '/appointment?number=1248');
       expect(items[4].deepLink, '/home');
       expect(items[5].deepLink, '/appointment?number=1215');
-      await repo.markAllRead();
-      expect((await repo.list()).every((n) => n.read), isTrue);
+      await repo.markSeen(items.first.id);
+      expect((await repo.list()).items.where((n) => !n.read).length, 1);
+      await repo.markAllSeen([items[1].id]);
+      expect((await repo.list()).items.every((n) => n.read), isTrue);
+    });
+
+    test('G4 cubit: loads, marks seen and all read', () async {
+      final c = NotificationsCubit(MockNotificationRepository());
+      await settle();
+      expect(c.state.status, NotificationsStatus.ready);
+      expect(c.state.hasUnread, isTrue);
+      await c.markSeen(1);
+      expect(c.state.items.first.read, isTrue);
+      await c.markAllRead();
+      expect(c.state.hasUnread, isFalse);
     });
   });
 }

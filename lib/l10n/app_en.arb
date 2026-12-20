@@ -92,11 +92,9 @@
   "homeSortBy": "Sort by",
   "homeSortAz": "A to Z",
   "homeNotificationsNew": "Notifications, new items",
-  "homeInsuranceHint": "Choose an insurance company",
   "homeNextAppointment": "Your next appointment",
   "homeClinics": "Clinics",
   "homeEmergencyHint": "Clinics with emergency service only",
-  "homeSortNearest": "Nearest clinics",
   "homeSortZa": "Z to A",
   "commonSearchHint": "Search for a doctor, clinic, or service",
   "homeHello": "Hello, {name}",
@@ -121,7 +119,6 @@
   "commonEmergency": "24/7 emergency",
   "commonInsurance": "Accepts insurance",
   "homeSeeAll": "See all",
-  "homeAll": "All",
   "commonFilter": "Filter",
   "homeAd": "Ad",
   "homeClear": "Clear",
@@ -437,10 +434,28 @@
   "bookingNoTimesDay": "No times on this day",
   "bookingNoTimesPeriod": "No times in this period",
   "bookingDoctorOnLeave": "The doctor is on leave until {date}",
-  "@bookingDoctorOnLeave": {"placeholders": {"date": {"type": "String"}}},
+  "@bookingDoctorOnLeave": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "errorsSlotTaken": "This time was just booked, pick another time",
   "errorsEmergencyUnavailable": "Emergency is not available right now",
   "emergencyAlreadyRequested": "You already have an open emergency request",
   "reportTooLarge": "The file is larger than 10 MB",
-  "reportUnsupported": "This format is not supported, choose a PDF, JPG or PNG"
+  "reportUnsupported": "This format is not supported, choose a PDF, JPG or PNG",
+  "notificationsEmpty": "No notifications",
+  "notificationsTitleBooking": "Your booking is confirmed",
+  "notificationsTitleCancelled": "Appointment cancelled",
+  "notificationsTitleReminder2h": "Your appointment is in 2 hours",
+  "notificationsTitleReminder24h": "Appointment reminder",
+  "notificationsAgoNow": "Just now",
+  "notificationsAgoMinutes": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "notificationsAgoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "notificationsAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "notificationsBodyBooking": "Your appointment no. {number} on {date} at {time}",
+  "notificationsBodyCancelled": "Your appointment no. {number} on {date} at {time} was cancelled",
+  "notificationsBodyReminder": "Your appointment on {date} at {time}"
 }

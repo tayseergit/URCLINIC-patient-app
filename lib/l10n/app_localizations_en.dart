@@ -254,9 +254,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNotificationsNew => 'Notifications, new items';
 
   @override
-  String get homeInsuranceHint => 'Choose an insurance company';
-
-  @override
   String get homeNextAppointment => 'Your next appointment';
 
   @override
@@ -264,9 +261,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeEmergencyHint => 'Clinics with emergency service only';
-
-  @override
-  String get homeSortNearest => 'Nearest clinics';
 
   @override
   String get homeSortZa => 'Z to A';
@@ -301,9 +295,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSeeAll => 'See all';
-
-  @override
-  String get homeAll => 'All';
 
   @override
   String get commonFilter => 'Filter';
@@ -943,4 +934,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportUnsupported =>
       'This format is not supported, choose a PDF, JPG or PNG';
+
+  @override
+  String get notificationsEmpty => 'No notifications';
+
+  @override
+  String get notificationsTitleBooking => 'Your booking is confirmed';
+
+  @override
+  String get notificationsTitleCancelled => 'Appointment cancelled';
+
+  @override
+  String get notificationsTitleReminder2h => 'Your appointment is in 2 hours';
+
+  @override
+  String get notificationsTitleReminder24h => 'Appointment reminder';
+
+  @override
+  String get notificationsAgoNow => 'Just now';
+
+  @override
+  String notificationsAgoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsAgoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsAgoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsBodyBooking(String number, String date, String time) {
+    return 'Your appointment no. $number on $date at $time';
+  }
+
+  @override
+  String notificationsBodyCancelled(String number, String date, String time) {
+    return 'Your appointment no. $number on $date at $time was cancelled';
+  }
+
+  @override
+  String notificationsBodyReminder(String date, String time) {
+    return 'Your appointment on $date at $time';
+  }
 }

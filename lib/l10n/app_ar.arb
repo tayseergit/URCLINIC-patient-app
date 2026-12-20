@@ -92,11 +92,9 @@
   "homeSortBy": "ترتيب حسب",
   "homeSortAz": "من أ إلى ي",
   "homeNotificationsNew": "الإشعارات، يوجد جديد",
-  "homeInsuranceHint": "اختار شركة التأمين",
   "homeNextAppointment": "موعدك الجاي",
   "homeClinics": "العيادات",
   "homeEmergencyHint": "العيادات اللي فيها طوارئ بس",
-  "homeSortNearest": "أقرب العيادات",
   "homeSortZa": "من ي إلى أ",
   "commonSearchHint": "ابحث عن طبيب، عيادة، أو خدمة",
   "homeHello": "أهلاً، {name}",
@@ -121,7 +119,6 @@
   "commonEmergency": "طوارئ ٢٤/٧",
   "commonInsurance": "يقبل التأمين",
   "homeSeeAll": "عرض الكل",
-  "homeAll": "الكل",
   "commonFilter": "فلتر",
   "homeAd": "إعلان",
   "homeClear": "مسح",
@@ -437,10 +434,85 @@
   "bookingNoTimesDay": "ما في أوقات بهاليوم",
   "bookingNoTimesPeriod": "ما في أوقات بهالفترة",
   "bookingDoctorOnLeave": "الطبيب في إجازة لين {date}",
-  "@bookingDoctorOnLeave": {"placeholders": {"date": {"type": "String"}}},
+  "@bookingDoctorOnLeave": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "errorsSlotTaken": "هالوقت انحجز، اختر وقت ثاني",
   "errorsEmergencyUnavailable": "الطوارئ غير متاحة الحين",
   "emergencyAlreadyRequested": "عندك طلب طوارئ قائم",
   "reportTooLarge": "حجم الملف أكبر من ١٠ ميجابايت",
-  "reportUnsupported": "الصيغة غير مدعومة، اختر PDF أو JPG أو PNG"
+  "reportUnsupported": "الصيغة غير مدعومة، اختر PDF أو JPG أو PNG",
+  "notificationsEmpty": "ما في إشعارات",
+  "notificationsTitleBooking": "تم تأكيد حجزك",
+  "notificationsTitleCancelled": "تم إلغاء الموعد",
+  "notificationsTitleReminder2h": "موعدك بعد ساعتين",
+  "notificationsTitleReminder24h": "تذكير بموعدك",
+  "notificationsAgoNow": "الحين",
+  "notificationsAgoMinutes": "{count, plural, =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}",
+  "@notificationsAgoMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsAgoHours": "{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}",
+  "@notificationsAgoHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsAgoDays": "{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} other{قبل {count} يوم}}",
+  "@notificationsAgoDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsBodyBooking": "موعدك رقم {number} يوم {date} الساعة {time}",
+  "@notificationsBodyBooking": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsBodyCancelled": "موعدك رقم {number} يوم {date} الساعة {time} تم إلغاؤه",
+  "@notificationsBodyCancelled": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsBodyReminder": "موعدك يوم {date} الساعة {time}",
+  "@notificationsBodyReminder": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

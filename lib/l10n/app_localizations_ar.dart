@@ -249,9 +249,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeNotificationsNew => 'الإشعارات، يوجد جديد';
 
   @override
-  String get homeInsuranceHint => 'اختار شركة التأمين';
-
-  @override
   String get homeNextAppointment => 'موعدك الجاي';
 
   @override
@@ -259,9 +256,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeEmergencyHint => 'العيادات اللي فيها طوارئ بس';
-
-  @override
-  String get homeSortNearest => 'أقرب العيادات';
 
   @override
   String get homeSortZa => 'من ي إلى أ';
@@ -296,9 +290,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeSeeAll => 'عرض الكل';
-
-  @override
-  String get homeAll => 'الكل';
 
   @override
   String get commonFilter => 'فلتر';
@@ -930,4 +921,76 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportUnsupported => 'الصيغة غير مدعومة، اختر PDF أو JPG أو PNG';
+
+  @override
+  String get notificationsEmpty => 'ما في إشعارات';
+
+  @override
+  String get notificationsTitleBooking => 'تم تأكيد حجزك';
+
+  @override
+  String get notificationsTitleCancelled => 'تم إلغاء الموعد';
+
+  @override
+  String get notificationsTitleReminder2h => 'موعدك بعد ساعتين';
+
+  @override
+  String get notificationsTitleReminder24h => 'تذكير بموعدك';
+
+  @override
+  String get notificationsAgoNow => 'الحين';
+
+  @override
+  String notificationsAgoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsAgoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsAgoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم',
+      few: 'قبل $count أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsBodyBooking(String number, String date, String time) {
+    return 'موعدك رقم $number يوم $date الساعة $time';
+  }
+
+  @override
+  String notificationsBodyCancelled(String number, String date, String time) {
+    return 'موعدك رقم $number يوم $date الساعة $time تم إلغاؤه';
+  }
+
+  @override
+  String notificationsBodyReminder(String date, String time) {
+    return 'موعدك يوم $date الساعة $time';
+  }
 }

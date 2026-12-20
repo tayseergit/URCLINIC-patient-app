@@ -44,7 +44,7 @@ abstract final class BranchMapper {
       result.add(
         Offer(
           id: '${o['id']}',
-          percent: o['discount'] as int,
+          percent: (o['discount'] as num).toDouble(),
           title: title.isNotEmpty
               ? title
               : (lang == 'ar' ? 'عرض خاص' : 'Special offer'),
@@ -65,8 +65,8 @@ abstract final class BranchMapper {
     final o = offers.first;
     final title = o.title;
     return lang == 'ar'
-        ? 'خصم ${o.percent}٪${title.isEmpty ? '' : ' على $title'}'
-        : '${o.percent}% off${title.isEmpty ? '' : ' on $title'}';
+        ? 'خصم ${o.percentLabel}٪${title.isEmpty ? '' : ' على $title'}'
+        : '${o.percentLabel}% off${title.isEmpty ? '' : ' on $title'}';
   }
 
   /// The clinic with everything the list and the clinic page need.

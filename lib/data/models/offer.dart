@@ -13,7 +13,11 @@ class Offer extends Equatable {
   });
 
   final String id;
-  final int percent;
+  final double percent;
+
+  /// "10" or "12.5": no trailing ".0" on a whole percent.
+  String get percentLabel =>
+      percent == percent.roundToDouble() ? '${percent.round()}' : '$percent';
 
   /// "تنظيف الأسنان"
   final String title;

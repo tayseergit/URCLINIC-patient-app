@@ -5,6 +5,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text.dart';
 import '../../utils/ar_date.dart';
+import '../../utils/arabic_digits.dart';
 import '../../l10n/l10n.dart';
 
 /// How the date line under an offer is written in the demo.
@@ -149,7 +150,11 @@ class OfferCoupon extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              context.l10n.widgetPercent(context.digits(offer.percent)),
+              context.l10n.widgetPercent(
+                context.isArabic
+                    ? offer.percentLabel.arDigits
+                    : offer.percentLabel,
+              ),
               style: AppText.title.copyWith(
                 fontSize: 20,
                 color: AppColors.orange,

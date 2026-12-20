@@ -14,43 +14,44 @@ import '../../../data/repositories/clinic_repository.dart';
 enum HomeStatus { loading, ready, failure }
 
 /// B2 sort options.
-enum HomeSort { az, za, nearest, discounts }
+enum HomeSort { az, za, discounts }
 
 /// B3 filter selection.
 class HomeFilter extends Equatable {
   const HomeFilter({
     this.emergency = false,
     this.discounts = false,
-    this.insurers = const {},
+    this.insurance = false,
   });
 
   final bool emergency;
   final bool discounts;
 
-  /// Selected insurance companies; any selection = "يقبل التأمين".
-  final Set<String> insurers;
+  /// "يقبل التأمين". The server sends no company names yet, so this only
+  /// tells whether the branch accepts insurance (see BACKEND_REQUESTS #3).
+  final bool insurance;
 
   /// Number shown in "فلتر (n)".
   int get activeCount =>
-      (emergency ? 1 : 0) + (discounts ? 1 : 0) + (insurers.isEmpty ? 0 : 1);
+      (emergency ? 1 : 0) + (discounts ? 1 : 0) + (insurance ? 1 : 0);
 
   bool matches(Clinic c) =>
       (!emergency || c.emergency) &&
       (!discounts || c.offerLine != null) &&
-      (insurers.isEmpty || c.acceptsInsurance);
+      (!insurance || c.acceptsInsurance);
 
   HomeFilter copyWith({
     bool? emergency,
     bool? discounts,
-    Set<String>? insurers,
+    bool? insurance,
   }) => HomeFilter(
     emergency: emergency ?? this.emergency,
     discounts: discounts ?? this.discounts,
-    insurers: insurers ?? this.insurers,
+    insurance: insurance ?? this.insurance,
   );
 
   @override
-  List<Object?> get props => [emergency, discounts, insurers];
+  List<Object?> get props => [emergency, discounts, insurance];
 }
 
 class HomeState extends Equatable {
@@ -58,7 +59,6 @@ class HomeState extends Equatable {
     this.feed,
     this.filter = const HomeFilter(),
     this.sort = HomeSort.az,
-    this.insuranceCompanies = const [],
     this.status = HomeStatus.loading,
     this.offline = false,
   });
@@ -70,8 +70,6 @@ class HomeState extends Equatable {
   /// unknown error). Only meaningful when [status] is [HomeStatus.failure].
   final bool offline;
 
-  /// Options of "يقبل التأمين" in the filter.
-  final List<String> insuranceCompanies;
   final HomeFilter filter;
   final HomeSort sort;
 
@@ -83,8 +81,6 @@ class HomeState extends Equatable {
         list.sort((a, b) => a.label.compareTo(b.label));
       case HomeSort.za:
         list.sort((a, b) => b.label.compareTo(a.label));
-      case HomeSort.nearest:
-        break; // Mock order is the distance order.
       case HomeSort.discounts:
         list.sort(
           (a, b) =>
@@ -98,14 +94,12 @@ class HomeState extends Equatable {
     HomeFeed? feed,
     HomeFilter? filter,
     HomeSort? sort,
-    List<String>? insuranceCompanies,
     HomeStatus? status,
     bool? offline,
   }) => HomeState(
     feed: feed ?? this.feed,
     filter: filter ?? this.filter,
     sort: sort ?? this.sort,
-    insuranceCompanies: insuranceCompanies ?? this.insuranceCompanies,
     status: status ?? this.status,
     offline: offline ?? this.offline,
   );
@@ -115,7 +109,6 @@ class HomeState extends Equatable {
     feed,
     filter,
     sort,
-    insuranceCompanies,
     status,
     offline,
   ];
@@ -151,7 +144,6 @@ class HomeCubit extends Cubit<HomeState> {
 
     try {
       final base = await _clinics.homeFeed();
-      final insurers = await _clinics.insuranceCompanies();
       // Both run together. GET /branches is required: its error is the
       // one reported. The next appointment never throws (see below).
       final nextFuture = _nextAppointment();
@@ -162,7 +154,6 @@ class HomeCubit extends Cubit<HomeState> {
       emit(
         state.copyWith(
           feed: _withRemote(state.feed ?? base, remote, next),
-          insuranceCompanies: insurers,
           status: HomeStatus.ready,
         ),
       );

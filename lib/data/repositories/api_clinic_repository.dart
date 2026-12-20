@@ -37,6 +37,54 @@ class ApiClinicRepository extends MockClinicRepository {
 
   String get _base => _dio.options.baseUrl;
 
+  // Every published branch (all pages of GET /branches), kept for the offers
+  // list and its filter options.
+  List<Map<String, dynamic>> _allBranches = const [];
+  String _allLang = 'ar';
+
+  /// Safety stop so a wrong `total` can never loop forever.
+  static const _maxPages = 50;
+
+  Future<void> _loadAllBranches() async {
+    final branches = <Map<String, dynamic>>[];
+    var lang = 'ar';
+    for (var page = 1; page <= _maxPages; page++) {
+      final r = await _dio.get<Map<String, dynamic>>(
+        '/branches',
+        queryParameters: {'page': page},
+      );
+      lang = r.requestOptions.headers['X-Locale'] == 'en' ? 'en' : 'ar';
+      final data = r.data ?? const <String, dynamic>{};
+      final items = (data['branches'] as List? ?? const [])
+          .cast<Map<String, dynamic>>();
+      branches.addAll(items);
+      final total = data['total'] as int? ?? branches.length;
+      if (items.isEmpty || branches.length >= total) break;
+    }
+    _allBranches = branches;
+    _allLang = lang;
+  }
+
+  /// Active offers of every branch (B4). Loaded again on each call so they
+  /// always come in the current language.
+  @override
+  Future<List<Offer>> allOffers() async {
+    await _loadAllBranches();
+    return [
+      for (final b in _allBranches) ...BranchMapper.offers(b, _allLang),
+    ];
+  }
+
+  /// Departments that have an active offer: the B5 "التخصص" options.
+  /// Read from the branches [allOffers] already loaded.
+  @override
+  Future<List<String>> offerSpecialties() async => {
+    for (final o in [
+      for (final b in _allBranches) ...BranchMapper.offers(b, _allLang),
+    ])
+      ?o.specialty,
+  }.toList()..sort();
+
   @override
   Future<Clinic> clinic(String id, {bool refresh = true}) async {
     if (!_isServerId(id)) return super.clinic(id);

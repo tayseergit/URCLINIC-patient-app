@@ -566,12 +566,6 @@ abstract class AppLocalizations {
   /// **'الإشعارات، يوجد جديد'**
   String get homeNotificationsNew;
 
-  /// No description provided for @homeInsuranceHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختار شركة التأمين'**
-  String get homeInsuranceHint;
-
   /// No description provided for @homeNextAppointment.
   ///
   /// In ar, this message translates to:
@@ -589,12 +583,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العيادات اللي فيها طوارئ بس'**
   String get homeEmergencyHint;
-
-  /// No description provided for @homeSortNearest.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقرب العيادات'**
-  String get homeSortNearest;
 
   /// No description provided for @homeSortZa.
   ///
@@ -655,12 +643,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض الكل'**
   String get homeSeeAll;
-
-  /// No description provided for @homeAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get homeAll;
 
   /// No description provided for @commonFilter.
   ///
@@ -1831,6 +1813,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الصيغة غير مدعومة، اختر PDF أو JPG أو PNG'**
   String get reportUnsupported;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في إشعارات'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsTitleBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد حجزك'**
+  String get notificationsTitleBooking;
+
+  /// No description provided for @notificationsTitleCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الموعد'**
+  String get notificationsTitleCancelled;
+
+  /// No description provided for @notificationsTitleReminder2h.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدك بعد ساعتين'**
+  String get notificationsTitleReminder2h;
+
+  /// No description provided for @notificationsTitleReminder24h.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بموعدك'**
+  String get notificationsTitleReminder24h;
+
+  /// No description provided for @notificationsAgoNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحين'**
+  String get notificationsAgoNow;
+
+  /// No description provided for @notificationsAgoMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}'**
+  String notificationsAgoMinutes(int count);
+
+  /// No description provided for @notificationsAgoHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}'**
+  String notificationsAgoHours(int count);
+
+  /// No description provided for @notificationsAgoDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} other{قبل {count} يوم}}'**
+  String notificationsAgoDays(int count);
+
+  /// No description provided for @notificationsBodyBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدك رقم {number} يوم {date} الساعة {time}'**
+  String notificationsBodyBooking(String number, String date, String time);
+
+  /// No description provided for @notificationsBodyCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدك رقم {number} يوم {date} الساعة {time} تم إلغاؤه'**
+  String notificationsBodyCancelled(String number, String date, String time);
+
+  /// No description provided for @notificationsBodyReminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدك يوم {date} الساعة {time}'**
+  String notificationsBodyReminder(String date, String time);
 }
 
 class _AppLocalizationsDelegate

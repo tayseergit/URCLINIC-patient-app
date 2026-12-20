@@ -155,6 +155,8 @@ class _HomeBody extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: AppSpacing.s10),
+
               HomeBanners(
                 banners: feed.banners,
                 onTap: (b) => _openClinic(context, b.clinicId),

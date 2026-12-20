@@ -27,12 +27,19 @@ class HomeRepository {
   List<Map<String, dynamic>> _strip = const [];
 
   Future<HomeRemote> fetchHome() async {
-    // Assumes the Dio baseUrl already ends with /v1.
-    final response = await _dio.get<Map<String, dynamic>>('/branches');
-    final data = response.data ?? const {};
-    final lang = response.requestOptions.headers['X-Locale'] == 'en'
-        ? 'en'
-        : 'ar';
+    // Assumes the Dio baseUrl already ends with /v1. Every page is loaded so
+    // the home filters see all the branches, not only the first page.
+    final first = await _page(1);
+    final data = {...first.data};
+    final branches = [...first.branches];
+    final total = first.data['total'] as int? ?? branches.length;
+    for (var page = 2; page <= _maxPages && branches.length < total; page++) {
+      final next = await _page(page);
+      if (next.branches.isEmpty) break;
+      branches.addAll(next.branches);
+    }
+    data['branches'] = branches;
+    final lang = first.lang;
 
     final adverts =
         (data['adverts'] as List? ?? const [])
@@ -49,6 +56,23 @@ class HomeRepository {
     _data = data;
     _adverts = adverts;
     return _build(lang);
+  }
+
+  /// Safety stop so a wrong `total` can never loop forever.
+  static const _maxPages = 50;
+
+  Future<({Map<String, dynamic> data, List<dynamic> branches, String lang})>
+  _page(int page) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/branches',
+      queryParameters: {'page': page},
+    );
+    final data = r.data ?? const <String, dynamic>{};
+    return (
+      data: data,
+      branches: data['branches'] as List? ?? const [],
+      lang: r.requestOptions.headers['X-Locale'] == 'en' ? 'en' : 'ar',
+    );
   }
 
   /// The last response in [lang], with no request. Null before the first load.

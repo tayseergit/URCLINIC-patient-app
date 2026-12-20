@@ -22,6 +22,7 @@ import 'core/theme/app_theme.dart';
 
 import 'data/repositories/appointment_repository.dart';
 import 'data/repositories/clinic_repository.dart';
+import 'data/repositories/api_notification_repository.dart';
 import 'data/repositories/notification_repository.dart';
 import 'data/repositories/profile_repository.dart';
 
@@ -75,7 +76,8 @@ class UrclinicPatientApp extends StatelessWidget {
               ApiClinicRepository(context.read<ApiClient>().dio),
         ),
         RepositoryProvider<NotificationRepository>(
-          create: (_) => MockNotificationRepository(),
+          create: (context) =>
+              ApiNotificationRepository(context.read<ApiClient>().dio),
         ),
         RepositoryProvider<MedicalRepository>(
           create: (context) =>

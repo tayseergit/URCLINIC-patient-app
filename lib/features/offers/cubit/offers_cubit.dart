@@ -1,8 +1,13 @@
+import 'dart:developer' as developer;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/error/failure.dart';
 import '../../../data/models/offer.dart';
 import '../../../data/repositories/clinic_repository.dart';
+
+enum OffersStatus { loading, ready, failure }
 
 /// B6 sort options.
 enum OffersSort { highest, lowest, soonest }
@@ -61,8 +66,14 @@ class OffersState extends Equatable {
     this.clinicOptions = const [],
     this.specialtyOptions = const [],
     this.serviceOptions = const [],
+    this.status = OffersStatus.loading,
+    this.offline = false,
   });
 
+  final OffersStatus status;
+
+  /// The load failed for lack of internet (vs. an unknown error).
+  final bool offline;
   final List<Offer> source;
   final OffersFilter filter;
   final OffersSort sort;
@@ -90,6 +101,8 @@ class OffersState extends Equatable {
     List<String>? clinicOptions,
     List<String>? specialtyOptions,
     List<String>? serviceOptions,
+    OffersStatus? status,
+    bool? offline,
   }) => OffersState(
     source: source ?? this.source,
     filter: filter ?? this.filter,
@@ -97,17 +110,28 @@ class OffersState extends Equatable {
     clinicOptions: clinicOptions ?? this.clinicOptions,
     specialtyOptions: specialtyOptions ?? this.specialtyOptions,
     serviceOptions: serviceOptions ?? this.serviceOptions,
+    status: status ?? this.status,
+    offline: offline ?? this.offline,
   );
 
   @override
-  List<Object?> get props => [source, filter, sort, clinicOptions];
+  List<Object?> get props => [
+    source,
+    filter,
+    sort,
+    clinicOptions,
+    specialtyOptions,
+    serviceOptions,
+    status,
+    offline,
+  ];
 }
 
 /// B4-Offers / B4-Offers-FromClinic (+ B5 filter, B6 sort).
 class OffersCubit extends Cubit<OffersState> {
   OffersCubit(this._repo, {this.clinicId, this.clinicName})
     : super(const OffersState()) {
-    _load();
+    load();
   }
 
   final ClinicRepository _repo;
@@ -116,26 +140,46 @@ class OffersCubit extends Cubit<OffersState> {
   final String? clinicId;
   final String? clinicName;
 
-  Future<void> _load() async {
-    final all = await _repo.allOffers();
-    final fromClinic = clinicId == null
-        ? null
-        : await _repo.clinicOffers(clinicId!);
-    final names = <String>{
-      for (final o in [...all, ...?fromClinic])
-        o.clinicLabel.split(' – ').first,
-    }.toList()..sort();
-    emit(
-      state.copyWith(
-        source: fromClinic ?? all,
-        filter: clinicName == null
-            ? const OffersFilter()
-            : OffersFilter(clinics: {clinicName!}),
-        clinicOptions: names,
-        specialtyOptions: await _repo.offerSpecialties(),
-        serviceOptions: {for (final o in all) o.title}.toList(),
-      ),
-    );
+  /// Every offer, kept so leaving the clinic filter needs no new request.
+  List<Offer> _all = const [];
+
+  Future<void> load() async {
+    emit(state.copyWith(status: OffersStatus.loading, offline: false));
+    try {
+      final all = await _repo.allOffers();
+      final fromClinic = clinicId == null
+          ? null
+          : await _repo.clinicOffers(clinicId!);
+      final specialties = await _repo.offerSpecialties();
+      if (isClosed) return;
+      _all = all;
+      final names = <String>{
+        for (final o in [...all, ...?fromClinic])
+          o.clinicLabel.split(' – ').first,
+      }.toList()..sort();
+      emit(
+        state.copyWith(
+          status: OffersStatus.ready,
+          source: fromClinic ?? all,
+          filter: clinicName == null
+              ? const OffersFilter()
+              : OffersFilter(clinics: {clinicName!}),
+          clinicOptions: names,
+          specialtyOptions: specialties,
+          serviceOptions: {for (final o in all) o.title}.toList(),
+        ),
+      );
+    } catch (e, s) {
+      // Not addError(): in debug Bloc rethrows it as an uncaught error.
+      developer.log('Offers load failed', error: e, stackTrace: s);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: OffersStatus.failure,
+          offline: isNetworkError(e),
+        ),
+      );
+    }
   }
 
   int countFor(OffersFilter f) => state.source.where(f.matches).length;
@@ -143,7 +187,7 @@ class OffersCubit extends Cubit<OffersState> {
   Future<void> applyFilter(OffersFilter f) async {
     // Leaving the clinic filter shows all offers again (demo: → B4-Offers).
     if (clinicName != null && !f.clinics.contains(clinicName)) {
-      emit(state.copyWith(source: await _repo.allOffers(), filter: f));
+      emit(state.copyWith(source: _all, filter: f));
     } else {
       emit(state.copyWith(filter: f));
     }

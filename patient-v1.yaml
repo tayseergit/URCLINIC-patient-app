@@ -60,6 +60,18 @@ paths:
                 - challenge
                 - expiresIn
                 - channel
+        '409':
+          description: account_exists. errors lists each taken field (email, phone,
+            civilId) with the value taken.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                message: account_exists
+                errors:
+                  phone:
+                  - taken
         '422':
           description: Validation failed. Read message and optional errors.
           content:
@@ -139,7 +151,9 @@ paths:
               - acceptTerms
       description: The code goes by SMS. Until an SMS provider is configured, the server
         emails it to the account email instead and answers channel email. Local development
-        logs it. 503 sms_unavailable means neither is available.
+        logs it. 503 sms_unavailable means neither is available. An email, phone or civil
+        ID that already belongs to an account (also one deleted and not yet purged) answers
+        409 account_exists before any code is sent; errors names the taken fields.
   /register/verify:
     post:
       summary: Verify code and create account
@@ -772,11 +786,46 @@ paths:
         required: false
         schema:
           type: string
+      - name: insuranceId
+        in: query
+        required: false
+        description: Only branches that accept this insurance company (an id from
+          GET /insurance-companies).
+        schema:
+          type: integer
       - name: page
         in: query
         required: false
         schema:
           type: integer
+  /insurance-companies:
+    get:
+      summary: List the insurance companies behind Branch.insuranceIds
+      description: Load once and match by id. A branch with an empty insuranceIds
+        accepts no insurance.
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      $ref: '#/components/schemas/Bilingual'
+                    logo:
+                      type: string
+                      nullable: true
+                      description: Absolute image URL.
+                  required:
+                  - id
+                  - name
+                  - logo
   /branches/{id}:
     get:
       summary: Read a published branch
@@ -830,6 +879,12 @@ paths:
                       required:
                       - time
                       - available
+                  leaveUntil:
+                    type: string
+                    format: date
+                    description: Present only when the doctor is on leave that day (times
+                      is then empty). Last day of the leave. Show the doctor as on leave
+                      until this date.
                 required:
                 - day
                 - times
@@ -949,7 +1004,13 @@ paths:
           minimum: 1
   /appointments:
     get:
-      summary: List my appointments
+      summary: List my appointments and emergency requests
+      description: Appointments and emergency requests in one list; type tells them
+        apart. upcoming = confirmed appointments still to come and open emergency requests
+        (new), soonest first. completed = past or marked appointments and emergency requests
+        marked arrived or not_arrived, newest first. cancelled = cancelled ones, newest
+        first. Without group, everything, newest first. Emergency ids are their own
+        series, so read one with GET /appointments/{id}?type=emergency.
       responses:
         '200':
           description: OK
@@ -1088,6 +1149,16 @@ paths:
         schema:
           type: integer
           minimum: 1
+      - name: type
+        in: query
+        required: false
+        description: emergency to read an emergency request; the default is appointment.
+        schema:
+          type: string
+          enum:
+          - appointment
+          - emergency
+          default: appointment
   /appointments/{id}/cancel:
     post:
       summary: Cancel an upcoming appointment
@@ -2395,6 +2466,13 @@ components:
         dependantId:
           type: integer
           nullable: true
+        note:
+          type: string
+          nullable: true
+          maxLength: 250
+          description: The «أضف التاريخ الطبي» text, saved with this appointment as sent
+            and shown to the clinic. Empty is ignored; longer than 250 answers 422
+            with errors.note. Part of the idempotency payload.
       required:
       - branchId
       - doctorId
@@ -2428,10 +2506,20 @@ components:
       properties:
         id:
           type: integer
+        type:
+          type: string
+          enum:
+          - appointment
+          - emergency
+          description: emergency is an emergency request. It has no doctor or speciality,
+            and day and time are when it was sent (Kuwait time). It cannot be cancelled
+            from the app.
         branchId:
           type: integer
         doctorId:
           type: integer
+          nullable: true
+          description: null for an emergency request.
         specialityId:
           type: integer
           nullable: true
@@ -2450,6 +2538,17 @@ components:
           - attended
           - not_attended
           - cancelled
+          - new
+          - arrived
+          - not_arrived
+          description: 'Appointment: confirmed, attended, not_attended, cancelled. Emergency
+            request: new (open, «توجّه للعيادة»), arrived, not_arrived. cancelled is reserved
+            for emergency requests; nothing cancels one yet.'
+        note:
+          type: string
+          nullable: true
+          description: The patient's «أضف التاريخ الطبي» text, if any. Always null for an
+            emergency request.
         updatedAt:
           type: string
         patient:
@@ -2610,9 +2709,11 @@ components:
         logo:
           type: string
           nullable: true
+          description: Absolute image URL.
         photo:
           type: string
           nullable: true
+          description: Absolute image URL.
         insidePhotos:
           type: array
           items:
@@ -2622,6 +2723,7 @@ components:
                 type: integer
               url:
                 type: string
+                description: Absolute image URL.
             required:
             - id
             - url
@@ -2629,6 +2731,8 @@ components:
           type: array
           items:
             type: integer
+          description: Ids from GET /insurance-companies. Empty means the branch accepts
+            no insurance.
         emergencyOn:
           type: boolean
         doctors:
@@ -2670,6 +2774,7 @@ components:
         photo:
           type: string
           nullable: true
+          description: Absolute image URL.
         specialities:
           type: array
           items:
@@ -2737,8 +2842,15 @@ components:
         text:
           type: string
           nullable: true
+        discountType:
+          type: string
+          enum:
+          - percent
+          - amount
+          description: 'percent: `discount` is a whole number 1-100, shown as «٢٠٪» with «خصم» under it. amount: `discount` is in Kuwaiti dinars above zero with up to three decimals (7.5), shown as «٧٫٥» with «د.ك خصم» under it. Missing on branches published before 2026-12-19: treat as percent. Sorting «الأعلى خصم» / «الأقل خصم» puts every percent offer first, then the amount offers, each group by `discount`.'
         discount:
-          type: integer
+          type: number
+          example: 7.5
         serviceIds:
           type: array
           items:
