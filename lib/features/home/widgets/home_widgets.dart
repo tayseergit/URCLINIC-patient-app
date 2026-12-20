@@ -22,7 +22,10 @@ class NextAppointmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = appointment;
     final r = BorderRadius.circular(AppRadius.xl);
-    final who = AppText.body.copyWith(color: AppColors.inkSoft);
+    final whoStyle = AppText.body.copyWith(
+      fontSize: 13.5,
+      color: AppColors.inkSoft,
+    );
     return Material(
       color: AppColors.sky,
       borderRadius: r,
@@ -75,8 +78,17 @@ class NextAppointmentCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.s2,
                 children: [
-                  if (a.doctorName != null) Text(a.doctorName!, style: who),
-                  Text(a.clinicLabel, style: who),
+                  if (a.doctorName != null)
+                    Text(a.doctorName!, style: whoStyle),
+                  Text(a.clinicLabel, style: whoStyle),
+                  if (a.dependantName != null)
+                    Text(
+                      context.l10n.widgetPatientLine(a.dependantName!),
+                      style: whoStyle.copyWith(
+                        color: AppColors.dependant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                 ],
               ),
             ],

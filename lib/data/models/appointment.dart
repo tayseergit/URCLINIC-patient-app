@@ -51,6 +51,7 @@ class Appointment extends Equatable {
     this.area,
     this.patientName = 'مريم تجريبي',
     this.dependantName,
+    this.holderName,
     this.cancelledBy,
     this.cancelReason,
   });
@@ -68,6 +69,10 @@ class Appointment extends Equatable {
 
   /// Set when the appointment is for a dependant.
   final String? dependantName;
+
+  /// Account holder name, sent as `patient.holder` when the patient is a
+  /// dependant.
+  final String? holderName;
   final AppointmentStatus status;
   final CancelledBy? cancelledBy;
   final String? cancelReason;
@@ -86,6 +91,7 @@ class Appointment extends Equatable {
     area,
     patientName,
     dependantName,
+    holderName,
     cancelledBy,
     cancelReason,
   ];

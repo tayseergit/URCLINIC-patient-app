@@ -78,8 +78,12 @@ class ApiAppointmentRepository implements AppointmentRepository {
   }
 
   @override
-  Future<Appointment> byNumber(int number) async {
-    final r = await _dio.get<Map<String, dynamic>>('/appointments/$number');
+  Future<Appointment> byNumber(int number, {bool emergency = false}) async {
+    // Emergency ids are a separate series from appointment ids.
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/appointments/$number',
+      queryParameters: {if (emergency) 'type': 'emergency'},
+    );
     return _map(r.data!, _lang(r));
   }
 
@@ -129,6 +133,17 @@ class ApiAppointmentRepository implements AppointmentRepository {
 
   static String? _nullIfEmpty(String v) => v.isEmpty ? null : v;
 
+  /// Adds the title once: «د.» in Arabic, «Dr.» in English.
+  static String? _doctorName(String name, String lang) {
+    if (name.isEmpty) return null;
+    final hasTitle = RegExp(
+      r'^(د\.|Dr\.?)\s',
+      caseSensitive: false,
+    ).hasMatch(name);
+    if (hasTitle) return name;
+    return lang == 'en' ? 'Dr. $name' : 'د. $name';
+  }
+
   Future<Appointment> _map(Map<String, dynamic> a, String lang) async =>
       _build(a, await _branch(a['branchId'] as int), lang);
 
@@ -152,19 +167,43 @@ class ApiAppointmentRepository implements AppointmentRepository {
         .firstOrNull;
 
     final cancellation = a['cancellation'] as Map?;
+    final emergency = a['type'] == 'emergency';
+
+    // `patient.holder` (account holder) exists only for a dependant. It may
+    // be a bilingual name, `{name: {ar, en}}`, or a plain string.
+    final rawHolder = (a['patient'] as Map?)?['holder'];
+    final holder = _nullIfEmpty(
+      rawHolder is String
+          ? rawHolder
+          : serverText(
+              rawHolder is Map && rawHolder['name'] is Map
+                  ? rawHolder['name']
+                  : rawHolder,
+              lang,
+            ),
+    );
 
     return Appointment(
       number: a['id'] as int,
       dateTime: DateTime.parse('${a['day']}T${a['time']}:00'),
       clinicLabel: branchName.isEmpty ? clinic : '$clinic – $branchName',
-      doctorName: _nullIfEmpty(serverText(doctor?['name'], lang)),
+      doctorName: _doctorName(serverText(doctor?['name'], lang), lang),
       specialty: _nullIfEmpty(serverText(dept?['name'], lang)),
       patientName: serverText(a['patient']?['name'], lang),
+      holderName: holder,
+      dependantName: holder == null
+          ? null
+          : _nullIfEmpty(serverText(a['patient']?['name'], lang)),
+      isEmergency: emergency,
       status: switch (a['status']) {
         'attended' => AppointmentStatus.attended,
         'not_attended' => AppointmentStatus.noShow,
+        'arrived' => AppointmentStatus.arrived,
+        'not_arrived' => AppointmentStatus.notArrived,
         'cancelled' => AppointmentStatus.cancelled,
-        _ => AppointmentStatus.confirmed,
+        _ => emergency
+            ? AppointmentStatus.goToClinic // 'new'
+            : AppointmentStatus.confirmed,
       },
       cancelledBy: switch (cancellation?['by']) {
         'clinic' => CancelledBy.clinic,

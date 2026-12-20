@@ -8,7 +8,7 @@ abstract interface class AppointmentRepository {
   /// The last loaded list of [tab] in [lang], with no request. Null when
   /// nothing is loaded yet or the data has only one language (mock).
   List<Appointment>? localized(AppointmentsTab tab, String lang);
-  Future<Appointment> byNumber(int number);
+  Future<Appointment> byNumber(int number, {bool emergency = false});
   Future<void> cancel(int number);
 
   /// Books [request] and returns the new appointment number (E5).
@@ -39,7 +39,7 @@ class MockAppointmentRepository implements AppointmentRepository {
   };
 
   @override
-  Future<Appointment> byNumber(int number) async => [
+  Future<Appointment> byNumber(int number, {bool emergency = false}) async => [
     ..._upcoming,
     ...MockData.completed,
     ..._cancelled,
@@ -62,6 +62,7 @@ class MockAppointmentRepository implements AppointmentRepository {
         area: a.area,
         patientName: a.patientName,
         dependantName: a.dependantName,
+        holderName: a.holderName,
         status: AppointmentStatus.cancelled,
         cancelledBy: CancelledBy.you,
       ),

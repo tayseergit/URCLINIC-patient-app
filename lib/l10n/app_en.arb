@@ -373,6 +373,14 @@
       }
     }
   },
+  "widgetHolderLine": "Account holder: {name}",
+  "@widgetHolderLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "widgetPatientLine": "Patient: {name}",
   "@widgetPatientLine": {
     "placeholders": {

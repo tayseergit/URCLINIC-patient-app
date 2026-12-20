@@ -373,6 +373,14 @@
       }
     }
   },
+  "widgetHolderLine": "صاحب الحساب: {name}",
+  "@widgetHolderLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "widgetPatientLine": "المريض: {name}",
   "@widgetPatientLine": {
     "placeholders": {

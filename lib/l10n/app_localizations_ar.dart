@@ -849,6 +849,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String widgetHolderLine(String name) {
+    return 'صاحب الحساب: $name';
+  }
+
+  @override
   String widgetPatientLine(String name) {
     return 'المريض: $name';
   }

@@ -859,6 +859,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String widgetHolderLine(String name) {
+    return 'Account holder: $name';
+  }
+
+  @override
   String widgetPatientLine(String name) {
     return 'Patient: $name';
   }

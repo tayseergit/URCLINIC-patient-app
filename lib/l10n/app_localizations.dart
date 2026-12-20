@@ -1706,6 +1706,12 @@ abstract class AppLocalizations {
   /// **'حجز #{number}'**
   String widgetBookingLabel(String number);
 
+  /// No description provided for @widgetHolderLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'صاحب الحساب: {name}'**
+  String widgetHolderLine(String name);
+
   /// No description provided for @widgetPatientLine.
   ///
   /// In ar, this message translates to:

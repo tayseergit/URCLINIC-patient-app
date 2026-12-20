@@ -78,12 +78,12 @@ class AppointmentCard extends StatelessWidget {
       large: true,
     ),
     AppointmentStatus.arrived => AppTag(
-      context.l10n.widgetArrived,
+      context.l10n.widgetAttended,
       tone: AppTagTone.ok,
       large: true,
     ),
     AppointmentStatus.notArrived => AppTag(
-      context.l10n.widgetNotArrived,
+      context.l10n.widgetNoShow,
       large: true,
     ),
     AppointmentStatus.cancelled => AppTag(
