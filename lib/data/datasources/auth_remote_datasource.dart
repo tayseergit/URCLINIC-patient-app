@@ -50,6 +50,11 @@ class AuthRemoteDataSource {
         'password': password,
       });
 
+  Future<void> changePassword(String current, String next) => _dio.put<dynamic>(
+    '/me/password',
+    data: {'currentPassword': current, 'password': next},
+  );
+
   Future<Json> me() async => (await _dio.get<Json>('/me')).data!;
 
   Future<void> logout() => _post('/logout');

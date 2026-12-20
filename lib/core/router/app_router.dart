@@ -30,6 +30,7 @@ import '../../features/profile/view/edit_profile_screen.dart';
 import '../../features/profile/view/medical_screen.dart';
 import '../../features/profile/view/profile_screen.dart';
 import '../../features/search/view/search_screen.dart';
+import '../../features/settings/view/change_password_screen.dart';
 import '../../features/settings/view/settings_screens.dart';
 import '../widgets/app_tab_bar.dart';
 import 'app_routes.dart';

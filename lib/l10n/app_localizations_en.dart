@@ -727,6 +727,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNewPassword => 'New password';
 
   @override
+  String get settingsCurrentPassword => 'Current password';
+
+  @override
+  String get settingsWrongCurrentPassword => 'Current password is incorrect';
+
+  @override
+  String get settingsPasswordChanged => 'Password changed';
+
+  @override
   String get settingsDeleteAccount => 'Delete account';
 
   @override

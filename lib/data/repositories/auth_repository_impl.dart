@@ -70,6 +70,10 @@ class AuthRepositoryImpl implements AuthRepository {
       _guard(() => _remote.resetPassword(email, token, password));
 
   @override
+  Future<void> changePassword(String current, String next) =>
+      _guard(() => _remote.changePassword(current, next));
+
+  @override
   Future<Account?> currentAccount() async {
     if (await _tokens.read() == null) return null;
     return _guard(() async => AccountModel.fromJson(await _remote.me()));

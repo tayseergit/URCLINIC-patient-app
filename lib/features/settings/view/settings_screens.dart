@@ -12,7 +12,6 @@ import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_field.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
-import '../../../core/widgets/app_inputs.dart';
 import '../../../core/widgets/app_overlays.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../data/repositories/profile_repository.dart';
@@ -166,36 +165,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => showDeleteAccountDialog(context),
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// I2 change password. No validation; the button returns to I1.
-class ChangePasswordScreen extends StatelessWidget {
-  const ChangePasswordScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.s16),
-          children: [
-            AppHeader(title: context.l10n.settingsChangePassword),
-            const SizedBox(height: AppSpacing.s24),
-            AppField(
-              label: context.l10n.settingsNewPassword,
-              required: true,
-              child: AppPasswordField(hint: context.l10n.settingsNewPassword),
-            ),
-            const SizedBox(height: AppSpacing.s24),
-            AppButton(
-              context.l10n.settingsChangePassword,
-              onPressed: () => context.pop(),
             ),
           ],
         ),

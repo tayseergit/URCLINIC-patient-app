@@ -717,6 +717,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsNewPassword => 'كلمة المرور الجديدة';
 
   @override
+  String get settingsCurrentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get settingsWrongCurrentPassword => 'كلمة المرور الحالية غير صحيحة';
+
+  @override
+  String get settingsPasswordChanged => 'تم تغيير كلمة المرور';
+
+  @override
   String get settingsDeleteAccount => 'حذف الحساب';
 
   @override

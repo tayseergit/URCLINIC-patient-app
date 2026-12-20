@@ -1490,6 +1490,24 @@ abstract class AppLocalizations {
   /// **'كلمة المرور الجديدة'**
   String get settingsNewPassword;
 
+  /// No description provided for @settingsCurrentPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الحالية'**
+  String get settingsCurrentPassword;
+
+  /// No description provided for @settingsWrongCurrentPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الحالية غير صحيحة'**
+  String get settingsWrongCurrentPassword;
+
+  /// No description provided for @settingsPasswordChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير كلمة المرور'**
+  String get settingsPasswordChanged;
+
   /// No description provided for @settingsDeleteAccount.
   ///
   /// In ar, this message translates to:

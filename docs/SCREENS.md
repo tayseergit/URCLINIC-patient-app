@@ -203,7 +203,7 @@
 | [I1-NotifOff](demo/I1-NotifOff.dc.html) | الإشعارات موقوفة | الآن | ✅ |
 | [I1-SSO](demo/I1-SSO.dc.html) | حساب Apple أو Google: بدون «تغيير كلمة المرور» | حالة | ⏸️ |
 | [I1-Settings-EN](demo/I1-Settings-EN.dc.html) | Settings (English): «العربية» and «English» as written | EN | ⏸️ |
-| [I2-ChangePassword](demo/I2-ChangePassword.dc.html) | تغيير كلمة المرور بعد رمز التحقق | الآن | ✅ |
+| [I2-ChangePassword](demo/I2-ChangePassword.dc.html) | تغيير كلمة المرور بعد رمز التحقق | الآن | ✅ (مربوطة بـ PUT /me/password) |
 | [I2-Error](demo/I2-Error.dc.html) | خطأ في الخانة | حالة | ⏸️ |
 | [I3-DeleteConfirm](demo/I3-DeleteConfirm.dc.html) | نافذة طلب حذف الحساب | الآن | ✅ |
 | [I4-PendingDeletion](demo/I4-PendingDeletion.dc.html) | «حسابك بينحذف بعد [X] يوم» | الآن | ✅ |
