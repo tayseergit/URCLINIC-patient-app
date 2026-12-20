@@ -3,10 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_filters.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
@@ -15,6 +13,8 @@ import '../../../data/models/home_feed.dart';
 import '../../../data/repositories/clinic_repository.dart';
 import '../cubit/search_cubit.dart';
 import '../widgets/search_filter_sheet.dart';
+import '../widgets/search_result_widgets.dart';
+import '../widgets/search_skeleton.dart';
 import '../../../core/l10n/l10n.dart';
 import '../widgets/search_chip_label.dart';
 
@@ -97,19 +97,30 @@ class _SearchViewState extends State<_SearchView> {
     }
   }
 
+  /// A doctor, clinic, specialty or service opens its page. Results of the
+  /// API carry their `clinicId`; the mock ones keep the demo's targets.
   void _open(SearchResult r) {
+    final clinic = r.clinicId == null ? '' : 'clinic=${r.clinicId}&';
+    final deptId = r.departmentId == null ? '' : '&deptId=${r.departmentId}';
     switch (r.type) {
       case SearchResultType.doctor:
-        context.push('${AppRoutes.doctor}?id=${r.targetId ?? ''}');
+        context.push(
+          '${AppRoutes.doctor}?${clinic}id=${r.targetId ?? ''}$deptId',
+        );
       case SearchResultType.clinic:
         context.push('${AppRoutes.clinic}?id=${r.targetId ?? ''}');
       case SearchResultType.specialty:
         context.push(
-          '${AppRoutes.doctors}?dept=${Uri.encodeComponent(r.title)}',
+          '${AppRoutes.doctors}?${clinic}dept='
+          '${Uri.encodeComponent(r.title)}$deptId',
         );
       case SearchResultType.service:
-        final dept = r.subtitle?.split(': ').last ?? r.title;
-        context.push('${AppRoutes.doctors}?dept=${Uri.encodeComponent(dept)}');
+        final dept =
+            r.departmentName ?? r.subtitle?.split(': ').last ?? r.title;
+        context.push(
+          '${AppRoutes.doctors}?${clinic}dept='
+          '${Uri.encodeComponent(dept)}$deptId',
+        );
     }
   }
 
@@ -174,162 +185,22 @@ class _SearchViewState extends State<_SearchView> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.s16),
-                if (s.isIdle)
-                  const _Idle()
+                if (s.status == SearchStatus.loading)
+                  const SearchSkeleton()
+                else if (s.status == SearchStatus.failure)
+                  AppErrorView(offline: s.offline, onRetry: cubit.load)
+                else if (s.isIdle)
+                  const SearchIdle()
                 else if (s.results.isNotEmpty)
                   AppList(
                     children: [
                       for (final r in s.results)
-                        _ResultRow(result: r, onTap: () => _open(r)),
+                        SearchResultRow(result: r, onTap: () => _open(r)),
                     ],
                   ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// C1-BeforeTyping empty card (`.up-empty`).
-class _Idle extends StatelessWidget {
-  const _Idle();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s16,
-        vertical: AppSpacing.s16 * 2,
-      ),
-      child: Column(
-        spacing: AppSpacing.s10,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: const BoxDecoration(
-              color: AppColors.blueSoft,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const AppIcon(
-              AppIcons.search,
-              size: 30,
-              color: AppColors.blue,
-            ),
-          ),
-          Text(
-            context.l10n.searchEmptyTitle,
-            textAlign: TextAlign.center,
-            style: AppText.body.copyWith(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: AppColors.navy,
-            ),
-          ),
-          Text(
-            context.l10n.searchEmptyHint,
-            textAlign: TextAlign.center,
-            style: AppText.body.copyWith(
-              fontSize: 13.5,
-              color: AppColors.muted,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Result row (`.up-res`).
-class _ResultRow extends StatelessWidget {
-  const _ResultRow({required this.result, required this.onTap});
-
-  final SearchResult result;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = result;
-    final (tag, icon, round, iconBg) = switch (r.type) {
-      SearchResultType.doctor => (
-        context.l10n.searchDoctor,
-        AppIcons.user,
-        true,
-        false,
-      ),
-      SearchResultType.clinic => (
-        context.l10n.searchClinic,
-        AppIcons.tooth,
-        false,
-        false,
-      ),
-      SearchResultType.specialty => (
-        context.l10n.searchSpecialty,
-        AppIcons.stethoscope,
-        false,
-        true,
-      ),
-      SearchResultType.service => (
-        context.l10n.searchService,
-        AppIcons.stethoscope,
-        false,
-        true,
-      ),
-    };
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 76),
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
-        child: Row(
-          spacing: AppSpacing.s12,
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: iconBg ? AppColors.page : AppColors.blueSoft,
-                borderRadius: BorderRadius.circular(round ? 26 : 16),
-              ),
-              alignment: Alignment.center,
-              child: AppIcon(
-                icon,
-                size: 24,
-                strokeWidth: 1.6,
-                color: iconBg ? AppColors.blue : AppColors.placeholder,
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.s2,
-                children: [
-                  AppTag(tag),
-                  Text(
-                    r.title,
-                    style: AppText.body.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      height: 1.45,
-                    ),
-                  ),
-                  if (r.subtitle != null)
-                    Text(
-                      r.subtitle!,
-                      style: AppText.caption.copyWith(height: 1.6),
-                    ),
-                ],
-              ),
-            ),
-            const AppIcon(AppIcons.chevron, size: 18, color: AppColors.muted),
-          ],
         ),
       ),
     );

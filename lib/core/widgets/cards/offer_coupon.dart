@@ -90,6 +90,8 @@ class OfferCoupon extends StatelessWidget {
                       children: [
                         Text(
                           offer.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: AppText.body.copyWith(
                             fontWeight: FontWeight.w600,
                             height: 1.45,
@@ -98,6 +100,8 @@ class OfferCoupon extends StatelessWidget {
                         for (final line in _lines(context))
                           Text(
                             line,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: AppText.caption.copyWith(fontSize: 11.5),
                           ),
                       ],

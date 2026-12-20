@@ -157,6 +157,8 @@ class HomeBannerCard extends StatelessWidget {
                           children: [
                             Text(
                               banner.clinicLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppText.title.copyWith(
                                 fontSize: 20,
                                 color: AppColors.onColor,
@@ -164,6 +166,8 @@ class HomeBannerCard extends StatelessWidget {
                             ),
                             Text(
                               banner.text!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppText.body.copyWith(
                                 fontSize: 13.5,
                                 color: AppColors.onColor,

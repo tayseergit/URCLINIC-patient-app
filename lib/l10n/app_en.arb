@@ -220,6 +220,14 @@
   "searchSpecialty": "Specialty",
   "searchService": "Service",
   "searchInsuranceHint": "Enter the insurance company name",
+  "searchSpecialtyLine": "Specialty: {name}",
+  "@searchSpecialtyLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "searchFemale": "Female doctor",
   "mapLocateMe": "Locate me",
   "mapYou": "You are here",

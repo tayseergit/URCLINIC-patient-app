@@ -62,8 +62,9 @@ abstract interface class ClinicRepository {
   /// C1 results for [query] and [filter].
   Future<List<SearchResult>> search(String query, SearchFilter filter);
 
-  /// "عرض النتائج (n)" in the C2 filter.
-  int searchCount(SearchFilter filter);
+  /// "عرض النتائج (n)" in the C2 filter: the results [query] and [filter]
+  /// would give. Call it after [search] / [searchFilterOptions] loaded.
+  int searchCount(String query, SearchFilter filter);
 
   Future<SearchFilterOptions> searchFilterOptions();
 }
@@ -153,7 +154,7 @@ class MockClinicRepository implements ClinicRepository {
   }
 
   @override
-  int searchCount(SearchFilter filter) => filter.isEmpty
+  int searchCount(String query, SearchFilter filter) => filter.isEmpty
       ? MockData.searchResults.length
       : MockData.filteredSearchResults.length;
 

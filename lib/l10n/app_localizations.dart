@@ -1250,6 +1250,12 @@ abstract class AppLocalizations {
   /// **'اكتب اسم شركة التأمين'**
   String get searchInsuranceHint;
 
+  /// No description provided for @searchSpecialtyLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصص: {name}'**
+  String searchSpecialtyLine(String name);
+
   /// No description provided for @searchFemale.
   ///
   /// In ar, this message translates to:

@@ -175,6 +175,11 @@ abstract final class BranchMapper {
         for (final s in d['specialities'] as List? ?? const []) '$s',
       ],
       schedule: _schedule(d),
+      gender: switch (d['gender']) {
+        'male' => DoctorGender.male,
+        'female' => DoctorGender.female,
+        _ => null,
+      },
     );
   }
 

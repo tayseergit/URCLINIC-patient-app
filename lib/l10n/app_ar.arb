@@ -220,6 +220,14 @@
   "searchSpecialty": "تخصص",
   "searchService": "خدمة",
   "searchInsuranceHint": "اكتب اسم شركة التأمين",
+  "searchSpecialtyLine": "التخصص: {name}",
+  "@searchSpecialtyLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "searchFemale": "طبيبة",
   "mapLocateMe": "حدد موقعي",
   "mapYou": "موقعك",

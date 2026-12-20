@@ -606,6 +606,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchInsuranceHint => 'Enter the insurance company name';
 
   @override
+  String searchSpecialtyLine(String name) {
+    return 'Specialty: $name';
+  }
+
+  @override
   String get searchFemale => 'Female doctor';
 
   @override

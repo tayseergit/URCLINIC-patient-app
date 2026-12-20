@@ -1,8 +1,13 @@
+import 'dart:developer' as developer;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/error/failure.dart';
 import '../../../data/models/home_feed.dart';
 import '../../../data/repositories/clinic_repository.dart';
+
+enum SearchStatus { loading, ready, failure }
 
 class SearchState extends Equatable {
   const SearchState({
@@ -10,12 +15,18 @@ class SearchState extends Equatable {
     this.filter = const SearchFilter(),
     this.results = const [],
     this.options,
+    this.status = SearchStatus.loading,
+    this.offline = false,
   });
 
   final String query;
   final SearchFilter filter;
   final List<SearchResult> results;
   final SearchFilterOptions? options;
+  final SearchStatus status;
+
+  /// The load failed for lack of internet (vs. an unknown error).
+  final bool offline;
 
   /// C1-BeforeTyping: nothing typed and no filter.
   bool get isIdle => query.trim().isEmpty && filter.isEmpty;
@@ -25,29 +36,56 @@ class SearchState extends Equatable {
     SearchFilter? filter,
     List<SearchResult>? results,
     SearchFilterOptions? options,
+    SearchStatus? status,
+    bool? offline,
   }) => SearchState(
     query: query ?? this.query,
     filter: filter ?? this.filter,
     results: results ?? this.results,
     options: options ?? this.options,
+    status: status ?? this.status,
+    offline: offline ?? this.offline,
   );
 
   @override
-  List<Object?> get props => [query, filter, results, options];
+  List<Object?> get props => [query, filter, results, options, status, offline];
 }
 
 /// C1 search + C2 filter.
 class SearchCubit extends Cubit<SearchState> {
   SearchCubit(this._repo, {String query = '', SearchFilter? filter})
     : super(SearchState(query: query, filter: filter ?? const SearchFilter())) {
-    _init();
+    load();
   }
 
   final ClinicRepository _repo;
 
-  Future<void> _init() async {
-    emit(state.copyWith(options: await _repo.searchFilterOptions()));
-    await _refresh();
+  /// Loads the branches the search runs on (once), then the first results.
+  /// Also the retry after a failure.
+  Future<void> load() async {
+    emit(state.copyWith(status: SearchStatus.loading, offline: false));
+    try {
+      final options = await _repo.searchFilterOptions();
+      final results = await _repo.search(state.query, state.filter);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          options: options,
+          results: results,
+          status: SearchStatus.ready,
+        ),
+      );
+    } catch (e, s) {
+      // Not addError(): in debug Bloc rethrows it as an uncaught error.
+      developer.log('Search load failed', error: e, stackTrace: s);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: SearchStatus.failure,
+          offline: isNetworkError(e),
+        ),
+      );
+    }
   }
 
   Future<void> _refresh() async {
@@ -90,7 +128,7 @@ class SearchCubit extends Cubit<SearchState> {
     );
   }
 
-  int countFor(SearchFilter f) => _repo.searchCount(f);
+  int countFor(SearchFilter f) => _repo.searchCount(state.query, f);
 
   /// Chips shown above the results, in the demo order. Labels are resolved
   /// in the view so they follow the app language.

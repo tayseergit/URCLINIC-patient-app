@@ -2,7 +2,10 @@ import 'package:equatable/equatable.dart';
 
 import 'appointment.dart';
 import 'clinic.dart';
+import 'doctor.dart';
 import 'offer.dart';
+
+export 'doctor.dart' show DoctorGender;
 
 class HomeBanner extends Equatable {
   const HomeBanner({
@@ -84,21 +87,39 @@ class SearchResult extends Equatable {
     required this.title,
     this.subtitle,
     this.targetId,
+    this.clinicId,
+    this.clinicLabel,
+    this.departmentId,
+    this.departmentName,
   });
 
   final SearchResultType type;
   final String title;
 
-  /// e.g. "التخصص: طب الأسنان العام"
+  /// A ready-made second line (the mock). The API results leave it null and
+  /// the view builds it from [clinicLabel] and [departmentName].
   final String? subtitle;
+
+  /// Doctor id for a doctor, clinic id for a clinic.
   final String? targetId;
 
-  @override
-  List<Object?> get props => [type, title];
-}
+  /// The clinic (branch) the result belongs to, its label, and (specialty
+  /// and service results) the department it points to.
+  final String? clinicId;
+  final String? clinicLabel;
+  final String? departmentId;
+  final String? departmentName;
 
-/// "طبيب" / "طبيبة" in the search filter.
-enum DoctorGender { male, female }
+  @override
+  List<Object?> get props => [
+    type,
+    title,
+    subtitle,
+    targetId,
+    clinicId,
+    departmentId,
+  ];
+}
 
 /// C2 search filter.
 class SearchFilter extends Equatable {

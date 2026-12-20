@@ -107,6 +107,7 @@ class ApiAppointmentRepository implements AppointmentRepository {
         'time': '${two(at.hour)}:${two(at.minute)}',
         'specialityId': ?int.tryParse(request.departmentId ?? ''),
         'dependantId': ?int.tryParse(request.dependantId ?? ''),
+        'note': ?request.note,
       },
       options: Options(headers: {'Idempotency-Key': request.idempotencyKey}),
     );
@@ -201,9 +202,11 @@ class ApiAppointmentRepository implements AppointmentRepository {
         'arrived' => AppointmentStatus.arrived,
         'not_arrived' => AppointmentStatus.notArrived,
         'cancelled' => AppointmentStatus.cancelled,
-        _ => emergency
-            ? AppointmentStatus.goToClinic // 'new'
-            : AppointmentStatus.confirmed,
+        _ =>
+          emergency
+              ? AppointmentStatus
+                    .goToClinic // 'new'
+              : AppointmentStatus.confirmed,
       },
       cancelledBy: switch (cancellation?['by']) {
         'clinic' => CancelledBy.clinic,

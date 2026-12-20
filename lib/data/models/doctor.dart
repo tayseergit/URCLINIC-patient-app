@@ -48,6 +48,9 @@ class DoctorSchedule extends Equatable {
   List<Object?> get props => [weekly, leaves];
 }
 
+/// "طبيب" / "طبيبة" (search filter, `Doctor.gender`).
+enum DoctorGender { male, female }
+
 class Doctor extends Equatable {
   const Doctor({
     required this.id,
@@ -61,6 +64,7 @@ class Doctor extends Equatable {
     this.photoUrl,
     this.departmentIds = const [],
     this.schedule,
+    this.gender,
   });
 
   final String id;
@@ -85,6 +89,9 @@ class Doctor extends Equatable {
   /// Null when unknown (the mock): every day is then treated as open.
   final DoctorSchedule? schedule;
 
+  /// Null when the server does not say (and for the mock).
+  final DoctorGender? gender;
+
   /// Every shown field: a language switch changes the texts, not the id.
   @override
   List<Object?> get props => [
@@ -99,6 +106,7 @@ class Doctor extends Equatable {
     photoUrl,
     departmentIds,
     schedule,
+    gender,
   ];
 }
 

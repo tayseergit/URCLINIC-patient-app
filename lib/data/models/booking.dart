@@ -49,6 +49,7 @@ class BookingRequest extends Equatable {
     required this.idempotencyKey,
     this.departmentId,
     this.dependantId,
+    this.note,
   });
 
   final String clinicId;
@@ -60,6 +61,9 @@ class BookingRequest extends Equatable {
   /// Null = the account holder.
   final String? dependantId;
 
+  /// The medical-history text, sent exactly as typed (null when empty).
+  final String? note;
+
   @override
   List<Object?> get props => [
     clinicId,
@@ -68,6 +72,7 @@ class BookingRequest extends Equatable {
     idempotencyKey,
     departmentId,
     dependantId,
+    note,
   ];
 }
 

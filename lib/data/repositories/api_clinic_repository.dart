@@ -3,14 +3,18 @@ import 'package:dio/dio.dart';
 import '../models/clinic.dart';
 import '../models/doctor.dart';
 import '../models/insurance_company.dart';
+import '../models/home_feed.dart';
 import '../models/offer.dart';
+import '../models/search_branch.dart';
 import '../utils/branch_mapper.dart';
+import '../utils/local_search.dart';
 import '../utils/server_text.dart';
 import 'clinic_repository.dart';
 
 /// Branch data from GET /branches/{id}: the clinic page, its offers and its
-/// doctors all come from that one response. Slots, search and the map are not
-/// connected yet and still come from the mock.
+/// doctors all come from that one response. Search runs locally on all the
+/// branches. Slots and the map are not connected yet and still come from the
+/// mock.
 class ApiClinicRepository extends MockClinicRepository {
   ApiClinicRepository(this._dio);
 
@@ -58,30 +62,34 @@ class ApiClinicRepository extends MockClinicRepository {
           ? 'en'
           : 'ar';
     }
-    return localizedInsuranceCompanies(_insurersLang)!;
+    return _insurerNames(_insurersLang);
   }
 
   @override
   List<InsuranceCompany>? localizedInsuranceCompanies(String lang) {
-    final raw = _insurers;
-    if (raw == null) return null;
+    if (_insurers == null) return null;
+    // The app is showing [lang] now: the branches are read in it too.
     _insurersLang = lang;
-    return [
-      for (final c in raw)
-        InsuranceCompany(
-          id: c['id'] as int,
-          name: serverText(c['name'], lang),
-          logoUrl: (c['logo'] as String?)?.isNotEmpty == true
-              ? c['logo'] as String
-              : null,
-        ),
-    ];
+    _allLang = lang;
+    return _insurerNames(lang);
   }
+
+  List<InsuranceCompany> _insurerNames(String lang) => [
+    for (final c in _insurers ?? const <Map<String, dynamic>>[])
+      InsuranceCompany(
+        id: c['id'] as int,
+        name: serverText(c['name'], lang),
+        logoUrl: (c['logo'] as String?)?.isNotEmpty == true
+            ? c['logo'] as String
+            : null,
+      ),
+  ];
 
   // Every published branch (all pages of GET /branches), kept for the offers
   // list and its filter options.
   List<Map<String, dynamic>> _allBranches = const [];
   String _allLang = 'ar';
+  bool _branchesLoaded = false;
 
   /// Safety stop so a wrong `total` can never loop forever.
   static const _maxPages = 50;
@@ -104,6 +112,8 @@ class ApiClinicRepository extends MockClinicRepository {
     }
     _allBranches = branches;
     _allLang = lang;
+    _branchesLoaded = true;
+    _index = null;
   }
 
   /// Active offers of every branch (B4). Loaded again on each call so they
@@ -112,6 +122,56 @@ class ApiClinicRepository extends MockClinicRepository {
   Future<List<Offer>> allOffers() async {
     await _loadAllBranches();
     return [for (final b in _allBranches) ...BranchMapper.offers(b, _allLang)];
+  }
+
+  // -------------------------------------------------------------- search
+  // The search page works on the branches above, read once: no request is
+  // made while typing or filtering (see [LocalSearch]).
+  List<SearchBranch>? _index;
+  String _indexLang = 'ar';
+
+  /// Loads what the search needs, once: every branch and the companies.
+  Future<void> _prepareSearch() async {
+    if (!_branchesLoaded) await _loadAllBranches();
+    if (_insurers == null) {
+      try {
+        await insuranceCompanies(refresh: false);
+      } on DioException {
+        // Only the insurance filter is lost; the search still works.
+      }
+    }
+  }
+
+  List<SearchBranch> get _searchBranches {
+    if (_index == null || _indexLang != _allLang) {
+      _indexLang = _allLang;
+      _index = [
+        for (final b in _allBranches)
+          SearchBranch(
+            clinic: BranchMapper.clinic(b, _allLang, baseUrl: _base),
+            doctors: BranchMapper.doctors(b, _allLang, baseUrl: _base),
+          ),
+      ];
+    }
+    return _index!;
+  }
+
+  List<InsuranceCompany> get _companies => _insurerNames(_allLang);
+
+  @override
+  Future<List<SearchResult>> search(String query, SearchFilter filter) async {
+    await _prepareSearch();
+    return LocalSearch.run(_searchBranches, _companies, query, filter);
+  }
+
+  @override
+  int searchCount(String query, SearchFilter filter) =>
+      LocalSearch.run(_searchBranches, _companies, query, filter).length;
+
+  @override
+  Future<SearchFilterOptions> searchFilterOptions() async {
+    await _prepareSearch();
+    return LocalSearch.options(_searchBranches, _companies);
   }
 
   /// Departments that have an active offer: the B5 "التخصص" options.
