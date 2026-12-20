@@ -49,6 +49,7 @@ class Appointment extends Equatable {
     this.doctorName,
     this.specialty,
     this.area,
+    this.clinicPhone,
     this.patientName = 'مريم تجريبي',
     this.dependantName,
     this.holderName,
@@ -63,6 +64,9 @@ class Appointment extends Equatable {
   final String? doctorName;
   final String? specialty;
   final String? area;
+
+  /// Branch phone, used by "تواصل معنا".
+  final String? clinicPhone;
 
   /// Account holder name.
   final String patientName;
@@ -89,6 +93,7 @@ class Appointment extends Equatable {
     doctorName,
     specialty,
     area,
+    clinicPhone,
     patientName,
     dependantName,
     holderName,

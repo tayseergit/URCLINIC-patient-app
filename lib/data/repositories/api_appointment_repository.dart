@@ -190,6 +190,7 @@ class ApiAppointmentRepository implements AppointmentRepository {
       clinicLabel: branchName.isEmpty ? clinic : '$clinic – $branchName',
       doctorName: _doctorName(serverText(doctor?['name'], lang), lang),
       specialty: _nullIfEmpty(serverText(dept?['name'], lang)),
+      clinicPhone: _nullIfEmpty(profile?['phone'] as String? ?? ''),
       patientName: serverText(a['patient']?['name'], lang),
       holderName: holder,
       dependantName: holder == null

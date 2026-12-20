@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/utils/external_launcher.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -129,6 +130,9 @@ class _AppointmentsView extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s12),
                 AppointmentCard(
                   appointment: a,
+                  onContact: a.clinicPhone == null
+                      ? null
+                      : () => ExternalLauncher.call(a.clinicPhone!),
                   onCancel: a.status == AppointmentStatus.confirmed
                       ? () => _confirmCancel(context, a)
                       : null,
