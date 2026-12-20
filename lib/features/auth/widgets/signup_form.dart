@@ -17,15 +17,44 @@ import 'signup_issue_text.dart';
 
 /// Signup inputs, terms checkbox and submit button.
 /// Validation messages come from [SignupState.errors].
-class SignupForm extends StatelessWidget {
+class SignupForm extends StatefulWidget {
   const SignupForm({super.key});
+
+  @override
+  State<SignupForm> createState() => _SignupFormState();
+}
+
+class _SignupFormState extends State<SignupForm> {
+  final _keys = {for (final f in SignupField.values) f: GlobalKey()};
+
+  /// Brings the first field (in form order) that has an error into view.
+  void _scrollToFirstError(Map<SignupField, SignupIssue> errors) {
+    for (final field in SignupField.values) {
+      if (!errors.containsKey(field)) continue;
+      final target = _keys[field]?.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(
+          target,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+          alignment: 0.2,
+        );
+      }
+      return;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final copy = context.l10n;
     final cubit = context.read<SignupCubit>();
 
-    return BlocBuilder<SignupCubit, SignupState>(
+    return BlocConsumer<SignupCubit, SignupState>(
+      // Local validation (every press) and server errors (after the request).
+      listenWhen: (a, b) =>
+          (a.attempt != b.attempt) ||
+          (a.status != b.status && b.status == SignupStatus.failure),
+      listener: (context, state) => _scrollToFirstError(state.errors),
       builder: (context, state) {
         String? error(SignupField field) => state.errorFor(field, copy);
 
@@ -35,16 +64,19 @@ class SignupForm extends StatelessWidget {
           children: [
             _Group([
               _NameField(
+                key: _keys[SignupField.firstName],
                 label: context.l10n.commonFirstName,
                 controller: cubit.firstName,
                 errorText: error(SignupField.firstName),
               ),
               _NameField(
+                key: _keys[SignupField.middleName],
                 label: context.l10n.authMiddleName,
                 controller: cubit.middleName,
                 errorText: error(SignupField.middleName),
               ),
               _NameField(
+                key: _keys[SignupField.familyName],
                 label: context.l10n.commonLastName,
                 controller: cubit.familyName,
                 errorText: error(SignupField.familyName),
@@ -52,6 +84,7 @@ class SignupForm extends StatelessWidget {
             ]),
             _Group([
               AppField(
+                key: _keys[SignupField.civilId],
                 label: context.l10n.authCivilId,
                 required: true,
                 child: AppTextField(
@@ -63,6 +96,7 @@ class SignupForm extends StatelessWidget {
                 ),
               ),
               AppField(
+                key: _keys[SignupField.email],
                 label: context.l10n.authEmail,
                 required: true,
                 child: AppTextField(
@@ -74,6 +108,7 @@ class SignupForm extends StatelessWidget {
                 ),
               ),
               AppField(
+                key: _keys[SignupField.phone],
                 label: context.l10n.commonPhone,
                 required: true,
                 child: AppPhoneField(
@@ -84,6 +119,7 @@ class SignupForm extends StatelessWidget {
             ]),
             _Group([
               AppField(
+                key: _keys[SignupField.birthDate],
                 label: context.l10n.commonBirthDate,
                 required: true,
                 child: AppDateField(
@@ -94,6 +130,7 @@ class SignupForm extends StatelessWidget {
                 ),
               ),
               AppField(
+                key: _keys[SignupField.gender],
                 label: context.l10n.commonGender,
                 required: true,
                 child: Column(
@@ -118,6 +155,7 @@ class SignupForm extends StatelessWidget {
               ),
             ]),
             AppField(
+              key: _keys[SignupField.password],
               label: context.l10n.commonPassword,
               required: true,
               child: AppPasswordField(
@@ -127,6 +165,7 @@ class SignupForm extends StatelessWidget {
               ),
             ),
             Column(
+              key: _keys[SignupField.terms],
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AgreeTermsCheckbox(
@@ -172,6 +211,7 @@ class _Group extends StatelessWidget {
 
 class _NameField extends StatelessWidget {
   const _NameField({
+    super.key,
     required this.label,
     required this.controller,
     this.errorText,

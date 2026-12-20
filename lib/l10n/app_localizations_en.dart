@@ -236,6 +236,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'An account already exists with these details';
 
   @override
+  String get errorsSmsCooldown => 'Please wait before requesting a new code';
+
+  @override
+  String get errorsEmergencyUnavailable =>
+      'Emergency is not available right now';
+
+  @override
+  String get authEmailTaken => 'This email is already registered';
+
+  @override
+  String get authPhoneTaken => 'This phone number is already registered';
+
+  @override
+  String get authCivilIdTaken => 'This Civil ID is already registered';
+
+  @override
   String get errorsUnknown => 'Something went wrong. Please try again';
 
   @override
@@ -939,10 +955,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorsSlotTaken => 'This time was just booked, pick another time';
-
-  @override
-  String get errorsEmergencyUnavailable =>
-      'Emergency is not available right now';
 
   @override
   String get emergencyAlreadyRequested =>

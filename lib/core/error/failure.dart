@@ -31,6 +31,8 @@ class Failure implements Exception {
         'slot_taken' => l10n.errorsSlotTaken,
         'invalid_code' => l10n.errorsInvalidCode,
         'account_exists' => l10n.errorsAccountExists,
+        'sms_cooldown' => l10n.errorsSmsCooldown,
+        'emergency_unavailable' => l10n.errorsEmergencyUnavailable,
         'validation' => l10n.commonRequiredFields,
         _ => l10n.errorsUnknown,
       };

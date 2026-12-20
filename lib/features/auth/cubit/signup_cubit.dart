@@ -19,6 +19,7 @@ class SignupState extends Equatable {
     this.errors = const {},
     this.challenge,
     this.failure,
+    this.attempt = 0,
   });
 
   final DateTime? birthDate;
@@ -28,6 +29,9 @@ class SignupState extends Equatable {
   final Map<SignupField, SignupIssue> errors;
   final VerificationChallenge? challenge;
   final Failure? failure;
+
+  /// Number of submit presses; lets the view react to every press.
+  final int attempt;
 
   bool get isSubmitting => status == SignupStatus.submitting;
 
@@ -41,6 +45,7 @@ class SignupState extends Equatable {
     Failure? failure,
     bool clearFailure = false,
     bool clearChallenge = false,
+    int? attempt,
   }) {
     return SignupState(
       birthDate: birthDate ?? this.birthDate,
@@ -50,6 +55,7 @@ class SignupState extends Equatable {
       errors: errors ?? this.errors,
       challenge: clearChallenge ? null : challenge ?? this.challenge,
       failure: clearFailure ? null : failure ?? this.failure,
+      attempt: attempt ?? this.attempt,
     );
   }
 
@@ -62,14 +68,27 @@ class SignupState extends Equatable {
     errors,
     challenge,
     failure,
+    attempt,
   ];
 }
 
 class SignupCubit extends Cubit<SignupState> {
   SignupCubit(this._auth, {bool agreed = false})
-    : super(SignupState(agreed: agreed));
+    : super(SignupState(agreed: agreed)) {
+    // A "taken" error is stale as soon as the user edits that field.
+    for (final entry in _serverFields.values) {
+      _controllerOf(entry).addListener(() => _clearTaken(entry));
+    }
+  }
 
   final AuthRepository _auth;
+
+  /// Server field names (response `errors` keys) mapped to form fields.
+  static const _serverFields = {
+    'email': SignupField.email,
+    'phone': SignupField.phone,
+    'civilId': SignupField.civilId,
+  };
 
   final firstName = TextEditingController();
   final middleName = TextEditingController();
@@ -100,6 +119,7 @@ class SignupCubit extends Cubit<SignupState> {
         errors: errors,
         clearFailure: true,
         clearChallenge: true,
+        attempt: state.attempt + 1,
       ),
     );
     if (errors.isNotEmpty) return;
@@ -146,9 +166,35 @@ class SignupCubit extends Cubit<SignupState> {
     acceptTerms: state.agreed,
   );
 
+  TextEditingController _controllerOf(SignupField field) => switch (field) {
+    SignupField.email => email,
+    SignupField.phone => phone,
+    _ => civilId,
+  };
+
+  void _clearTaken(SignupField field) {
+    if (isClosed || state.errors[field] != SignupIssue.taken) return;
+    emit(state.copyWith(errors: _without(field)));
+  }
+
+  /// Field errors the server reported (e.g. `account_exists`).
+  Map<SignupField, SignupIssue> _serverErrors(Failure failure) => {
+    for (final entry in failure.fieldErrors.entries)
+      ?_serverFields[entry.key]: SignupIssue.taken,
+  };
+
   void _fail(Failure failure) {
     if (isClosed) return;
-    emit(state.copyWith(status: SignupStatus.failure, failure: failure));
+    final fieldErrors = failure.code == 'account_exists'
+        ? _serverErrors(failure)
+        : const <SignupField, SignupIssue>{};
+    emit(
+      state.copyWith(
+        status: SignupStatus.failure,
+        failure: failure,
+        errors: {...state.errors, ...fieldErrors},
+      ),
+    );
   }
 
   @override

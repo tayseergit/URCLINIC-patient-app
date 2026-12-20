@@ -530,6 +530,36 @@ abstract class AppLocalizations {
   /// **'هذا الحساب مسجّل مسبقًا'**
   String get errorsAccountExists;
 
+  /// No description provided for @errorsSmsCooldown.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتظر قليلاً قبل طلب رمز جديد'**
+  String get errorsSmsCooldown;
+
+  /// No description provided for @errorsEmergencyUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطوارئ غير متاحة الحين'**
+  String get errorsEmergencyUnavailable;
+
+  /// No description provided for @authEmailTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا البريد الإلكتروني مسجّل مسبقًا'**
+  String get authEmailTaken;
+
+  /// No description provided for @authPhoneTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف هذا مسجّل مسبقًا'**
+  String get authPhoneTaken;
+
+  /// No description provided for @authCivilIdTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرقم المدني مسجّل مسبقًا'**
+  String get authCivilIdTaken;
+
   /// No description provided for @errorsUnknown.
   ///
   /// In ar, this message translates to:
@@ -1825,12 +1855,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هالوقت انحجز، اختر وقت ثاني'**
   String get errorsSlotTaken;
-
-  /// No description provided for @errorsEmergencyUnavailable.
-  ///
-  /// In ar, this message translates to:
-  /// **'الطوارئ غير متاحة الحين'**
-  String get errorsEmergencyUnavailable;
 
   /// No description provided for @emergencyAlreadyRequested.
   ///

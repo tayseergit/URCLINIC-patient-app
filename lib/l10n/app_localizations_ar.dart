@@ -231,6 +231,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorsAccountExists => 'هذا الحساب مسجّل مسبقًا';
 
   @override
+  String get errorsSmsCooldown => 'انتظر قليلاً قبل طلب رمز جديد';
+
+  @override
+  String get errorsEmergencyUnavailable => 'الطوارئ غير متاحة الحين';
+
+  @override
+  String get authEmailTaken => 'هذا البريد الإلكتروني مسجّل مسبقًا';
+
+  @override
+  String get authPhoneTaken => 'رقم الهاتف هذا مسجّل مسبقًا';
+
+  @override
+  String get authCivilIdTaken => 'هذا الرقم المدني مسجّل مسبقًا';
+
+  @override
   String get errorsUnknown => 'حدث خطأ، حاول مجدداً';
 
   @override
@@ -929,9 +944,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorsSlotTaken => 'هالوقت انحجز، اختر وقت ثاني';
-
-  @override
-  String get errorsEmergencyUnavailable => 'الطوارئ غير متاحة الحين';
 
   @override
   String get emergencyAlreadyRequested => 'عندك طلب طوارئ قائم';

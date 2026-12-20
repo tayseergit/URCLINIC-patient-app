@@ -7,7 +7,7 @@ import 'server_text.dart';
 /// Real response (checked 2026-12-20): `kind: appointment_confirmed`,
 /// `payload: {appointmentId, day, time}`, `createdAt: 'yyyy-MM-dd HH:mm:ss'`.
 /// The server sends no title or body, so the screen builds them from ARB.
-/// Other kinds are still ASSUMPTION(api) (see BACKEND_NOTIFICATIONS_REQUEST.md):
+/// Other kinds are still ASSUMPTION(api) (see BACKEND_REQUESTS_ROUND_2.md):
 /// an unknown `kind` becomes [NotificationType.unknown].
 abstract final class NotificationMapper {
   static AppNotification map(Map<String, dynamic> json, String lang) {

@@ -12,7 +12,17 @@ enum SignupField {
 }
 
 /// Why a field failed validation. The view turns it into localized text.
-enum SignupIssue { required, civilId, email, phone, passwordTooShort, terms }
+enum SignupIssue {
+  required,
+  civilId,
+  email,
+  phone,
+  passwordTooShort,
+  terms,
+
+  /// Reported by the server: already registered.
+  taken,
+}
 
 abstract final class SignupValidator {
   static final _civilId = RegExp(r'^\d{12}$');

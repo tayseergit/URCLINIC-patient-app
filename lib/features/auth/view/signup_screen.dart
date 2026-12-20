@@ -6,6 +6,7 @@ import 'package:urclinic_patient_app/features/auth/widgets/auth_switch_line.dart
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../cubit/signup_cubit.dart';
+import '../cubit/signup_validator.dart';
 import '../widgets/auth_widgets.dart';
 import '../widgets/signup_form.dart';
 import '../../../data/repositories/auth_repository.dart';
@@ -39,6 +40,8 @@ class _SignupView extends StatelessWidget {
         final challenge = state.challenge;
 
         if (state.status == SignupStatus.failure && failure != null) {
+          // Field errors are shown under the fields, not in a SnackBar.
+          if (state.errors.containsValue(SignupIssue.taken)) return;
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
