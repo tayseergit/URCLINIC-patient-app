@@ -554,6 +554,18 @@ abstract class AppLocalizations {
   /// **'ترتيب حسب'**
   String get homeSortBy;
 
+  /// No description provided for @homeInsuranceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار شركة التأمين'**
+  String get homeInsuranceHint;
+
+  /// No description provided for @homeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get homeAll;
+
   /// No description provided for @homeSortAz.
   ///
   /// In ar, this message translates to:

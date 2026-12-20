@@ -34,7 +34,6 @@ class Clinic extends Equatable {
     this.area,
     this.offerLine,
     this.emergency = false,
-    this.acceptsInsurance = false,
     this.photoCount = 0,
     this.logoUrl,
     this.photoUrls = const [],
@@ -43,7 +42,7 @@ class Clinic extends Equatable {
     this.mapsUrl,
     this.departments = const [],
     this.workingHours = const [],
-    this.insurers = const [],
+    this.insuranceIds = const [],
     this.mapX,
     this.mapY,
   });
@@ -62,7 +61,11 @@ class Clinic extends Equatable {
   /// Orange line under the clinic in lists, e.g. "خصم ٢٠٪ على تنظيف الأسنان".
   final String? offerLine;
   final bool emergency;
-  final bool acceptsInsurance;
+
+  /// Ids of the insurance companies the branch accepts (names come from
+  /// GET /insurance-companies). Empty = no insurance.
+  final List<int> insuranceIds;
+  bool get acceptsInsurance => insuranceIds.isNotEmpty;
   final int photoCount;
 
   /// Logo and gallery images (API only; empty = placeholder).
@@ -75,7 +78,6 @@ class Clinic extends Equatable {
   final String? mapsUrl;
   final List<Department> departments;
   final List<WorkingDay> workingHours;
-  final List<String> insurers;
 
   /// Pin position on the static map image (0..1).
   final double? mapX;
@@ -94,7 +96,6 @@ class Clinic extends Equatable {
     area,
     offerLine,
     emergency,
-    acceptsInsurance,
     photoCount,
     logoUrl,
     photoUrls,
@@ -103,7 +104,7 @@ class Clinic extends Equatable {
     mapsUrl,
     departments,
     workingHours,
-    insurers,
+    insuranceIds,
     mapX,
     mapY,
   ];

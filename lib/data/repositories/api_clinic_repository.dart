@@ -2,8 +2,10 @@ import 'package:dio/dio.dart';
 
 import '../models/clinic.dart';
 import '../models/doctor.dart';
+import '../models/insurance_company.dart';
 import '../models/offer.dart';
 import '../utils/branch_mapper.dart';
+import '../utils/server_text.dart';
 import 'clinic_repository.dart';
 
 /// Branch data from GET /branches/{id}: the clinic page, its offers and its
@@ -36,6 +38,45 @@ class ApiClinicRepository extends MockClinicRepository {
   }
 
   String get _base => _dio.options.baseUrl;
+
+  // GET /insurance-companies as sent (both languages), so a language switch
+  // re-maps the names with no request.
+  List<Map<String, dynamic>>? _insurers;
+
+  // The language the names were last shown in, so a screen opened after a
+  // language switch reuses the list without asking the server again.
+  String _insurersLang = 'ar';
+
+  @override
+  Future<List<InsuranceCompany>> insuranceCompanies({
+    bool refresh = true,
+  }) async {
+    if (refresh || _insurers == null) {
+      final r = await _dio.get<List<dynamic>>('/insurance-companies');
+      _insurers = (r.data ?? const []).cast<Map<String, dynamic>>();
+      _insurersLang = r.requestOptions.headers['X-Locale'] == 'en'
+          ? 'en'
+          : 'ar';
+    }
+    return localizedInsuranceCompanies(_insurersLang)!;
+  }
+
+  @override
+  List<InsuranceCompany>? localizedInsuranceCompanies(String lang) {
+    final raw = _insurers;
+    if (raw == null) return null;
+    _insurersLang = lang;
+    return [
+      for (final c in raw)
+        InsuranceCompany(
+          id: c['id'] as int,
+          name: serverText(c['name'], lang),
+          logoUrl: (c['logo'] as String?)?.isNotEmpty == true
+              ? c['logo'] as String
+              : null,
+        ),
+    ];
+  }
 
   // Every published branch (all pages of GET /branches), kept for the offers
   // list and its filter options.
@@ -70,9 +111,7 @@ class ApiClinicRepository extends MockClinicRepository {
   @override
   Future<List<Offer>> allOffers() async {
     await _loadAllBranches();
-    return [
-      for (final b in _allBranches) ...BranchMapper.offers(b, _allLang),
-    ];
+    return [for (final b in _allBranches) ...BranchMapper.offers(b, _allLang)];
   }
 
   /// Departments that have an active offer: the B5 "التخصص" options.

@@ -248,6 +248,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSortBy => 'Sort by';
 
   @override
+  String get homeInsuranceHint => 'Choose an insurance company';
+
+  @override
+  String get homeAll => 'All';
+
+  @override
   String get homeSortAz => 'A to Z';
 
   @override

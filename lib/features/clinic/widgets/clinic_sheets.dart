@@ -10,6 +10,7 @@ import '../../../core/widgets/app_overlays.dart';
 import '../../../core/widgets/app_surfaces.dart';
 import '../../../core/utils/external_launcher.dart';
 import '../../../data/models/clinic.dart';
+import '../../../data/models/insurance_company.dart';
 import '../../../core/l10n/l10n.dart';
 
 /// D2-Hours
@@ -75,7 +76,10 @@ Future<void> showAddressSheet(BuildContext context, Clinic clinic) {
 }
 
 /// D4-Insurance
-Future<void> showInsuranceSheet(BuildContext context, Clinic clinic) {
+Future<void> showInsuranceSheet(
+  BuildContext context,
+  List<InsuranceCompany> insurers,
+) {
   return showAppSheet<void>(
     context,
     title: context.l10n.clinicInsurersTitle,
@@ -86,7 +90,7 @@ Future<void> showInsuranceSheet(BuildContext context, Clinic clinic) {
         children: [
           Column(
             children: [
-              for (final name in clinic.insurers)
+              for (final company in insurers)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
                   child: Row(
@@ -94,17 +98,29 @@ Future<void> showInsuranceSheet(BuildContext context, Clinic clinic) {
                     children: [
                       Semantics(
                         image: true,
-                        label: context.l10n.clinicInsurerLogo(name),
+                        label: context.l10n.clinicInsurerLogo(company.name),
                         child: Container(
                           width: 52,
                           height: 52,
+                          clipBehavior: Clip.antiAlias,
                           decoration: BoxDecoration(
                             color: AppColors.page,
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
+                          // No logo yet = the plain placeholder box.
+                          child: company.logoUrl == null
+                              ? null
+                              : Image.network(
+                                  company.logoUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) =>
+                                      const SizedBox.shrink(),
+                                ),
                         ),
                       ),
-                      Expanded(child: Text(name, style: AppText.bodyStrong)),
+                      Expanded(
+                        child: Text(company.name, style: AppText.bodyStrong),
+                      ),
                       const AppIcon(
                         AppIcons.check,
                         strokeWidth: 2.4,

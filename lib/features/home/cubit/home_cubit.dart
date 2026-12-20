@@ -8,6 +8,7 @@ import '../../../core/error/failure.dart';
 import '../../../data/models/appointment.dart';
 import '../../../data/models/clinic.dart';
 import '../../../data/models/home_feed.dart';
+import '../../../data/models/insurance_company.dart';
 import '../../../data/repositories/appointment_repository.dart';
 import '../../../data/repositories/clinic_repository.dart';
 
@@ -21,37 +22,37 @@ class HomeFilter extends Equatable {
   const HomeFilter({
     this.emergency = false,
     this.discounts = false,
-    this.insurance = false,
+    this.insurerIds = const {},
   });
 
   final bool emergency;
   final bool discounts;
 
-  /// "يقبل التأمين". The server sends no company names yet, so this only
-  /// tells whether the branch accepts insurance (see BACKEND_REQUESTS #3).
-  final bool insurance;
+  /// Selected insurance companies (ids); any selection = "يقبل التأمين".
+  /// A branch matches when it accepts at least one of them.
+  final Set<int> insurerIds;
 
   /// Number shown in "فلتر (n)".
   int get activeCount =>
-      (emergency ? 1 : 0) + (discounts ? 1 : 0) + (insurance ? 1 : 0);
+      (emergency ? 1 : 0) + (discounts ? 1 : 0) + (insurerIds.isEmpty ? 0 : 1);
 
   bool matches(Clinic c) =>
       (!emergency || c.emergency) &&
       (!discounts || c.offerLine != null) &&
-      (!insurance || c.acceptsInsurance);
+      (insurerIds.isEmpty || c.insuranceIds.any(insurerIds.contains));
 
   HomeFilter copyWith({
     bool? emergency,
     bool? discounts,
-    bool? insurance,
+    Set<int>? insurerIds,
   }) => HomeFilter(
     emergency: emergency ?? this.emergency,
     discounts: discounts ?? this.discounts,
-    insurance: insurance ?? this.insurance,
+    insurerIds: insurerIds ?? this.insurerIds,
   );
 
   @override
-  List<Object?> get props => [emergency, discounts, insurance];
+  List<Object?> get props => [emergency, discounts, insurerIds];
 }
 
 class HomeState extends Equatable {
@@ -59,12 +60,16 @@ class HomeState extends Equatable {
     this.feed,
     this.filter = const HomeFilter(),
     this.sort = HomeSort.az,
+    this.insuranceCompanies = const [],
     this.status = HomeStatus.loading,
     this.offline = false,
   });
 
   final HomeFeed? feed;
   final HomeStatus status;
+
+  /// Options of "يقبل التأمين" in the filter.
+  final List<InsuranceCompany> insuranceCompanies;
 
   /// The load failed because there is no internet connection (vs. an
   /// unknown error). Only meaningful when [status] is [HomeStatus.failure].
@@ -94,12 +99,14 @@ class HomeState extends Equatable {
     HomeFeed? feed,
     HomeFilter? filter,
     HomeSort? sort,
+    List<InsuranceCompany>? insuranceCompanies,
     HomeStatus? status,
     bool? offline,
   }) => HomeState(
     feed: feed ?? this.feed,
     filter: filter ?? this.filter,
     sort: sort ?? this.sort,
+    insuranceCompanies: insuranceCompanies ?? this.insuranceCompanies,
     status: status ?? this.status,
     offline: offline ?? this.offline,
   );
@@ -109,6 +116,7 @@ class HomeState extends Equatable {
     feed,
     filter,
     sort,
+    insuranceCompanies,
     status,
     offline,
   ];
@@ -147,13 +155,16 @@ class HomeCubit extends Cubit<HomeState> {
       // Both run together. GET /branches is required: its error is the
       // one reported. The next appointment never throws (see below).
       final nextFuture = _nextAppointment();
+      final insurersFuture = _insuranceCompanies();
       final remote = await _adverts.fetchHome();
       final next = await nextFuture;
+      final insurers = await insurersFuture;
       if (isClosed) return;
 
       emit(
         state.copyWith(
           feed: _withRemote(state.feed ?? base, remote, next),
+          insuranceCompanies: insurers,
           status: HomeStatus.ready,
         ),
       );
@@ -179,6 +190,17 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
+  /// The insurance companies of the filter, or none when they could not be
+  /// loaded: only the insurance option is hidden, the home still shows.
+  Future<List<InsuranceCompany>> _insuranceCompanies() async {
+    try {
+      return await _clinics.insuranceCompanies();
+    } catch (e, s) {
+      developer.log('Insurance companies failed', error: e, stackTrace: s);
+      return const [];
+    }
+  }
+
   /// Language switch: shows the server texts already loaded in [lang].
   /// No request is made; nothing happens before the first load finishes.
   void relocalize(String lang) {
@@ -188,7 +210,12 @@ class HomeCubit extends Cubit<HomeState> {
     final next =
         _appointments.localized(AppointmentsTab.upcoming, lang)?.firstOrNull ??
         feed.nextAppointment;
-    emit(state.copyWith(feed: _withRemote(feed, remote, next)));
+    emit(
+      state.copyWith(
+        feed: _withRemote(feed, remote, next),
+        insuranceCompanies: _clinics.localizedInsuranceCompanies(lang),
+      ),
+    );
   }
 
   HomeFeed _withRemote(

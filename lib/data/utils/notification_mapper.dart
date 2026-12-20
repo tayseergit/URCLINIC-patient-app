@@ -44,8 +44,7 @@ abstract final class NotificationMapper {
       'appointmentconfirmed' ||
       'bookingconfirmed' ||
       'booking' ||
-      'newbooking' =>
-        NotificationType.bookingConfirmed,
+      'newbooking' => NotificationType.bookingConfirmed,
       'cliniccancelled' ||
       'cliniccancellation' ||
       'doctorremoved' => NotificationType.clinicCancelled,
@@ -54,8 +53,7 @@ abstract final class NotificationMapper {
       'appointmentcancelled' => NotificationType.cancelled,
       'reminder2h' || 'reminder2hours' => NotificationType.reminder2h,
       'reminder24h' || 'reminder24hours' => NotificationType.reminder24h,
-      'accountdeletion' ||
-      'accountdeleted' => NotificationType.accountDeletion,
+      'accountdeletion' || 'accountdeleted' => NotificationType.accountDeletion,
       'admin' || 'campaign' || 'offer' || 'marketing' => NotificationType.admin,
       _ => NotificationType.unknown,
     };

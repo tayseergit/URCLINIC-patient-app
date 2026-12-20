@@ -27,9 +27,8 @@ class NotificationsScreen extends StatelessWidget {
       create: (c) => NotificationsCubit(c.read<NotificationRepository>()),
       child: BlocListener<AppLocaleCubit, Locale>(
         listenWhen: (a, b) => a.languageCode != b.languageCode,
-        listener: (context, locale) => context
-            .read<NotificationsCubit>()
-            .relocalize(locale.languageCode),
+        listener: (context, locale) =>
+            context.read<NotificationsCubit>().relocalize(locale.languageCode),
         child: const _NotificationsView(),
       ),
     );
@@ -74,7 +73,8 @@ class _NotificationsView extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.s16),
                   switch (s.status) {
-                    NotificationsStatus.loading => const NotificationsSkeleton(),
+                    NotificationsStatus.loading =>
+                      const NotificationsSkeleton(),
                     NotificationsStatus.failure => AppErrorView(
                       offline: s.offline,
                       onRetry: cubit.load,

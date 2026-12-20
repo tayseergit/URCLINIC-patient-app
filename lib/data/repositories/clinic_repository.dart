@@ -2,6 +2,7 @@ import '../mock/mock_data.dart';
 import '../models/clinic.dart';
 import '../models/doctor.dart';
 import '../models/home_feed.dart';
+import '../models/insurance_company.dart';
 import '../models/offer.dart';
 
 /// Clinics, offers, doctors, slots and search.
@@ -9,6 +10,15 @@ abstract interface class ClinicRepository {
   Future<HomeFeed> homeFeed();
   Future<List<Offer>> allOffers();
   Future<List<String>> offerSpecialties();
+
+  /// Every insurance company (GET /insurance-companies). A branch lists the
+  /// ones it accepts by id in `Clinic.insuranceIds`. [refresh] false reuses
+  /// the list already loaded, if any.
+  Future<List<InsuranceCompany>> insuranceCompanies({bool refresh = true});
+
+  /// The companies already loaded, shown in [lang] with no request. Null when
+  /// nothing was loaded (always null for the mock).
+  List<InsuranceCompany>? localizedInsuranceCompanies(String lang);
 
   /// Offers of one clinic (B4 opened from the clinic page).
   Future<List<Offer>> clinicOffers(String clinicId);
@@ -67,6 +77,14 @@ class MockClinicRepository implements ClinicRepository {
 
   @override
   Future<List<String>> offerSpecialties() async => MockData.offerSpecialties;
+
+  @override
+  Future<List<InsuranceCompany>> insuranceCompanies({
+    bool refresh = true,
+  }) async => MockData.insuranceCompanies;
+
+  @override
+  List<InsuranceCompany>? localizedInsuranceCompanies(String lang) => null;
 
   @override
   Future<List<Offer>> clinicOffers(String clinicId) async =>

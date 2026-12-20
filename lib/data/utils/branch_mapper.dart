@@ -88,8 +88,10 @@ abstract final class BranchMapper {
       mapsUrl: _nullIfEmpty(profile?['mapsUrl'] as String? ?? ''),
       offerLine: offerLine(active, lang),
       emergency: branch['emergencyOn'] == true,
-      acceptsInsurance:
-          (branch['insuranceIds'] as List? ?? const []).isNotEmpty,
+      insuranceIds: [
+        for (final id in branch['insuranceIds'] as List? ?? const [])
+          if (id is int) id,
+      ],
       photoCount: (branch['insidePhotos'] as List? ?? const []).length,
       logoUrl: _url(branch['logo'], baseUrl),
       photoUrls: _photoUrls(branch, baseUrl),

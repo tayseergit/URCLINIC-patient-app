@@ -6,17 +6,18 @@ import '../../../data/models/app_notification.dart';
 /// Texts of a notification that come from the ARB files, not the server.
 extension NotificationTexts on AppNotification {
   /// The server title, or the default one of [type].
-  String titleOf(AppLocalizations l10n) =>
-      (title?.isNotEmpty ?? false) ? title! : switch (type) {
-        NotificationType.bookingConfirmed => l10n.notificationsTitleBooking,
-        NotificationType.reminder2h => l10n.notificationsTitleReminder2h,
-        NotificationType.reminder24h => l10n.notificationsTitleReminder24h,
-        NotificationType.clinicCancelled ||
-        NotificationType.cancelled ||
-        NotificationType.accountDeletion => l10n.notificationsTitleCancelled,
-        NotificationType.admin ||
-        NotificationType.unknown => l10n.commonNotifications,
-      };
+  String titleOf(AppLocalizations l10n) => (title?.isNotEmpty ?? false)
+      ? title!
+      : switch (type) {
+          NotificationType.bookingConfirmed => l10n.notificationsTitleBooking,
+          NotificationType.reminder2h => l10n.notificationsTitleReminder2h,
+          NotificationType.reminder24h => l10n.notificationsTitleReminder24h,
+          NotificationType.clinicCancelled ||
+          NotificationType.cancelled ||
+          NotificationType.accountDeletion => l10n.notificationsTitleCancelled,
+          NotificationType.admin ||
+          NotificationType.unknown => l10n.commonNotifications,
+        };
 
   /// The server body, or one built from the appointment number and time.
   String bodyOf(AppLocalizations l10n) {
@@ -34,17 +35,10 @@ extension NotificationTexts on AppNotification {
         date,
         time,
       ),
-      NotificationType.cancelled ||
-      NotificationType.clinicCancelled => l10n.notificationsBodyCancelled(
-        n,
-        date,
-        time,
-      ),
-      NotificationType.reminder2h ||
-      NotificationType.reminder24h => l10n.notificationsBodyReminder(
-        date,
-        time,
-      ),
+      NotificationType.cancelled || NotificationType.clinicCancelled =>
+        l10n.notificationsBodyCancelled(n, date, time),
+      NotificationType.reminder2h || NotificationType.reminder24h =>
+        l10n.notificationsBodyReminder(date, time),
       _ => '',
     };
   }

@@ -31,6 +31,7 @@ class HomeClinicsHeader extends StatelessWidget {
             final f = await showHomeFilterSheet(
               context,
               initial: state.filter,
+              insuranceCompanies: state.insuranceCompanies,
               countFor: cubit.countFor,
             );
             if (f != null) cubit.applyFilter(f);

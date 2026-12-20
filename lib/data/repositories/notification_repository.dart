@@ -28,9 +28,7 @@ class MockNotificationRepository implements NotificationRepository {
 
   @override
   Future<void> markSeen(int id) async {
-    _items = [
-      for (final n in _items) n.id == id ? n.copyWith(read: true) : n,
-    ];
+    _items = [for (final n in _items) n.id == id ? n.copyWith(read: true) : n];
   }
 
   @override

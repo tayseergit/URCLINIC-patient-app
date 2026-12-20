@@ -6,6 +6,7 @@ import '../models/appointment.dart';
 import '../models/clinic.dart';
 import '../models/doctor.dart';
 import '../models/home_feed.dart';
+import '../models/insurance_company.dart';
 import '../models/offer.dart';
 import '../models/patient.dart';
 
@@ -80,7 +81,7 @@ abstract final class MockData {
     area: 'السالمية',
     offerLine: 'خصم ٢٠٪ على تنظيف الأسنان',
     emergency: true,
-    acceptsInsurance: true,
+    insuranceIds: [1, 2, 3],
     photoCount: 4,
     address: 'السالمية، شارع تجريبي ١، قطعة ٣، مبنى ١٢، الدور الثاني',
     departments: [
@@ -112,11 +113,6 @@ abstract final class MockData {
       WorkingDay(day: 'الخميس', periods: ['١٠:٠٠ صباحاً – ٤:٠٠ مساءً']),
       WorkingDay(day: 'الجمعة'),
     ],
-    insurers: [
-      'شركة تأمين تجريبية ١',
-      'شركة تأمين تجريبية ٢',
-      'شركة تأمين تجريبية ٣',
-    ],
     mapX: 236 / 390,
     mapY: 300 / 844,
   );
@@ -127,7 +123,7 @@ abstract final class MockData {
     branch: 'فرع حولي',
     area: 'حولي',
     offerLine: 'خصم ١٥٪ على جلسة تبييض للمرضى الجدد',
-    acceptsInsurance: true,
+    insuranceIds: [1],
     mapX: 108 / 390,
     mapY: 410 / 844,
   );
@@ -177,6 +173,16 @@ abstract final class MockData {
     clinic4,
     clinic5,
     clinic6,
+  ];
+
+  /// GET /insurance-companies in the demo: the clinic page lists the ones its
+  /// `insuranceIds` point to.
+  static const insuranceCompanies = [
+    InsuranceCompany(id: 1, name: 'شركة تأمين تجريبية ١'),
+    InsuranceCompany(id: 2, name: 'شركة تأمين تجريبية ٢'),
+    InsuranceCompany(id: 3, name: 'شركة تأمين تجريبية ٣'),
+    InsuranceCompany(id: 4, name: 'شركة تأمين تجريبية ٤'),
+    InsuranceCompany(id: 5, name: 'شركة تأمين تجريبية ٥'),
   ];
 
   /// B5 offers filter "التخصصات".

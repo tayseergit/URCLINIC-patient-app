@@ -243,6 +243,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeSortBy => 'ترتيب حسب';
 
   @override
+  String get homeInsuranceHint => 'اختار شركة التأمين';
+
+  @override
+  String get homeAll => 'الكل';
+
+  @override
   String get homeSortAz => 'من أ إلى ي';
 
   @override

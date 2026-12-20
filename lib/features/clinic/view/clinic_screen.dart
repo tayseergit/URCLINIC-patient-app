@@ -11,6 +11,7 @@ import '../../../core/widgets/app_surfaces.dart';
 import '../../../core/widgets/cards/offer_coupon.dart';
 import '../../../core/widgets/measured_page_view.dart';
 import '../../../data/models/clinic.dart';
+import '../../../data/models/insurance_company.dart';
 import '../../../data/repositories/clinic_repository.dart';
 import '../../emergency/widgets/emergency_sheet.dart';
 import '../../home/widgets/home_widgets.dart';
@@ -76,7 +77,7 @@ class _ClinicView extends StatelessWidget {
                 AppSpacing.s24,
               ),
               children: [
-                _header(context, clinic),
+                _header(context, clinic, state.insurers),
                 const SizedBox(height: AppSpacing.s24),
                 if (clinic.emergency) ...[
                   EmergencyCard(
@@ -116,7 +117,11 @@ class _ClinicView extends StatelessWidget {
     );
   }
 
-  Widget _header(BuildContext context, Clinic clinic) {
+  Widget _header(
+    BuildContext context,
+    Clinic clinic,
+    List<InsuranceCompany> insurers,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -181,12 +186,12 @@ class _ClinicView extends StatelessWidget {
               ),
             ),
             // Shown only when the clinic has insurance companies to list.
-            if (clinic.insurers.isNotEmpty)
+            if (insurers.isNotEmpty)
               Expanded(
                 child: ClinicAction(
                   icon: AppIcons.shield,
                   label: context.l10n.commonInsurance2,
-                  onTap: () => showInsuranceSheet(context, clinic),
+                  onTap: () => showInsuranceSheet(context, insurers),
                 ),
               ),
           ],
